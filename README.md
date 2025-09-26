@@ -4,6 +4,8 @@
 
 _Renseignez la composition de votre équipe._
 
+## Omagames
+
 | Nom              | Prénom               | Parcours |
 |------------------|----------------------|----------|
 |Godet             |Adrien                |B-Res1-1  |
