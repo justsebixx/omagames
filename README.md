@@ -5,6 +5,7 @@
 _Renseignez la composition de votre équipe._
 
 | Nom              | Prénom               | Parcours |
+|------------------|----------------------|----------|
 |Godet             |Adrien                |B-Res1-1  |
 |DELAVENNE         |Baptiste              |A-Dev1-1  |
 |POLIN             |Thibaut               |C-BD2     |
