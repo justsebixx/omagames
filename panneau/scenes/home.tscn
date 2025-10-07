@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3 uid="uid://dso8sju0c2w24"]
 
-[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://logo.png" id="1_tt30a"]
+[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://assets/logo.png" id="1_u2hr5"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1ey7h"]
 bg_color = Color(0.09803922, 0.16078432, 0.2509804, 1)
@@ -48,7 +48,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_1ey7h")
 [node name="Logo" type="Sprite2D" parent="Panel"]
 position = Vector2(576, 100.562)
 scale = Vector2(0.608875, 0.545751)
-texture = ExtResource("1_tt30a")
+texture = ExtResource("1_u2hr5")
 
 [node name="connexionFrame" type="Panel" parent="Panel"]
 layout_mode = 1

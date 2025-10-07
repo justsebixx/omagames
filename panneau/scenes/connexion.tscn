@@ -1,7 +1,7 @@
-[gd_scene load_steps=7 format=3 uid="uid://bxfek42xvgtqt"]
+[gd_scene load_steps=10 format=3 uid="uid://bxfek42xvgtqt"]
 
-[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://logo.png" id="1_ig7tw"]
-[ext_resource type="Script" uid="uid://f75tyrmowou6" path="res://connexion.gd" id="1_ua1h7"]
+[ext_resource type="Script" uid="uid://f75tyrmowou6" path="res://scripts/connexion.gd" id="1_y6500"]
+[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://assets/logo.png" id="2_e83lw"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ab861"]
 bg_color = Color(0.09803922, 0.16078432, 0.2509804, 1)
@@ -23,7 +23,29 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e83lw"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qjffc"]
+bg_color = Color(0.09803922, 0.16078432, 0.2509804, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w21j7"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y6500"]
 content_margin_left = 16.0
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 8
@@ -38,7 +60,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_ua1h7")
+script = ExtResource("1_y6500")
 
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 0
@@ -49,7 +71,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_ab861")
 [node name="Logo" type="Sprite2D" parent="Panel"]
 position = Vector2(576, 100.562)
 scale = Vector2(0.608875, 0.545751)
-texture = ExtResource("1_ig7tw")
+texture = ExtResource("2_e83lw")
 
 [node name="connexionFrame" type="Panel" parent="Panel"]
 layout_mode = 1
@@ -105,6 +127,7 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_irjq3")
+theme_override_styles/focus = SubResource("StyleBoxFlat_e83lw")
 text = "Se connecter"
 
 [node name="ButtonInscription" type="Button" parent="Panel/connexionFrame"]
@@ -120,6 +143,7 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_irjq3")
+theme_override_styles/focus = SubResource("StyleBoxFlat_qjffc")
 text = "S’inscrire"
 
 [node name="LabelOuQRcode" type="Label" parent="Panel/connexionFrame"]
@@ -141,10 +165,14 @@ offset_left = 65.0
 offset_top = 145.0
 offset_right = 345.0
 offset_bottom = 181.0
+focus_behavior_recursive = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.78039217)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_w21j7")
+theme_override_styles/focus = SubResource("StyleBoxFlat_y6500")
 placeholder_text = "exemple@exemple.com"
+caret_blink = true
 
 [node name="LineEditMotDePasse" type="LineEdit" parent="Panel/connexionFrame"]
 layout_mode = 0
@@ -153,6 +181,6 @@ offset_top = 235.0
 offset_right = 345.0
 offset_bottom = 271.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.78039217)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
 theme_override_styles/normal = SubResource("StyleBoxFlat_w21j7")
 placeholder_text = "MotDePasse"

@@ -1,7 +1,7 @@
-[gd_scene load_steps=7 format=3 uid="uid://cqofhsxr8t3wc"]
+[gd_scene load_steps=11 format=3 uid="uid://cqofhsxr8t3wc"]
 
-[ext_resource type="Script" uid="uid://biglyg211jo7e" path="res://inscription.gd" id="1_8wl3a"]
-[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://logo.png" id="1_o7oxn"]
+[ext_resource type="Script" uid="uid://biglyg211jo7e" path="res://scripts/inscription.gd" id="1_t50jf"]
+[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://assets/logo.png" id="2_ot1yt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8wl3a"]
 bg_color = Color(0.09803922, 0.16078432, 0.2509804, 1)
@@ -16,16 +16,48 @@ shadow_color = Color(0, 0, 0, 0.62352943)
 shadow_size = 1
 shadow_offset = Vector2(0.5, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dneux"]
-content_margin_left = 15.0
-content_margin_top = 4.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p47is"]
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p47is"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dneux"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_t50jf"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+border_color = Color(0.8, 0.8, 0.8, 0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ot1yt"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6vdbp"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_678pu"]
+content_margin_left = 16.0
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
@@ -39,7 +71,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_8wl3a")
+script = ExtResource("1_t50jf")
 
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 0
@@ -50,7 +82,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_8wl3a")
 [node name="Logo" type="Sprite2D" parent="Panel"]
 position = Vector2(576, 100.562)
 scale = Vector2(0.608875, 0.545751)
-texture = ExtResource("1_o7oxn")
+texture = ExtResource("2_ot1yt")
 
 [node name="connexionFrame" type="Panel" parent="Panel"]
 layout_mode = 1
@@ -63,28 +95,6 @@ offset_right = 344.0
 offset_bottom = 579.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bl3me")
-
-[node name="TextEditNom" type="TextEdit" parent="Panel/connexionFrame"]
-layout_mode = 0
-offset_left = 50.0
-offset_top = 142.0
-offset_right = 324.0
-offset_bottom = 178.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.7254902)
-theme_override_styles/normal = SubResource("StyleBoxFlat_dneux")
-placeholder_text = "Dupont"
-
-[node name="TextEditDate" type="TextEdit" parent="Panel/connexionFrame"]
-layout_mode = 0
-offset_left = 50.0
-offset_top = 221.0
-offset_right = 324.0
-offset_bottom = 257.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.7254902)
-theme_override_styles/normal = SubResource("StyleBoxFlat_dneux")
-placeholder_text = "01/01/1970"
 
 [node name="LabelInscription" type="Label" parent="Panel/connexionFrame"]
 layout_mode = 1
@@ -130,17 +140,6 @@ theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_p47is")
 text = "Suivant"
 
-[node name="TextEditPrenom" type="TextEdit" parent="Panel/connexionFrame"]
-layout_mode = 0
-offset_left = 364.0
-offset_top = 142.0
-offset_right = 638.0
-offset_bottom = 178.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.7254902)
-theme_override_styles/normal = SubResource("StyleBoxFlat_dneux")
-placeholder_text = "John"
-
 [node name="LabelPrenom" type="Label" parent="Panel/connexionFrame"]
 layout_mode = 0
 offset_left = 372.0
@@ -148,17 +147,6 @@ offset_top = 118.0
 offset_right = 489.0
 offset_bottom = 141.0
 text = "Prenom"
-
-[node name="TextEditNumero" type="TextEdit" parent="Panel/connexionFrame"]
-layout_mode = 0
-offset_left = 364.0
-offset_top = 221.0
-offset_right = 638.0
-offset_bottom = 257.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.7254902)
-theme_override_styles/normal = SubResource("StyleBoxFlat_dneux")
-placeholder_text = "0123456789"
 
 [node name="LabelNumero" type="Label" parent="Panel/connexionFrame"]
 layout_mode = 0
@@ -182,3 +170,52 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_p47is")
 text = "Retour"
+
+[node name="LineEditNom" type="LineEdit" parent="Panel/connexionFrame"]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 142.0
+offset_right = 324.0
+offset_bottom = 178.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_styles/normal = SubResource("StyleBoxFlat_dneux")
+theme_override_styles/focus = SubResource("StyleBoxFlat_t50jf")
+placeholder_text = "Dupont"
+
+[node name="LineEditPrenom" type="LineEdit" parent="Panel/connexionFrame"]
+layout_mode = 0
+offset_left = 364.0
+offset_top = 142.0
+offset_right = 638.0
+offset_bottom = 178.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_styles/normal = SubResource("StyleBoxFlat_dneux")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ot1yt")
+placeholder_text = "Dupont"
+
+[node name="LineEditDate" type="LineEdit" parent="Panel/connexionFrame"]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 221.0
+offset_right = 324.0
+offset_bottom = 257.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_styles/normal = SubResource("StyleBoxFlat_dneux")
+theme_override_styles/focus = SubResource("StyleBoxFlat_6vdbp")
+placeholder_text = "01/01/1970"
+
+[node name="LineEditNumero" type="LineEdit" parent="Panel/connexionFrame"]
+layout_mode = 0
+offset_left = 364.0
+offset_top = 221.0
+offset_right = 638.0
+offset_bottom = 257.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_styles/normal = SubResource("StyleBoxFlat_dneux")
+theme_override_styles/focus = SubResource("StyleBoxFlat_678pu")
+placeholder_text = "0123456789"
+caret_blink = true

@@ -1,7 +1,7 @@
 # connexion.gd (attaché au Control racine de connexion.tscn)
 extends Control
 
-const SIGNUP_SCENE := "res://inscription.tscn"  # adapte le chemin exact
+const SIGNUP_SCENE := "res://scenes/inscription-page1.tscn"  # adapte le chemin exact
 
 @onready var btn_inscription: Button = $Panel/connexionFrame/ButtonInscription
 
