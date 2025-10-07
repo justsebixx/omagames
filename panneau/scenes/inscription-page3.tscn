@@ -1,0 +1,300 @@
+[gd_scene load_steps=16 format=3 uid="uid://876b7fxvqt2w"]
+
+[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://assets/logo.png" id="1_2vomy"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_60a3w"]
+bg_color = Color(0.09803922, 0.16078432, 0.2509804, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_abu4e"]
+bg_color = Color(0.08627451, 0.18039216, 0.29803923, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.62352943)
+shadow_size = 1
+shadow_offset = Vector2(0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pm05b"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iitwq"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fkuf7"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+border_color = Color(0.8, 0.8, 0.8, 0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_li433"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n55ox"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mgqfe"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ohfh2"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5ft0g"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pojal"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+border_color = Color(0.8, 0.8, 0.8, 0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kyn02"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_etl2t"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tjs2t"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="InscriptionPage3" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_60a3w")
+
+[node name="Logo" type="Sprite2D" parent="Panel"]
+position = Vector2(576, 100.562)
+scale = Vector2(0.608875, 0.545751)
+texture = ExtResource("1_2vomy")
+
+[node name="connexionFrame" type="Panel" parent="Panel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -344.0
+offset_top = 205.0
+offset_right = 344.0
+offset_bottom = 579.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_abu4e")
+
+[node name="LabelInscription" type="Label" parent="Panel/connexionFrame"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -75.5
+offset_top = 47.0
+offset_right = 75.5
+offset_bottom = 82.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 25
+text = "INSCRIPTION"
+
+[node name="Labelemail" type="Label" parent="Panel/connexionFrame"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 118.0
+offset_right = 175.0
+offset_bottom = 141.0
+text = "Email"
+
+[node name="LabelConfEmail" type="Label" parent="Panel/connexionFrame"]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 197.0
+offset_right = 199.0
+offset_bottom = 220.0
+text = "Confirmé email"
+
+[node name="Buttoninscrire" type="Button" parent="Panel/connexionFrame"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 402.0
+offset_top = -69.0
+offset_right = 628.0
+offset_bottom = -33.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_pm05b")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_iitwq")
+theme_override_styles/hover = SubResource("StyleBoxFlat_fkuf7")
+theme_override_styles/focus = SubResource("StyleBoxFlat_li433")
+text = "S’inscrire
+"
+
+[node name="LabelMDP" type="Label" parent="Panel/connexionFrame"]
+layout_mode = 0
+offset_left = 372.0
+offset_top = 118.0
+offset_right = 489.0
+offset_bottom = 141.0
+text = "Mot de passe"
+
+[node name="LabelConfMDP" type="Label" parent="Panel/connexionFrame"]
+layout_mode = 0
+offset_left = 372.0
+offset_top = 197.0
+offset_right = 542.0
+offset_bottom = 220.0
+text = "Confirmé mot de passe"
+
+[node name="ButtonRetour" type="Button" parent="Panel/connexionFrame"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = -69.0
+offset_right = 286.0
+offset_bottom = -33.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_pm05b")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_n55ox")
+theme_override_styles/hover = SubResource("StyleBoxFlat_mgqfe")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ohfh2")
+text = "Retour"
+
+[node name="LineEditEmail" type="LineEdit" parent="Panel/connexionFrame"]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 142.0
+offset_right = 324.0
+offset_bottom = 178.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_5ft0g")
+theme_override_styles/focus = SubResource("StyleBoxFlat_pojal")
+placeholder_text = "example@example.com"
+caret_blink = true
+
+[node name="LineEditConfEmail" type="LineEdit" parent="Panel/connexionFrame"]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 221.0
+offset_right = 324.0
+offset_bottom = 257.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_5ft0g")
+theme_override_styles/focus = SubResource("StyleBoxFlat_kyn02")
+placeholder_text = "example@example.com"
+caret_blink = true
+
+[node name="LineEditMDP" type="LineEdit" parent="Panel/connexionFrame"]
+layout_mode = 0
+offset_left = 364.0
+offset_top = 142.0
+offset_right = 638.0
+offset_bottom = 178.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_5ft0g")
+theme_override_styles/focus = SubResource("StyleBoxFlat_etl2t")
+placeholder_text = "MotdepasseFort"
+caret_blink = true
+
+[node name="LineEditCondMDP" type="LineEdit" parent="Panel/connexionFrame"]
+layout_mode = 0
+offset_left = 364.0
+offset_top = 221.0
+offset_right = 638.0
+offset_bottom = 257.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_5ft0g")
+theme_override_styles/focus = SubResource("StyleBoxFlat_tjs2t")
+placeholder_text = "MotdepasseFort"
+caret_blink = true

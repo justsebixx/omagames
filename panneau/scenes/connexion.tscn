@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://bxfek42xvgtqt"]
+[gd_scene load_steps=15 format=3 uid="uid://bxfek42xvgtqt"]
 
 [ext_resource type="Script" uid="uid://f75tyrmowou6" path="res://scripts/connexion.gd" id="1_y6500"]
 [ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://assets/logo.png" id="2_e83lw"]
@@ -23,10 +23,49 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_smqeb"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_color = Color(0.8, 0.8, 0.8, 0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b6sqd"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e83lw"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dio4v"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_py11h"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qjffc"]
-bg_color = Color(0.09803922, 0.16078432, 0.2509804, 1)
+bg_color = Color(0.20037451, 0.20504627, 0.21792597, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -46,6 +85,14 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y6500"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u8h63"]
 content_margin_left = 16.0
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 8
@@ -125,8 +172,12 @@ offset_right = 286.0
 offset_bottom = -33.0
 grow_vertical = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_irjq3")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_smqeb")
+theme_override_styles/hover = SubResource("StyleBoxFlat_b6sqd")
 theme_override_styles/focus = SubResource("StyleBoxFlat_e83lw")
 text = "Se connecter"
 
@@ -141,8 +192,12 @@ offset_right = 628.0
 offset_bottom = -33.0
 grow_vertical = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_irjq3")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_dio4v")
+theme_override_styles/hover = SubResource("StyleBoxFlat_py11h")
 theme_override_styles/focus = SubResource("StyleBoxFlat_qjffc")
 text = "S’inscrire"
 
@@ -182,5 +237,8 @@ offset_right = 345.0
 offset_bottom = 271.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_w21j7")
+theme_override_styles/focus = SubResource("StyleBoxFlat_u8h63")
 placeholder_text = "MotDePasse"
+caret_blink = true
