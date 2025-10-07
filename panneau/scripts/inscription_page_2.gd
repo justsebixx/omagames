@@ -4,10 +4,10 @@ const SIGNUP_SCENE := "res://scenes/inscription-page1.tscn"
 const INSCRIPTION_PAGE2_SCENE := "res://scenes/inscription-page3.tscn"
 
 
-@onready var btn_suivant: Button = $Panel/connexionFrame/ButtonSuivant
-@onready var btn_retour : Button = $Panel/connexionFrame/ButtonRetour
-@onready var pseudo : LineEdit = $Panel/connexionFrame/LineEditPseudo
-@onready var lbl_err : Label    = $Panel/connexionFrame/LabelErreur
+@onready var btn_suivant: Button = $connexionFrame/ButtonSuivant
+@onready var btn_retour : Button = $connexionFrame/ButtonRetour
+@onready var pseudo : LineEdit = $connexionFrame/LineEditPseudo
+@onready var lbl_err : Label    = $connexionFrame/LabelErreur
 
 const ERR_COLOR := Color(1, 0.25, 0.25)
 const ERR_WIDTH := 2

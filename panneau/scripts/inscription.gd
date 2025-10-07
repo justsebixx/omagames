@@ -3,13 +3,13 @@ extends Control
 const CONNEXION_SCENE := "res://scenes/connexion.tscn"
 const INSCRIPTION_PAGE2_SCENE := "res://scenes/inscription-page2.tscn"
 
-@onready var btn_suivant: Button = $Panel/connexionFrame/ButtonSuivant
-@onready var btn_retour : Button = $Panel/connexionFrame/ButtonRetour
-@onready var nom     : LineEdit = $Panel/connexionFrame/LineEditNom
-@onready var prenom  : LineEdit = $Panel/connexionFrame/LineEditPrenom
-@onready var date_na : LineEdit = $Panel/connexionFrame/LineEditDate
-@onready var tel     : LineEdit = $Panel/connexionFrame/LineEditNumero
-@onready var lbl_err : Label    = $Panel/connexionFrame/LabelErreur
+@onready var btn_suivant: Button = $connexionFrame/ButtonSuivant
+@onready var btn_retour : Button = $connexionFrame/ButtonRetour
+@onready var nom     : LineEdit = $connexionFrame/LineEditNom
+@onready var prenom  : LineEdit = $connexionFrame/LineEditPrenom
+@onready var date_na : LineEdit = $connexionFrame/LineEditDate
+@onready var tel     : LineEdit = $connexionFrame/LineEditNumero
+@onready var lbl_err : Label    = $connexionFrame/LabelErreur
 
 const ERR_COLOR := Color(1, 0.25, 0.25)
 const ERR_WIDTH := 2

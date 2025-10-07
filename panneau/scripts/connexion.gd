@@ -3,7 +3,7 @@ extends Control
 
 const SIGNUP_SCENE := "res://scenes/inscription-page1.tscn"  # adapte le chemin exact
 
-@onready var btn_inscription: Button = $Panel/connexionFrame/ButtonInscription
+@onready var btn_inscription: Button = $connexionFrame/ButtonInscription
 
 func _ready() -> void:
 	btn_inscription.pressed.connect(_on_inscription_pressed)

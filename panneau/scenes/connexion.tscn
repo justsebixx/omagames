@@ -1,20 +1,26 @@
-[gd_scene load_steps=15 format=3 uid="uid://bxfek42xvgtqt"]
+[gd_scene load_steps=16 format=3 uid="uid://bxfek42xvgtqt"]
 
 [ext_resource type="Script" uid="uid://f75tyrmowou6" path="res://scripts/connexion.gd" id="1_y6500"]
-[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://assets/logo.png" id="2_e83lw"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ab861"]
-bg_color = Color(0.09803922, 0.16078432, 0.2509804, 1)
+[ext_resource type="Texture2D" uid="uid://sxujp2c245i6" path="res://assets/fond.png" id="2_e83lw"]
+[ext_resource type="Texture2D" uid="uid://duudy5ru8xxpp" path="res://assets/logo2.png" id="3_qjffc"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ua1h7"]
-bg_color = Color(0.08627451, 0.18039216, 0.29803923, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+bg_color = Color(0.105882354, 0.1254902, 0.17254902, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.15294118, 0.43529412, 0.40392157, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 shadow_color = Color(0, 0, 0, 0.62352943)
 shadow_size = 1
 shadow_offset = Vector2(0.5, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_u8h63"]
+font_size = 30
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_irjq3"]
 bg_color = Color(1, 1, 1, 1)
@@ -109,30 +115,24 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_y6500")
 
-[node name="Panel" type="Panel" parent="."]
-layout_mode = 0
-offset_right = 1152.0
-offset_bottom = 648.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_ab861")
-
-[node name="Logo" type="Sprite2D" parent="Panel"]
-position = Vector2(576, 100.562)
-scale = Vector2(0.608875, 0.545751)
+[node name="Fond" type="Sprite2D" parent="."]
+position = Vector2(576, 323.99997)
+scale = Vector2(1.125, 0.63281244)
 texture = ExtResource("2_e83lw")
 
-[node name="connexionFrame" type="Panel" parent="Panel"]
+[node name="connexionFrame" type="Panel" parent="."]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -344.0
-offset_top = 205.0
-offset_right = 344.0
-offset_bottom = 579.0
+offset_left = -368.0
+offset_top = 164.0
+offset_right = 361.0
+offset_bottom = 552.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ua1h7")
 
-[node name="LabelConnexion" type="Label" parent="Panel/connexionFrame"]
+[node name="LabelConnexion" type="Label" parent="connexionFrame"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -144,31 +144,32 @@ offset_bottom = 82.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 25
 text = "CONNEXION"
+label_settings = SubResource("LabelSettings_u8h63")
 
-[node name="LabelAdresseMail" type="Label" parent="Panel/connexionFrame"]
+[node name="LabelAdresseMail" type="Label" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 60.0
-offset_top = 116.0
-offset_right = 177.0
-offset_bottom = 139.0
+offset_left = 68.0
+offset_top = 118.0
+offset_right = 185.0
+offset_bottom = 141.0
 text = "Adresse email :"
 
-[node name="LabelAdresseMail2" type="Label" parent="Panel/connexionFrame"]
+[node name="LabelAdresseMail2" type="Label" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 60.0
-offset_top = 209.0
-offset_right = 177.0
-offset_bottom = 232.0
+offset_left = 68.0
+offset_top = 197.0
+offset_right = 185.0
+offset_bottom = 220.0
 text = "Mot de passe :"
 
-[node name="ButtonSeConnecter" type="Button" parent="Panel/connexionFrame"]
+[node name="ButtonSeConnecter" type="Button" parent="connexionFrame"]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 60.0
 offset_top = -69.0
-offset_right = 286.0
+offset_right = 334.0
 offset_bottom = -33.0
 grow_vertical = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
@@ -181,14 +182,14 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_b6sqd")
 theme_override_styles/focus = SubResource("StyleBoxFlat_e83lw")
 text = "Se connecter"
 
-[node name="ButtonInscription" type="Button" parent="Panel/connexionFrame"]
+[node name="ButtonInscription" type="Button" parent="connexionFrame"]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 402.0
+offset_left = 395.0
 offset_top = -69.0
-offset_right = 628.0
+offset_right = 669.0
 offset_bottom = -33.0
 grow_vertical = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
@@ -201,25 +202,25 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_py11h")
 theme_override_styles/focus = SubResource("StyleBoxFlat_qjffc")
 text = "S’inscrire"
 
-[node name="LabelOuQRcode" type="Label" parent="Panel/connexionFrame"]
+[node name="LabelOuQRcode" type="Label" parent="connexionFrame"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = 36.0
-offset_top = 188.0
-offset_right = 78.0
-offset_bottom = 223.0
+offset_left = 30.5
+offset_top = 181.0
+offset_right = 72.5
+offset_bottom = 216.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 25
 text = "OU"
 
-[node name="LineEditAdresseMail" type="LineEdit" parent="Panel/connexionFrame"]
+[node name="LineEditAdresseMail" type="LineEdit" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 65.0
-offset_top = 145.0
-offset_right = 345.0
-offset_bottom = 181.0
+offset_left = 60.0
+offset_top = 142.0
+offset_right = 340.0
+offset_bottom = 178.0
 focus_behavior_recursive = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
@@ -229,12 +230,12 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_y6500")
 placeholder_text = "exemple@exemple.com"
 caret_blink = true
 
-[node name="LineEditMotDePasse" type="LineEdit" parent="Panel/connexionFrame"]
+[node name="LineEditMotDePasse" type="LineEdit" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 65.0
-offset_top = 235.0
-offset_right = 345.0
-offset_bottom = 271.0
+offset_left = 60.0
+offset_top = 221.0
+offset_right = 340.0
+offset_bottom = 257.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
 theme_override_colors/caret_color = Color(0, 0, 0, 1)
@@ -242,3 +243,15 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_w21j7")
 theme_override_styles/focus = SubResource("StyleBoxFlat_u8h63")
 placeholder_text = "MotDePasse"
 caret_blink = true
+
+[node name="LabelErreur" type="Label" parent="connexionFrame"]
+layout_mode = 0
+offset_left = 398.0
+offset_top = 293.0
+offset_right = 666.0
+offset_bottom = 316.0
+
+[node name="Logo2" type="Sprite2D" parent="."]
+position = Vector2(564, 96.5)
+scale = Vector2(0.2304688, 0.21777342)
+texture = ExtResource("3_qjffc")

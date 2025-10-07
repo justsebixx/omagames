@@ -1,17 +1,20 @@
 [gd_scene load_steps=17 format=3 uid="uid://cqofhsxr8t3wc"]
 
 [ext_resource type="Script" uid="uid://biglyg211jo7e" path="res://scripts/inscription.gd" id="1_t50jf"]
-[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://assets/logo.png" id="2_ot1yt"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8wl3a"]
-bg_color = Color(0.09803922, 0.16078432, 0.2509804, 1)
+[ext_resource type="Texture2D" uid="uid://sxujp2c245i6" path="res://assets/fond.png" id="2_ot1yt"]
+[ext_resource type="Texture2D" uid="uid://duudy5ru8xxpp" path="res://assets/logo2.png" id="3_6vdbp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bl3me"]
-bg_color = Color(0.08627451, 0.18039216, 0.29803923, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+bg_color = Color(0.105882354, 0.1254902, 0.17254902, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.15294118, 0.43529412, 0.40392157, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 shadow_color = Color(0, 0, 0, 0.62352943)
 shadow_size = 1
 shadow_offset = Vector2(0.5, 1)
@@ -136,30 +139,24 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_t50jf")
 
-[node name="Panel" type="Panel" parent="."]
-layout_mode = 0
-offset_right = 1152.0
-offset_bottom = 648.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_8wl3a")
-
-[node name="Logo" type="Sprite2D" parent="Panel"]
-position = Vector2(576, 100.562)
-scale = Vector2(0.608875, 0.545751)
+[node name="Fond" type="Sprite2D" parent="."]
+position = Vector2(576, 323.99997)
+scale = Vector2(1.125, 0.63281244)
 texture = ExtResource("2_ot1yt")
 
-[node name="connexionFrame" type="Panel" parent="Panel"]
+[node name="connexionFrame" type="Panel" parent="."]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -344.0
-offset_top = 205.0
-offset_right = 344.0
-offset_bottom = 579.0
+offset_left = -368.0
+offset_top = 164.0
+offset_right = 361.0
+offset_bottom = 552.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bl3me")
 
-[node name="LabelInscription" type="Label" parent="Panel/connexionFrame"]
+[node name="LabelInscription" type="Label" parent="connexionFrame"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -172,30 +169,30 @@ grow_horizontal = 2
 theme_override_font_sizes/font_size = 25
 text = "INSCRIPTION"
 
-[node name="LabelNom" type="Label" parent="Panel/connexionFrame"]
+[node name="LabelNom" type="Label" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 58.0
+offset_left = 68.0
 offset_top = 118.0
-offset_right = 175.0
+offset_right = 185.0
 offset_bottom = 141.0
 text = "Nom"
 
-[node name="LabelDate" type="Label" parent="Panel/connexionFrame"]
+[node name="LabelDate" type="Label" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 58.0
+offset_left = 68.0
 offset_top = 197.0
-offset_right = 199.0
+offset_right = 209.0
 offset_bottom = 220.0
 text = "Date de naissance"
 
-[node name="ButtonSuivant" type="Button" parent="Panel/connexionFrame"]
+[node name="ButtonSuivant" type="Button" parent="connexionFrame"]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 402.0
+offset_left = 395.0
 offset_top = -69.0
-offset_right = 628.0
+offset_right = 669.0
 offset_bottom = -33.0
 grow_vertical = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
@@ -208,30 +205,30 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_cgi2p")
 theme_override_styles/focus = SubResource("StyleBoxFlat_rv0ls")
 text = "Suivant"
 
-[node name="LabelPrenom" type="Label" parent="Panel/connexionFrame"]
+[node name="LabelPrenom" type="Label" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 372.0
+offset_left = 403.0
 offset_top = 118.0
-offset_right = 489.0
+offset_right = 520.0
 offset_bottom = 141.0
 text = "Prenom"
 
-[node name="LabelNumero" type="Label" parent="Panel/connexionFrame"]
+[node name="LabelNumero" type="Label" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 372.0
+offset_left = 403.0
 offset_top = 197.0
-offset_right = 542.0
+offset_right = 573.0
 offset_bottom = 220.0
 text = "Numéro de téléphone"
 
-[node name="ButtonRetour" type="Button" parent="Panel/connexionFrame"]
+[node name="ButtonRetour" type="Button" parent="connexionFrame"]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 60.0
 offset_top = -69.0
-offset_right = 286.0
+offset_right = 334.0
 offset_bottom = -33.0
 grow_vertical = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
@@ -244,11 +241,11 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_lgsfk")
 theme_override_styles/focus = SubResource("StyleBoxFlat_41miu")
 text = "Retour"
 
-[node name="LineEditNom" type="LineEdit" parent="Panel/connexionFrame"]
+[node name="LineEditNom" type="LineEdit" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 50.0
+offset_left = 60.0
 offset_top = 142.0
-offset_right = 324.0
+offset_right = 334.0
 offset_bottom = 178.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
@@ -258,11 +255,11 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_t50jf")
 placeholder_text = "Dupont"
 caret_blink = true
 
-[node name="LineEditPrenom" type="LineEdit" parent="Panel/connexionFrame"]
+[node name="LineEditPrenom" type="LineEdit" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 364.0
+offset_left = 395.0
 offset_top = 142.0
-offset_right = 638.0
+offset_right = 669.0
 offset_bottom = 178.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
@@ -272,11 +269,11 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_ot1yt")
 placeholder_text = "Dupont"
 caret_blink = true
 
-[node name="LineEditDate" type="LineEdit" parent="Panel/connexionFrame"]
+[node name="LineEditDate" type="LineEdit" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 50.0
+offset_left = 60.0
 offset_top = 221.0
-offset_right = 324.0
+offset_right = 334.0
 offset_bottom = 257.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
@@ -286,11 +283,11 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_6vdbp")
 placeholder_text = "01/01/1970"
 caret_blink = true
 
-[node name="LineEditNumero" type="LineEdit" parent="Panel/connexionFrame"]
+[node name="LineEditNumero" type="LineEdit" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 364.0
+offset_left = 395.0
 offset_top = 221.0
-offset_right = 638.0
+offset_right = 669.0
 offset_bottom = 257.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
@@ -299,3 +296,15 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_dneux")
 theme_override_styles/focus = SubResource("StyleBoxFlat_678pu")
 placeholder_text = "0123456789"
 caret_blink = true
+
+[node name="LabelErreur" type="Label" parent="connexionFrame"]
+layout_mode = 0
+offset_left = 398.0
+offset_top = 293.0
+offset_right = 666.0
+offset_bottom = 316.0
+
+[node name="Logo2" type="Sprite2D" parent="."]
+position = Vector2(564, 96.5)
+scale = Vector2(0.2304688, 0.21777342)
+texture = ExtResource("3_6vdbp")
