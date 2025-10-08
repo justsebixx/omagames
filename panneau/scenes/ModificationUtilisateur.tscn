@@ -1,20 +1,25 @@
-[gd_scene load_steps=15 format=3 uid="uid://dso8sju0c2w24"]
+[gd_scene load_steps=17 format=3 uid="uid://dso8sju0c2w24"]
 
-[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://assets/logo.png" id="1_vc333"]
-[ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="2_hhep5"]
-[ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="3_cmjdo"]
-[ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="4_yu5fn"]
-[ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="5_ip4d6"]
-[ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="6_gi00y"]
-[ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="7_rpgsi"]
-[ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="8_ju5sp"]
-[ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="9_o7pnx"]
+[ext_resource type="Script" uid="uid://cpitytc8cymaa" path="res://scenes/modification_utilisateur.gd" id="1_32g4w"]
+[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://assets/logo.png" id="2_p6ajq"]
+[ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="3_oqs26"]
+[ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="4_rmpne"]
+[ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="5_q1c4w"]
+[ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="6_rgpod"]
+[ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="7_j78t8"]
+[ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="8_wclvf"]
+[ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="9_h8mr7"]
+[ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="10_y4thu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vc333"]
 bg_color = Color(0, 0, 0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hhep5"]
 bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="GDScript" id="GDScript_63efm"]
+script/source = "extends LineEdit
+"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_86xni"]
 bg_color = Color(0, 0, 0, 1)
@@ -44,13 +49,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_32g4w")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="."]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -774.0
+offset_right = -455.0
 offset_bottom = -134.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_vc333")
 follow_focus = true
@@ -70,7 +76,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_hhep5")
 [node name="Logo" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(93.00001, 100.00001)
 scale = Vector2(0.34, 0.34)
-texture = ExtResource("1_vc333")
+texture = ExtResource("2_p6ajq")
 
 [node name="ButtonAccueil" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -260,6 +266,7 @@ offset_top = 363.0
 offset_right = 455.0
 offset_bottom = 394.0
 placeholder_text = "Téléphone"
+script = SubResource("GDScript_63efm")
 
 [node name="LineEditPrénom" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -289,32 +296,32 @@ placeholder_text = "Adresse"
 position = Vector2(178.99997, 592.0324)
 rotation = 3.1415927
 scale = Vector2(0.5390646, -1.1389403)
-texture = ExtResource("2_hhep5")
+texture = ExtResource("3_oqs26")
 
 [node name="Vector(1)" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(6, 251)
 scale = Vector2(0.8, 0.807)
-texture = ExtResource("3_cmjdo")
+texture = ExtResource("4_rmpne")
 
 [node name="Vector(2)" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(6, 308)
 scale = Vector2(0.8, 0.8)
-texture = ExtResource("4_yu5fn")
+texture = ExtResource("5_q1c4w")
 
 [node name="Layer1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(6, 366.40002)
 scale = Vector2(0.7999999, 0.77036947)
-texture = ExtResource("5_ip4d6")
+texture = ExtResource("6_rgpod")
 
 [node name="Group1(1)" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(6, 422)
 scale = Vector2(0.8, 0.8)
-texture = ExtResource("6_gi00y")
+texture = ExtResource("7_j78t8")
 
 [node name="Group(1)" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(8, 478)
 scale = Vector2(0.8, 0.8)
-texture = ExtResource("7_rpgsi")
+texture = ExtResource("8_wclvf")
 
 [node name="LineEditRechercher" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -329,7 +336,7 @@ text = "Rechercher en boutique"
 [node name="Frame1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(1035, 64)
 scale = Vector2(0.8, 0.8)
-texture = ExtResource("8_ju5sp")
+texture = ExtResource("9_h8mr7")
 
 [node name="Button" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -343,7 +350,7 @@ text = "          Amis"
 
 [node name="Layer2" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(873, 67)
-texture = ExtResource("9_o7pnx")
+texture = ExtResource("10_y4thu")
 
 [node name="LineEditVille" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -371,17 +378,24 @@ offset_bottom = 768.0
 [node name="ButtonSauvegarderinfos" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
 offset_left = 241.0
-offset_top = 795.0
+offset_top = 831.0
 offset_right = 459.0
-offset_bottom = 830.0
+offset_bottom = 866.0
 theme_override_styles/normal = SubResource("StyleBoxFlat_cmjdo")
 text = "Sauvegarder"
 
 [node name="ButtonSupprimerCompte" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
 offset_left = 242.0
-offset_top = 862.0
+offset_top = 893.0
 offset_right = 459.0
-offset_bottom = 897.0
+offset_bottom = 928.0
 theme_override_styles/normal = SubResource("StyleBoxFlat_yu5fn")
 text = "Supprimer le compte"
+
+[node name="LabelAlerte" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 243.0
+offset_top = 784.0
+offset_right = 971.0
+offset_bottom = 807.0
