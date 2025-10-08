@@ -23,7 +23,7 @@ var _field_labels := {
 	"LineEditPrénom": "Prénom",
 	"LineEditNom": "Nom",
 	"LineEditAdresse": "Adresse",
-	"LineCodePostal": "Code postal",
+	"LineEditCodePostal": "Code postal",
 	"LineEditVille": "Ville",
 }
 
@@ -43,17 +43,14 @@ func _ready() -> void:
 			return
 
 	_ensure_warning_label()
-	label_alerte.visible = false  # ← masqué au démarrage
+	label_alerte.visible = false 
 
-	# Connexions + sauvegarde des styles
 	button_sauvegarde.pressed.connect(_on_save_pressed)
 	for le in required_fields:
 		var n := le.get_theme_stylebox("normal")
 		var f := le.get_theme_stylebox("focus")
-		# stocke les styles d'origine s'ils existent
 		_orig_normal[le] = n if n == null else n.duplicate()
 		_orig_focus[le]  = f if f == null else f.duplicate()
-		# On ne met à jour QUE la bordure en saisie (pas le label)
 		le.text_changed.connect(_on_field_changed.bind(le))
 
 func _on_save_pressed() -> void:
@@ -64,7 +61,6 @@ func _on_save_pressed() -> void:
 		var t := le.text.strip_edges()
 		var ok := t != ""
 
-		# Exemple: validation Code Postal (si présent)
 		if le.name == "LineEditCodePostal":
 			ok = ok and _is_valid_cp(t)
 			if not ok and t != "":
@@ -77,7 +73,6 @@ func _on_save_pressed() -> void:
 		if not ok:
 			all_ok = false
 
-	# Affiche le label UNIQUEMENT maintenant (au clic sur Sauvegarder)
 	if all_ok:
 		label_alerte.visible = false
 		label_alerte.text = ""
@@ -87,7 +82,6 @@ func _on_save_pressed() -> void:
 		label_alerte.text = "Veuillez remplir: " + ", ".join(missing) + "."
 
 func _on_field_changed(_new_text: String, le: LineEdit) -> void:
-	# Pas d'affichage de label ici, seulement l'aspect visuel du champ
 	var t := le.text.strip_edges()
 	var ok := t != ""
 	if le.name == "LineEditCodePostal":
@@ -142,7 +136,6 @@ func _configure_label_style(l: Label) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	l.add_theme_color_override("font_color", Color(1.0, 0.2, 0.2)) # rouge
 
-# Validation basique Code Postal (5 chiffres). Appelée uniquement si le champ existe.
 func _is_valid_cp(cp: String) -> bool:
 	if cp.length() != 5:
 		return false
