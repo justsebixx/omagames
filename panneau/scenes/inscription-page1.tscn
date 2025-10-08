@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://cqofhsxr8t3wc"]
+[gd_scene load_steps=20 format=3 uid="uid://cqofhsxr8t3wc"]
 
 [ext_resource type="Script" uid="uid://biglyg211jo7e" path="res://scripts/inscription.gd" id="1_t50jf"]
 [ext_resource type="Texture2D" uid="uid://sxujp2c245i6" path="res://assets/fond.png" id="2_ot1yt"]
@@ -123,6 +123,30 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_678pu"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5v2qi"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nybqu"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 0.99607843)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ftfrh"]
 content_margin_left = 16.0
 bg_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 8
@@ -299,10 +323,24 @@ caret_blink = true
 
 [node name="LabelErreur" type="Label" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 398.0
+offset_left = 63.0
 offset_top = 293.0
-offset_right = 666.0
+offset_right = 665.0
 offset_bottom = 316.0
+
+[node name="OptionButtonCountry" type="OptionButton" parent="connexionFrame"]
+layout_mode = 0
+offset_left = 395.0
+offset_top = 262.0
+offset_right = 451.0
+offset_bottom = 287.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_5v2qi")
+theme_override_styles/hover = SubResource("StyleBoxFlat_nybqu")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ftfrh")
 
 [node name="Logo2" type="Sprite2D" parent="."]
 position = Vector2(564, 96.5)

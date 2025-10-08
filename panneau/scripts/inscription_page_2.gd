@@ -22,6 +22,8 @@ var _orig: Dictionary = {}  # clef: LineEdit, valeur: Dictionary {normal,hover,f
 func _ready() -> void:
 	btn_suivant.pressed.connect(_on_suivant)
 	btn_retour.pressed.connect(_on_retour)
+	btn_retour.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn_suivant.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for f in _fields():
 		_orig[f] = {
 			"normal": f.get_theme_stylebox("normal"),

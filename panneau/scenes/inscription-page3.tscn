@@ -305,9 +305,9 @@ caret_blink = true
 
 [node name="LabelErreur" type="Label" parent="connexionFrame"]
 layout_mode = 0
-offset_left = 398.0
+offset_left = 63.0
 offset_top = 293.0
-offset_right = 666.0
+offset_right = 664.0
 offset_bottom = 316.0
 
 [node name="Logo2" type="Sprite2D" parent="."]
