@@ -98,32 +98,32 @@ offset_right = 146.0
 offset_bottom = 517.0
 text = "Actualités"
 
-[node name="Vector(1)" type="Sprite2D" parent="Panel"]
+[node name="LogoAccueil" type="Sprite2D" parent="Panel"]
 position = Vector2(34, 274)
 scale = Vector2(0.8, 0.807)
 texture = ExtResource("2_qlxt7")
 
-[node name="Vector(2)" type="Sprite2D" parent="Panel"]
+[node name="LogoBoutique" type="Sprite2D" parent="Panel"]
 position = Vector2(34, 331)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("3_gaanj")
 
-[node name="Layer1" type="Sprite2D" parent="Panel"]
+[node name="LogoJeux" type="Sprite2D" parent="Panel"]
 position = Vector2(34, 389.40002)
 scale = Vector2(0.7999999, 0.77036947)
 texture = ExtResource("4_diw64")
 
-[node name="Group1(1)" type="Sprite2D" parent="Panel"]
+[node name="LogoOffresdujour" type="Sprite2D" parent="Panel"]
 position = Vector2(34, 445)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("5_wm6gw")
 
-[node name="Group(1)" type="Sprite2D" parent="Panel"]
+[node name="LogoActualités" type="Sprite2D" parent="Panel"]
 position = Vector2(36, 501)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("6_crdjp")
 
-[node name="Line1" type="Sprite2D" parent="Panel"]
+[node name="LigneBlanche" type="Sprite2D" parent="Panel"]
 position = Vector2(188.07813, 323.9974)
 scale = Vector2(-0.5390646, 0.5999914)
 texture = ExtResource("7_gaanj")
@@ -148,11 +148,11 @@ theme_override_font_sizes/font_size = 19
 theme_override_styles/normal = SubResource("StyleBoxFlat_85v31")
 text = "          Amis"
 
-[node name="Layer2" type="Sprite2D" parent="Panel"]
+[node name="LogoAmis" type="Sprite2D" parent="Panel"]
 position = Vector2(901, 90)
 texture = ExtResource("8_wm6gw")
 
-[node name="Frame2" type="Sprite2D" parent="Panel"]
+[node name="LogoParamètres" type="Sprite2D" parent="Panel"]
 position = Vector2(34, 618)
 texture = ExtResource("10_crdjp")
 
