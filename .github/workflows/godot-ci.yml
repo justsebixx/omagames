@@ -17,14 +17,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1️⃣ Checkout code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2️⃣ Make Godot executable
-      - name: Make Godot executable
-        run: chmod +x ./.github/tools/Godot_v4.5-stable_linux.x86_64
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y unzip wget
 
-      # 3️⃣ Validate project loads correctly
+      - name: Download Godot
+        run: |
+            wget https://downloads.tuxfamily.org/godotengine/4.5/Godot_v4.5-stable_linux.x86_64.zip -O godot.zip
+            unzip godot.zip -d .github/tools/
+            chmod +x .github/tools/Godot_v4.5-stable_linux.x86_64
+
+
       - name: Validate project
         run: ./.github/tools/Godot_v4.5-stable_linux.x86_64 --headless --check-errors
