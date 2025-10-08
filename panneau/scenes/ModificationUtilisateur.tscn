@@ -1,7 +1,7 @@
 [gd_scene load_steps=17 format=3 uid="uid://dso8sju0c2w24"]
 
 [ext_resource type="Script" uid="uid://cpitytc8cymaa" path="res://scenes/modification_utilisateur.gd" id="1_32g4w"]
-[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://assets/logo.png" id="2_p6ajq"]
+[ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="2_p6ajq"]
 [ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="3_oqs26"]
 [ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="4_rmpne"]
 [ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="5_q1c4w"]
@@ -74,8 +74,8 @@ layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_hhep5")
 
 [node name="Logo" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-position = Vector2(93.00001, 100.00001)
-scale = Vector2(0.34, 0.34)
+position = Vector2(70, 110)
+scale = Vector2(0.19166993, 0.18458983)
 texture = ExtResource("2_p6ajq")
 
 [node name="ButtonAccueil" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
