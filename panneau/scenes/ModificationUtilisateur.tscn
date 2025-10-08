@@ -1,6 +1,6 @@
-[gd_scene load_steps=17 format=3 uid="uid://dso8sju0c2w24"]
+[gd_scene load_steps=16 format=3 uid="uid://dso8sju0c2w24"]
 
-[ext_resource type="Script" uid="uid://cpitytc8cymaa" path="res://scenes/modification_utilisateur.gd" id="1_32g4w"]
+[ext_resource type="Script" uid="uid://cpitytc8cymaa" path="res://scripts/modification_utilisateur.gd" id="1_32g4w"]
 [ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="2_p6ajq"]
 [ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="3_oqs26"]
 [ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="4_rmpne"]
@@ -16,10 +16,6 @@ bg_color = Color(0, 0, 0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hhep5"]
 bg_color = Color(0, 0, 0, 1)
-
-[sub_resource type="GDScript" id="GDScript_63efm"]
-script/source = "extends LineEdit
-"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_86xni"]
 bg_color = Color(0, 0, 0, 1)
@@ -266,7 +262,6 @@ offset_top = 363.0
 offset_right = 455.0
 offset_bottom = 394.0
 placeholder_text = "Téléphone"
-script = SubResource("GDScript_63efm")
 
 [node name="LineEditPrénom" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
