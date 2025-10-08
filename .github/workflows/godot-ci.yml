@@ -21,14 +21,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2️⃣ Download Godot
-      - name: Download Godot
-        run: |
-          GODOT_VERSION="4.5"
-          wget https://downloads.tuxfamily.org/godotengine/$GODOT_VERSION/Godot_v${GODOT_VERSION}-stable_linux.headless.64.zip
-          unzip Godot_v${GODOT_VERSION}-stable_linux.headless.64.zip
-          chmod +x Godot_v${GODOT_VERSION}-stable_linux.headless.64
+      # 2️⃣ Make Godot executable
+      - name: Make Godot executable
+        run: chmod +x ./.github/tools/Godot_v4.5-stable_linux.x86_64
 
       # 3️⃣ Validate project loads correctly
       - name: Validate project
-        run: ./Godot_v4.5-stable_linux.headless.64 --headless --check-errors
+        run: ./.github/tools/Godot_v4.5-stable_linux.x86_64 --headless --check-errors
