@@ -1,0 +1,34 @@
+name: Godot CI Check
+
+# Déclenche le workflow à chaque push ou pull request sur ces branches
+on:
+  push:
+    branches:
+      - main
+      - accueil
+      - liste-jeux
+  pull_request:
+    branches:
+      - main
+      - accueil
+      - liste-jeux
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1️⃣ Récupère le code du dépôt
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2️⃣ Installe Godot
+      - name: Setup Godot
+        uses: firebelley/setup-godot@v1
+        with:
+          version: '4.5'      # Spécifie la version de Godot
+          use-mono: false      # true utilises C#
+
+      # 3️⃣ Vérifie que le projet se charge sans erreur
+      - name: Validate project loads correctly
+        run: godot --headless --check-errors
