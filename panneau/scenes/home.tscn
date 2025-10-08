@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bqt2o4i12hhcq" path="res://scripts/panel_liste_jeux.gd" id="1_ip4d6"]
 [ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://logo.png" id="1_yu5fn"]
 [ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="2_ip4d6"]
-[ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/Frame 1 (2).png" id="3_gi00y"]
+[ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/LogoAccueilHover.png" id="3_gi00y"]
 [ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="5_ju5sp"]
 [ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="6_o7pnx"]
 [ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="7_aish6"]

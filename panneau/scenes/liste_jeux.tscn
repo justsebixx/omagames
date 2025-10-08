@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="8_wm6gw"]
 [ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="9_crdjp"]
 [ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="10_crdjp"]
-[ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/Frame 1 (2).png" id="11_85v31"]
+[ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/LogoAccueilHover.png" id="11_85v31"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2hoga"]
 bg_color = Color(0.099985994, 0.09998601, 0.099985965, 1)
