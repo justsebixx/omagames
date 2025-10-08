@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://cqofhsxr8t3wc"]
 
-[ext_resource type="PackedScene" uid="uid://bxfek42xvgtqt" path="res://connexion.tscn" id="1_o7oxn"]
+[ext_resource type="PackedScene" uid="uid://bxfek42xvgtqt" path="res://scenes/connexion.tscn" id="1_o7oxn"]
 
 [node name="Inscription" type="Control"]
 layout_mode = 3

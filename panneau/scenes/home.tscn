@@ -1,20 +1,33 @@
 [gd_scene load_steps=15 format=3 uid="uid://dso8sju0c2w24"]
 
-[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://logo.png" id="1_tt30a"]
-[ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="2_1ey7h"]
-[ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="3_vqw7c"]
-[ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/Frame 1 (2).png" id="3_x0ehs"]
-[ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="4_86xni"]
-[ext_resource type="Script" uid="uid://bd0shxny3t6y8" path="res://bouton_profil.gd" id="4_rdsdt"]
-[ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="5_qq0qw"]
-[ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="6_q6q8i"]
-[ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="7_tdh31"]
-[ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="8_86xni"]
-[ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="9_qq0qw"]
-[ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="10_q6q8i"]
+[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://logo.png" id="1_yu5fn"]
+[ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="2_ip4d6"]
+[ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/Frame 1 (2).png" id="3_gi00y"]
+[ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="5_ju5sp"]
+[ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="6_o7pnx"]
+[ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="7_aish6"]
+[ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="8_snnha"]
+[ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="9_e42qu"]
+[ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="10_ppa51"]
+[ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="11_kc6b6"]
+[ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="12_jdxxw"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qq0qw"]
 bg_color = Color(0.099985994, 0.09998601, 0.099985965, 1)
+
+[sub_resource type="GDScript" id="GDScript_vj5uu"]
+script/source = "extends TextureButton
+
+func _ready() -> void:
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	connect(\"pressed\", Callable(self, \"_on_button_pressed\"))
+	connect(\"button_up\", Callable(self, \"_on_button_up\"))
+
+func _on_button_pressed() -> void:	modulate = Color(0.8, 0.8, 0.8)
+
+func _on_button_up() -> void:
+	modulate = Color(1, 1, 1)
+"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_86xni"]
 bg_color = Color(0, 0, 0, 1)
@@ -40,7 +53,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_qq0qw")
 [node name="Logo" type="Sprite2D" parent="Panel"]
 position = Vector2(93.00001, 100.00001)
 scale = Vector2(0.34, 0.34)
-texture = ExtResource("1_tt30a")
+texture = ExtResource("1_yu5fn")
 
 [node name="ButtonAccueil" type="Button" parent="Panel"]
 layout_mode = 0
@@ -90,39 +103,39 @@ offset_top = 32.000004
 offset_right = 1146.5
 offset_bottom = 170.0
 scale = Vector2(0.8, 0.8)
-texture_normal = ExtResource("8_86xni")
-texture_hover = ExtResource("3_x0ehs")
-script = ExtResource("4_rdsdt")
+texture_normal = ExtResource("2_ip4d6")
+texture_hover = ExtResource("3_gi00y")
+script = SubResource("GDScript_vj5uu")
 
 [node name="Line1" type="Sprite2D" parent="."]
 position = Vector2(188.07813, 323.9974)
 scale = Vector2(-0.5390646, 0.5999914)
-texture = ExtResource("2_1ey7h")
+texture = ExtResource("5_ju5sp")
 
 [node name="Vector(1)" type="Sprite2D" parent="."]
 position = Vector2(34, 274)
 scale = Vector2(0.8, 0.807)
-texture = ExtResource("3_vqw7c")
+texture = ExtResource("6_o7pnx")
 
 [node name="Vector(2)" type="Sprite2D" parent="."]
 position = Vector2(34, 331)
 scale = Vector2(0.8, 0.8)
-texture = ExtResource("4_86xni")
+texture = ExtResource("7_aish6")
 
 [node name="Layer1" type="Sprite2D" parent="."]
 position = Vector2(34, 389.40002)
 scale = Vector2(0.7999999, 0.77036947)
-texture = ExtResource("5_qq0qw")
+texture = ExtResource("8_snnha")
 
 [node name="Group1(1)" type="Sprite2D" parent="."]
 position = Vector2(34, 445)
 scale = Vector2(0.8, 0.8)
-texture = ExtResource("6_q6q8i")
+texture = ExtResource("9_e42qu")
 
 [node name="Group(1)" type="Sprite2D" parent="."]
 position = Vector2(36, 501)
 scale = Vector2(0.8, 0.8)
-texture = ExtResource("7_tdh31")
+texture = ExtResource("10_ppa51")
 
 [node name="LineEdit" type="LineEdit" parent="."]
 layout_mode = 0
@@ -134,7 +147,7 @@ theme_override_colors/font_outline_color = Color(0.017732391, 0.017732391, 0.017
 theme_override_font_sizes/font_size = 19
 text = "Rechercher un jeux"
 
-[node name="Button" type="Button" parent="."]
+[node name="ButtonAmis" type="Button" parent="."]
 layout_mode = 0
 offset_left = 870.0
 offset_top = 66.0
@@ -146,11 +159,11 @@ text = "          Amis"
 
 [node name="Layer2" type="Sprite2D" parent="."]
 position = Vector2(901, 90)
-texture = ExtResource("9_qq0qw")
+texture = ExtResource("11_kc6b6")
 
 [node name="Frame2" type="Sprite2D" parent="."]
 position = Vector2(34, 618)
-texture = ExtResource("10_q6q8i")
+texture = ExtResource("12_jdxxw")
 
 [node name="ButtonParamètres" type="Button" parent="."]
 layout_mode = 0
