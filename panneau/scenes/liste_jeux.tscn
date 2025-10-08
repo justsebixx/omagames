@@ -136,7 +136,7 @@ offset_right = 535.0
 offset_bottom = 100.0
 theme_override_colors/font_outline_color = Color(0.017732391, 0.017732391, 0.01773239, 1)
 theme_override_font_sizes/font_size = 19
-text = "Rechercher un jeux"
+placeholder_text = "Rechercher un Jeu"
 
 [node name="ButtonAmis" type="Button" parent="Panel"]
 layout_mode = 0

@@ -1,5 +1,6 @@
-[gd_scene load_steps=15 format=3 uid="uid://dso8sju0c2w24"]
+[gd_scene load_steps=16 format=3 uid="uid://dso8sju0c2w24"]
 
+[ext_resource type="Script" uid="uid://bl15yfqmv300g" path="res://scenes/panel_home.gd" id="1_ip4d6"]
 [ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://logo.png" id="1_yu5fn"]
 [ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="2_ip4d6"]
 [ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/Frame 1 (2).png" id="3_gi00y"]
@@ -49,6 +50,7 @@ layout_mode = 0
 offset_right = 1152.0
 offset_bottom = 652.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_qq0qw")
+script = ExtResource("1_ip4d6")
 
 [node name="Logo" type="Sprite2D" parent="Panel"]
 position = Vector2(93.00001, 100.00001)
@@ -63,7 +65,7 @@ offset_right = 125.0
 offset_bottom = 290.0
 text = "Accueil"
 
-[node name="BoutonBoutique" type="Button" parent="Panel"]
+[node name="ButtonBoutique" type="Button" parent="Panel"]
 layout_mode = 0
 offset_left = 61.0
 offset_top = 316.0
@@ -145,7 +147,7 @@ offset_right = 535.0
 offset_bottom = 100.0
 theme_override_colors/font_outline_color = Color(0.017732391, 0.017732391, 0.01773239, 1)
 theme_override_font_sizes/font_size = 19
-text = "Rechercher un jeux"
+placeholder_text = "Rechercher un jeu"
 
 [node name="ButtonAmis" type="Button" parent="."]
 layout_mode = 0
