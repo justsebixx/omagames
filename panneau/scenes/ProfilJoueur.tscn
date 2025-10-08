@@ -65,10 +65,10 @@ value = 30.0
 
 [node name="LabelPseudoJoueur" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
-offset_left = 579.0
-offset_top = 312.0
-offset_right = 636.0
-offset_bottom = 335.0
+offset_left = 578.0
+offset_top = 313.0
+offset_right = 635.0
+offset_bottom = 336.0
 text = "Pseudo"
 
 [node name="LabelProgression" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
