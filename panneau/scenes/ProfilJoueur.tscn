@@ -1,6 +1,5 @@
-[gd_scene load_steps=14 format=3 uid="uid://rw2mwk7422go"]
+[gd_scene load_steps=16 format=3 uid="uid://rw2mwk7422go"]
 
-[ext_resource type="Script" uid="uid://cpitytc8cymaa" path="res://scripts/modification_utilisateur.gd" id="1_fx6do"]
 [ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="2_a6wq1"]
 [ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="3_m2ybl"]
 [ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="4_inshp"]
@@ -9,7 +8,10 @@
 [ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="7_7uouu"]
 [ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="8_7oet2"]
 [ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="9_ish0o"]
+[ext_resource type="Texture2D" uid="uid://c2j6glhhalpsq" path="res://assets/Inscription.png" id="10_m2ybl"]
 [ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="10_wl2cv"]
+[ext_resource type="Texture2D" uid="uid://bw3gooet5y7ls" path="res://assets/Cible.png" id="11_inshp"]
+[ext_resource type="Texture2D" uid="uid://bcq6bqcix02u0" path="res://assets/Rocket.png" id="12_ywnwk"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vc333"]
 bg_color = Color(0, 0, 0, 1)
@@ -31,7 +33,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_fx6do")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="."]
 layout_mode = 1
@@ -39,7 +40,7 @@ anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_right = -455.0
-offset_bottom = -134.0
+offset_bottom = -46.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_vc333")
 follow_focus = true
 draw_focus_border = true
@@ -206,9 +207,41 @@ text = "          Amis"
 position = Vector2(873, 67)
 texture = ExtResource("10_wl2cv")
 
-[node name="LabelAlerte" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelInscription" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
-offset_left = 243.0
-offset_top = 784.0
-offset_right = 971.0
-offset_bottom = 807.0
+offset_left = 345.0
+offset_top = 775.0
+offset_right = 428.0
+offset_bottom = 798.0
+text = "Inscription"
+
+[node name="LabelCible" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 730.0
+offset_top = 775.0
+offset_right = 891.0
+offset_bottom = 799.0
+text = "Atteindre un objectif"
+
+[node name="LabelRocket" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 316.0
+offset_top = 1012.0
+offset_right = 472.0
+offset_bottom = 1035.0
+text = "Excellente maîtrise !"
+
+[node name="Inscription" type="Sprite2D" parent="."]
+position = Vector2(424, 680.00006)
+scale = Vector2(0.73518527, 0.7850879)
+texture = ExtResource("10_m2ybl")
+
+[node name="Cible" type="Sprite2D" parent="."]
+position = Vector2(835.00006, 680.00006)
+scale = Vector2(0.785, 0.785)
+texture = ExtResource("11_inshp")
+
+[node name="Rocket" type="Sprite2D" parent="."]
+position = Vector2(424, 918)
+scale = Vector2(0.735, 0.735)
+texture = ExtResource("12_ywnwk")
