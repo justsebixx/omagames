@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://bvld08rybs7lv"]
+[gd_scene load_steps=36 format=3 uid="uid://cvf862swwgy7q"]
 
 [ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="2_a6wq1"]
 [ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="3_m2ybl"]
@@ -25,6 +25,209 @@ corner_radius_top_left = 17
 corner_radius_top_right = 17
 corner_radius_bottom_right = 17
 corner_radius_bottom_left = 17
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m2ybl"]
+bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inshp"]
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ywnwk"]
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gnejo"]
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7uouu"]
+content_margin_left = 10.0
+bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7oet2"]
+content_margin_left = 10.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ish0o"]
+content_margin_left = 10.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wl2cv"]
+content_margin_left = 10.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5pm0n"]
+bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_soxgq"]
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d0ok2"]
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5i2po"]
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yo2hd"]
+content_margin_left = 40.0
+bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mmrp8"]
+content_margin_left = 40.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3apyi"]
+content_margin_left = 40.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sy011"]
+content_margin_left = 40.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hkjde"]
+content_margin_left = 20.0
+bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x5igm"]
+content_margin_left = 20.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kxku7"]
+content_margin_left = 20.0
+bg_color = Color(0.28485027, 0.28485027, 0.2848502, 1)
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dbasy"]
+content_margin_left = 20.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="Control" type="Control"]
 layout_mode = 3
@@ -104,77 +307,11 @@ position = Vector2(70, 110)
 scale = Vector2(0.19166993, 0.18458983)
 texture = ExtResource("2_a6wq1")
 
-[node name="ButtonAccueil" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-layout_mode = 0
-offset_left = 48.0
-offset_top = 237.0
-offset_right = 111.0
-offset_bottom = 268.0
-text = "Accueil"
-
-[node name="BoutonBoutique" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-layout_mode = 0
-offset_left = 48.0
-offset_top = 292.0
-offset_right = 127.0
-offset_bottom = 323.0
-text = "Boutique"
-
-[node name="ButtonJeux" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-layout_mode = 0
-offset_left = 46.0
-offset_top = 352.0
-offset_right = 87.0
-offset_bottom = 383.0
-text = "Jeux"
-
-[node name="ButtonOffresDuJour" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-layout_mode = 0
-offset_left = 44.0
-offset_top = 404.0
-offset_right = 160.0
-offset_bottom = 435.0
-theme_override_colors/font_outline_color = Color(0.80998206, 0.5476807, 0.93003476, 1)
-text = "Offres du jour"
-
-[node name="ButtonActualités" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-layout_mode = 0
-offset_left = 46.0
-offset_top = 461.0
-offset_right = 131.0
-offset_bottom = 492.0
-text = "Actualités"
-
 [node name="Line1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(178.99997, 592.0324)
 rotation = 3.1415927
 scale = Vector2(0.5390646, -1.1389403)
 texture = ExtResource("3_m2ybl")
-
-[node name="Vector(1)" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-position = Vector2(6, 251)
-scale = Vector2(0.8, 0.807)
-texture = ExtResource("4_inshp")
-
-[node name="Vector(2)" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-position = Vector2(6, 308)
-scale = Vector2(0.8, 0.8)
-texture = ExtResource("5_ywnwk")
-
-[node name="Layer1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-position = Vector2(6, 366.40002)
-scale = Vector2(0.7999999, 0.77036947)
-texture = ExtResource("6_gnejo")
-
-[node name="Group1(1)" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-position = Vector2(6, 422)
-scale = Vector2(0.8, 0.8)
-texture = ExtResource("7_7uouu")
-
-[node name="Group(1)" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-position = Vector2(8, 478)
-scale = Vector2(0.8, 0.8)
-texture = ExtResource("8_7oet2")
 
 [node name="LineEditRechercher" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -248,3 +385,89 @@ texture = ExtResource("11_inshp")
 position = Vector2(396, 914)
 scale = Vector2(0.735, 0.735)
 texture = ExtResource("12_ywnwk")
+
+[node name="ButtonAccueil" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = -1.0
+offset_top = 259.0
+offset_right = 155.0
+offset_bottom = 294.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_m2ybl")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_inshp")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ywnwk")
+theme_override_styles/focus = SubResource("StyleBoxFlat_gnejo")
+text = "Accueil"
+
+[node name="ButtonBoutique" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = -1.0
+offset_top = 316.0
+offset_right = 155.0
+offset_bottom = 351.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_7uouu")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_7oet2")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ish0o")
+theme_override_styles/focus = SubResource("StyleBoxFlat_wl2cv")
+text = "Boutique"
+
+[node name="ButtonJeux" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = -1.0
+offset_top = 373.0
+offset_right = 155.0
+offset_bottom = 408.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_5pm0n")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_soxgq")
+theme_override_styles/hover = SubResource("StyleBoxFlat_d0ok2")
+theme_override_styles/focus = SubResource("StyleBoxFlat_5i2po")
+text = "Jeux"
+
+[node name="ButtonOffresDuJour" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = -1.0
+offset_top = 430.0
+offset_right = 155.0
+offset_bottom = 465.0
+theme_override_colors/font_outline_color = Color(0.80998206, 0.5476807, 0.93003476, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_yo2hd")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_mmrp8")
+theme_override_styles/hover = SubResource("StyleBoxFlat_3apyi")
+theme_override_styles/focus = SubResource("StyleBoxFlat_sy011")
+text = "Offres du jour"
+
+[node name="ButtonActualités" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = -1.0
+offset_top = 486.0
+offset_right = 155.0
+offset_bottom = 521.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_hkjde")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_x5igm")
+theme_override_styles/hover = SubResource("StyleBoxFlat_kxku7")
+theme_override_styles/focus = SubResource("StyleBoxFlat_dbasy")
+text = "Actualités"
+
+[node name="LogoAccueil" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(18.000002, 276)
+scale = Vector2(0.8, 0.807)
+texture = ExtResource("4_inshp")
+
+[node name="LogoBoutique" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(18.000006, 334.00003)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("5_ywnwk")
+
+[node name="LogoJeux" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(19.000002, 391.40002)
+scale = Vector2(0.7999999, 0.77036947)
+texture = ExtResource("6_gnejo")
+
+[node name="LogoOffresdujour" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(17.6, 447.8)
+scale = Vector2(0.73333323, 0.74146223)
+texture = ExtResource("7_7uouu")
+
+[node name="LogoActualités" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(20.000002, 504.00003)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("8_7oet2")
