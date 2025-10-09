@@ -1,6 +1,5 @@
 [gd_scene load_steps=16 format=3 uid="uid://bul7hhi1mcs3x"]
 
-[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://logo.png" id="1_le3w4"]
 [ext_resource type="Script" uid="uid://bqt2o4i12hhcq" path="res://scripts/panel_liste_jeux.gd" id="1_on0rm"]
 [ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="2_qlxt7"]
 [ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="3_gaanj"]
@@ -12,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="9_crdjp"]
 [ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="10_crdjp"]
 [ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/LogoAccueilHover.png" id="11_85v31"]
+[ext_resource type="Texture2D" uid="uid://duudy5ru8xxpp" path="res://assets/logo2.png" id="12_vj5uu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2hoga"]
 bg_color = Color(0.099985994, 0.09998601, 0.099985965, 1)
@@ -51,11 +51,6 @@ offset_right = 1152.0
 offset_bottom = 652.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_2hoga")
 script = ExtResource("1_on0rm")
-
-[node name="Logo" type="Sprite2D" parent="Panel"]
-position = Vector2(93.00001, 100.00001)
-scale = Vector2(0.34, 0.34)
-texture = ExtResource("1_le3w4")
 
 [node name="ButtonAccueil" type="Button" parent="Panel"]
 layout_mode = 0
@@ -187,6 +182,11 @@ scale = Vector2(0.8, 0.8)
 texture_normal = ExtResource("9_crdjp")
 texture_hover = ExtResource("11_85v31")
 script = SubResource("GDScript_vj5uu")
+
+[node name="Logo2" type="Sprite2D" parent="Panel"]
+position = Vector2(86, 87.4375)
+scale = Vector2(0.18847659, 0.16711424)
+texture = ExtResource("12_vj5uu")
 
 [connection signal="button_up" from="Panel/ButtonAccueil" to="Panel/TextureButtonProfil" method="_on_button_accueil_button_up"]
 [connection signal="mouse_entered" from="Panel/ButtonAccueil" to="Panel/TextureButtonProfil" method="_on_button_accueil_mouse_entered"]
