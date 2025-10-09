@@ -1,0 +1,401 @@
+[gd_scene load_steps=17 format=3 uid="uid://dso8sju0c2w24"]
+
+[ext_resource type="Script" uid="uid://cpitytc8cymaa" path="res://scripts/modification_utilisateur.gd" id="1_32g4w"]
+[ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="2_p6ajq"]
+[ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="3_oqs26"]
+[ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="4_rmpne"]
+[ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="5_q1c4w"]
+[ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="6_rgpod"]
+[ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="7_j78t8"]
+[ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="8_wclvf"]
+[ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="9_h8mr7"]
+[ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="10_y4thu"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vc333"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hhep5"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="GDScript" id="GDScript_63efm"]
+script/source = "extends LineEdit
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_86xni"]
+bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 17
+corner_radius_top_right = 17
+corner_radius_bottom_right = 17
+corner_radius_bottom_left = 17
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmjdo"]
+bg_color = Color(0.22745098, 0.4862745, 0.64705884, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yu5fn"]
+bg_color = Color(1, 0, 0, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_32g4w")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = 414.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_vc333")
+follow_focus = true
+draw_focus_border = true
+
+[node name="MarginContainer" type="MarginContainer" parent="ScrollContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer"]
+custom_minimum_size = Vector2(0, 1500)
+layout_mode = 2
+
+[node name="Panel" type="Panel" parent="ScrollContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hhep5")
+
+[node name="Logo" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(70, 110)
+scale = Vector2(0.19166993, 0.18458983)
+texture = ExtResource("2_p6ajq")
+
+[node name="ButtonAccueil" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 237.0
+offset_right = 111.0
+offset_bottom = 268.0
+text = "Accueil"
+
+[node name="BoutonBoutique" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 292.0
+offset_right = 127.0
+offset_bottom = 323.0
+text = "Boutique"
+
+[node name="ButtonJeux" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 352.0
+offset_right = 87.0
+offset_bottom = 383.0
+text = "Jeux"
+
+[node name="ButtonOffresDuJour" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 404.0
+offset_right = 160.0
+offset_bottom = 435.0
+theme_override_colors/font_outline_color = Color(0.80998206, 0.5476807, 0.93003476, 1)
+text = "Offres du jour"
+
+[node name="ButtonActualités" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 461.0
+offset_right = 131.0
+offset_bottom = 492.0
+text = "Actualités"
+
+[node name="LabelProfil" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 237.0
+offset_top = 154.0
+offset_right = 279.0
+offset_bottom = 203.0
+text = "Profil
+"
+
+[node name="LabelModifier" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 237.0
+offset_top = 196.0
+offset_right = 277.0
+offset_bottom = 219.0
+text = "Modifier les informations de votre compte."
+
+[node name="LabelTéléphone" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 237.0
+offset_top = 332.0
+offset_right = 406.0
+offset_bottom = 355.0
+text = "Téléphone (Facultatif)"
+
+[node name="LabelAdresseMail" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 537.0
+offset_top = 241.0
+offset_right = 637.0
+offset_bottom = 264.0
+text = "Adresse mail"
+
+[node name="LabelPseudo" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 237.0
+offset_top = 242.0
+offset_right = 294.0
+offset_bottom = 265.0
+text = "Pseudo"
+
+[node name="LabelInfosPersonnelles" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 235.0
+offset_top = 412.0
+offset_right = 471.0
+offset_bottom = 435.0
+text = "Vos informations personnelles"
+
+[node name="Labeldescriptioninfos" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 235.0
+offset_top = 441.0
+offset_right = 1187.0
+offset_bottom = 464.0
+scale = Vector2(0.75, 0.75)
+text = "Modifier votre nom et vos informations de contact. Vos informations personnelles sont privées et invisibles pour les autres."
+
+[node name="LabelPays" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 239.0
+offset_top = 700.0
+offset_right = 279.0
+offset_bottom = 723.0
+text = "Pays"
+
+[node name="LabelVille" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 239.0
+offset_top = 627.0
+offset_right = 279.0
+offset_bottom = 650.0
+text = "Ville"
+
+[node name="LabelAdresse" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 237.0
+offset_top = 546.0
+offset_right = 386.0
+offset_bottom = 569.0
+text = "Adresse (Facultatif)"
+
+[node name="LabelCP" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 526.0
+offset_top = 619.0
+offset_right = 617.0
+offset_bottom = 642.0
+text = "Code postal"
+
+[node name="LabelNom" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 526.0
+offset_top = 476.0
+offset_right = 566.0
+offset_bottom = 499.0
+text = "Nom"
+
+[node name="LabelPrénom" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 236.0
+offset_top = 475.0
+offset_right = 276.0
+offset_bottom = 498.0
+text = "Prénom"
+
+[node name="LabelPseudoinfo" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 238.0
+offset_top = 311.0
+offset_right = 683.0
+offset_bottom = 334.0
+scale = Vector2(0.5, 0.5)
+text = "Vous pouvez changer votre pseudo toutes les 2 semaines."
+
+[node name="LabelMailInfo" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 535.0
+offset_top = 310.0
+offset_right = 956.0
+offset_bottom = 333.0
+scale = Vector2(0.5, 0.5)
+text = "Vous pouvez changer votre mail toutes les 4 semaines."
+
+[node name="LineEditMail" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 537.0
+offset_top = 271.0
+offset_right = 759.0
+offset_bottom = 302.0
+placeholder_text = "Mail"
+
+[node name="LineEditPseudo" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 237.0
+offset_top = 271.0
+offset_right = 459.0
+offset_bottom = 302.0
+placeholder_text = "Pseudo"
+
+[node name="LineEditTelephone" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 233.0
+offset_top = 363.0
+offset_right = 455.0
+offset_bottom = 394.0
+placeholder_text = "Téléphone"
+script = SubResource("GDScript_63efm")
+
+[node name="LineEditPrénom" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 235.0
+offset_top = 506.0
+offset_right = 457.0
+offset_bottom = 537.0
+placeholder_text = "Prénom"
+
+[node name="LineEditNom" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 525.0
+offset_top = 506.0
+offset_right = 747.0
+offset_bottom = 537.0
+placeholder_text = "Nom"
+
+[node name="LineEditAdresse" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 235.0
+offset_top = 582.0
+offset_right = 457.0
+offset_bottom = 613.0
+placeholder_text = "Adresse"
+
+[node name="Line1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(178.99997, 592.0324)
+rotation = 3.1415927
+scale = Vector2(0.5390646, -1.1389403)
+texture = ExtResource("3_oqs26")
+
+[node name="Vector(1)" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(6, 251)
+scale = Vector2(0.8, 0.807)
+texture = ExtResource("4_rmpne")
+
+[node name="Vector(2)" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(6, 308)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("5_q1c4w")
+
+[node name="Layer1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(6, 366.40002)
+scale = Vector2(0.7999999, 0.77036947)
+texture = ExtResource("6_rgpod")
+
+[node name="Group1(1)" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(6, 422)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("7_j78t8")
+
+[node name="Group(1)" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(8, 478)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("8_wclvf")
+
+[node name="LineEditRechercher" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 230.0
+offset_top = 35.0
+offset_right = 479.0
+offset_bottom = 81.0
+theme_override_colors/font_outline_color = Color(0.017732391, 0.017732391, 0.01773239, 1)
+theme_override_font_sizes/font_size = 19
+text = "Rechercher en boutique"
+
+[node name="Frame1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(1035, 64)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("9_h8mr7")
+
+[node name="Button" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 842.0
+offset_top = 43.0
+offset_right = 962.0
+offset_bottom = 91.0
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_86xni")
+text = "          Amis"
+
+[node name="Layer2" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(873, 67)
+texture = ExtResource("10_y4thu")
+
+[node name="LineEditVille" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 238.0
+offset_top = 659.0
+offset_right = 460.0
+offset_bottom = 690.0
+placeholder_text = "Ville"
+
+[node name="LineCodePostal" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 525.0
+offset_top = 650.0
+offset_right = 747.0
+offset_bottom = 681.0
+placeholder_text = "Code postal"
+
+[node name="OptionButtonPays" type="OptionButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 737.0
+offset_right = 462.0
+offset_bottom = 768.0
+
+[node name="ButtonSauvegarderinfos" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 241.0
+offset_top = 831.0
+offset_right = 459.0
+offset_bottom = 866.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_cmjdo")
+text = "Sauvegarder"
+
+[node name="ButtonSupprimerCompte" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 242.0
+offset_top = 893.0
+offset_right = 459.0
+offset_bottom = 928.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_yu5fn")
+text = "Supprimer le compte"
+
+[node name="LabelAlerte" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 243.0
+offset_top = 784.0
+offset_right = 971.0
+offset_bottom = 807.0
