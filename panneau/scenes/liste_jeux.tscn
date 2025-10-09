@@ -1,6 +1,6 @@
 [gd_scene load_steps=16 format=3 uid="uid://bul7hhi1mcs3x"]
 
-[ext_resource type="Script" uid="uid://bqt2o4i12hhcq" path="res://scripts/panel_liste_jeux.gd" id="1_on0rm"]
+[ext_resource type="Script" path="res://scripts/panel_liste_jeux.gd" id="1_on0rm"]
 [ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="2_qlxt7"]
 [ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="3_gaanj"]
 [ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="4_diw64"]
@@ -184,8 +184,8 @@ texture_hover = ExtResource("11_85v31")
 script = SubResource("GDScript_vj5uu")
 
 [node name="Logo2" type="Sprite2D" parent="Panel"]
-position = Vector2(86, 87.4375)
-scale = Vector2(0.18847659, 0.16711424)
+position = Vector2(86, 93.93749)
+scale = Vector2(0.18847659, 0.17980954)
 texture = ExtResource("12_vj5uu")
 
 [connection signal="button_up" from="Panel/ButtonAccueil" to="Panel/TextureButtonProfil" method="_on_button_accueil_button_up"]
