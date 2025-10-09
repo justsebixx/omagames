@@ -1,0 +1,194 @@
+[gd_scene load_steps=16 format=3 uid="uid://bul7hhi1mcs3x"]
+
+[ext_resource type="Texture2D" uid="uid://bktmkwet1y4ft" path="res://logo.png" id="1_le3w4"]
+[ext_resource type="Script" uid="uid://bqt2o4i12hhcq" path="res://scripts/panel_liste_jeux.gd" id="1_on0rm"]
+[ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="2_qlxt7"]
+[ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="3_gaanj"]
+[ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="4_diw64"]
+[ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="5_wm6gw"]
+[ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="6_crdjp"]
+[ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="7_gaanj"]
+[ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="8_wm6gw"]
+[ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="9_crdjp"]
+[ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="10_crdjp"]
+[ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/LogoAccueilHover.png" id="11_85v31"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2hoga"]
+bg_color = Color(0.099985994, 0.09998601, 0.099985965, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_85v31"]
+bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 17
+corner_radius_top_right = 17
+corner_radius_bottom_right = 17
+corner_radius_bottom_left = 17
+
+[sub_resource type="GDScript" id="GDScript_vj5uu"]
+script/source = "extends TextureButton
+
+func _ready() -> void:
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	connect(\"pressed\", Callable(self, \"_on_button_pressed\"))
+	connect(\"button_up\", Callable(self, \"_on_button_up\"))
+
+func _on_button_pressed() -> void:	modulate = Color(0.8, 0.8, 0.8)
+
+func _on_button_up() -> void:
+	modulate = Color(1, 1, 1)
+"
+
+[node name="liste-jeux" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 652.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_2hoga")
+script = ExtResource("1_on0rm")
+
+[node name="Logo" type="Sprite2D" parent="Panel"]
+position = Vector2(93.00001, 100.00001)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("1_le3w4")
+
+[node name="ButtonAccueil" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 259.0
+offset_right = 125.0
+offset_bottom = 290.0
+text = "Accueil"
+
+[node name="ButtonBoutique" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 61.0
+offset_top = 316.0
+offset_right = 140.0
+offset_bottom = 347.0
+text = "Boutique"
+
+[node name="ButtonJeux" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 61.0
+offset_top = 373.0
+offset_right = 102.0
+offset_bottom = 404.0
+text = "Jeux"
+
+[node name="ButtonOffresDuJour" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 61.0
+offset_top = 430.0
+offset_right = 177.0
+offset_bottom = 461.0
+theme_override_colors/font_outline_color = Color(0.80998206, 0.5476807, 0.93003476, 1)
+text = "Offres du jour"
+
+[node name="ButtonActualités" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 61.0
+offset_top = 486.0
+offset_right = 146.0
+offset_bottom = 517.0
+text = "Actualités"
+
+[node name="LogoAccueil" type="Sprite2D" parent="Panel"]
+position = Vector2(34, 274)
+scale = Vector2(0.8, 0.807)
+texture = ExtResource("2_qlxt7")
+
+[node name="LogoBoutique" type="Sprite2D" parent="Panel"]
+position = Vector2(34, 331)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("3_gaanj")
+
+[node name="LogoJeux" type="Sprite2D" parent="Panel"]
+position = Vector2(34, 389.40002)
+scale = Vector2(0.7999999, 0.77036947)
+texture = ExtResource("4_diw64")
+
+[node name="LogoOffresdujour" type="Sprite2D" parent="Panel"]
+position = Vector2(34, 445)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("5_wm6gw")
+
+[node name="LogoActualités" type="Sprite2D" parent="Panel"]
+position = Vector2(36, 501)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("6_crdjp")
+
+[node name="LigneBlanche" type="Sprite2D" parent="Panel"]
+position = Vector2(188.07813, 323.9974)
+scale = Vector2(-0.5390646, 0.5999914)
+texture = ExtResource("7_gaanj")
+
+[node name="LineEdit" type="LineEdit" parent="Panel"]
+layout_mode = 0
+offset_left = 286.0
+offset_top = 54.0
+offset_right = 535.0
+offset_bottom = 100.0
+theme_override_colors/font_outline_color = Color(0.017732391, 0.017732391, 0.01773239, 1)
+theme_override_font_sizes/font_size = 19
+placeholder_text = "Rechercher un Jeu"
+
+[node name="ButtonAmis" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 870.0
+offset_top = 66.0
+offset_right = 990.0
+offset_bottom = 114.0
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_85v31")
+text = "          Amis"
+
+[node name="LogoAmis" type="Sprite2D" parent="Panel"]
+position = Vector2(901, 90)
+texture = ExtResource("8_wm6gw")
+
+[node name="LogoParamètres" type="Sprite2D" parent="Panel"]
+position = Vector2(34, 618)
+texture = ExtResource("10_crdjp")
+
+[node name="ButtonParamètres" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 601.0
+offset_right = 161.0
+offset_bottom = 632.0
+text = "Paramètres"
+
+[node name="LabelInscription" type="Label" parent="Panel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -317.0
+offset_top = 199.0
+offset_right = -139.0
+offset_bottom = 234.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 25
+text = "LISTE DES JEUX"
+
+[node name="TextureButtonProfil" type="TextureButton" parent="Panel"]
+layout_mode = 0
+offset_left = 1009.0
+offset_top = 32.000004
+offset_right = 1146.5
+offset_bottom = 170.0
+scale = Vector2(0.8, 0.8)
+texture_normal = ExtResource("9_crdjp")
+texture_hover = ExtResource("11_85v31")
+script = SubResource("GDScript_vj5uu")
+
+[connection signal="button_up" from="Panel/ButtonAccueil" to="Panel/TextureButtonProfil" method="_on_button_accueil_button_up"]
+[connection signal="mouse_entered" from="Panel/ButtonAccueil" to="Panel/TextureButtonProfil" method="_on_button_accueil_mouse_entered"]
+[connection signal="mouse_exited" from="Panel/ButtonAccueil" to="Panel/TextureButtonProfil" method="_on_button_accueil_mouse_exited"]
+[connection signal="pressed" from="Panel/ButtonAccueil" to="Panel/TextureButtonProfil" method="_on_button_accueil_pressed"]
