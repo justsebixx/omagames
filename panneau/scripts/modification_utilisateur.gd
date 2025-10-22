@@ -26,13 +26,15 @@ var _field_labels := {
 	"LineEditCodePostal": "Code postal",
 	"LineEditVille": "Ville",
 }
-
+const HOME_SCENE := "res://scenes/home.tscn"  # adapte le chemin exact
 var _orig_normal: Dictionary = {}
 var _orig_focus:  Dictionary = {}
 
 @onready var label_alerte: Label = get_node_or_null(BASE + "LabelAlerte") as Label
+@onready var btn_accueil: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAccueil
 
 func _ready() -> void:
+	btn_accueil.pressed.connect(_on_accueil)
 	if button_sauvegarde == null:
 		push_error("Introuvable: " + BASE + "ButtonSauvegarderinfos")
 		return
@@ -52,7 +54,10 @@ func _ready() -> void:
 		_orig_normal[le] = n if n == null else n.duplicate()
 		_orig_focus[le]  = f if f == null else f.duplicate()
 		le.text_changed.connect(_on_field_changed.bind(le))
-
+func _on_accueil() -> void:
+	var err := get_tree().change_scene_to_file(HOME_SCENE)
+	if err != OK:
+		push_error("change_scene error: %s" % err)
 func _on_save_pressed() -> void:
 	var missing: Array[String] = []
 	var all_ok := true

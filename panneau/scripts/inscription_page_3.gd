@@ -1,6 +1,6 @@
 extends Control
 
-const INSCRIPTION_PAGE3_SCENE := "res://scenes/inscription-page3.tscn"
+const INSCRIPTION_PAGE3_SCENE := "res://scenes/connexion.tscn"
 const INSCRIPTION_PAGE2_SCENE := "res://scenes/inscription-page2.tscn"
 
 @onready var btn_suivant: Button = $connexionFrame/Buttoninscrire

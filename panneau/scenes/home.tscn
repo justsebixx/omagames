@@ -1,5 +1,6 @@
-[gd_scene load_steps=42 format=3 uid="uid://dso8sju0c2w24"]
+[gd_scene load_steps=47 format=3 uid="uid://dso8sju0c2w24"]
 
+[ext_resource type="Script" uid="uid://c3p83yi0a6te1" path="res://scripts/home.gd" id="1_gi00y"]
 [ext_resource type="Script" path="res://scripts/panel_liste_jeux.gd" id="1_ip4d6"]
 [ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="2_ip4d6"]
 [ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/LogoAccueilHover.png" id="3_gi00y"]
@@ -289,6 +290,49 @@ func _on_button_up() -> void:
 [sub_resource type="LabelSettings" id="LabelSettings_g8n7j"]
 font_size = 30
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0ltf8"]
+content_margin_left = 20.0
+bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g8n7j"]
+content_margin_left = 20.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kvj23"]
+content_margin_left = 20.0
+bg_color = Color(0.28485027, 0.28485027, 0.2848502, 1)
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dchyv"]
+content_margin_left = 20.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [node name="Control" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -296,6 +340,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_gi00y")
 
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 0
@@ -425,18 +470,6 @@ text = "          Amis"
 position = Vector2(901, 90)
 texture = ExtResource("11_kc6b6")
 
-[node name="LogoParamètres" type="Sprite2D" parent="Panel"]
-position = Vector2(34, 618)
-texture = ExtResource("12_jdxxw")
-
-[node name="ButtonParamètres" type="Button" parent="Panel"]
-layout_mode = 0
-offset_left = 62.0
-offset_top = 601.0
-offset_right = 161.0
-offset_bottom = 632.0
-text = "Paramètres"
-
 [node name="TextureButtonProfil" type="TextureButton" parent="Panel"]
 layout_mode = 0
 offset_left = 1009.0
@@ -464,6 +497,22 @@ offset_right = 461.416
 offset_bottom = 191.18
 text = "LISTE DES JEUX"
 label_settings = SubResource("LabelSettings_g8n7j")
+
+[node name="ButtonParamètres" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 597.0
+offset_right = 171.0
+offset_bottom = 632.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_0ltf8")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_g8n7j")
+theme_override_styles/hover = SubResource("StyleBoxFlat_kvj23")
+theme_override_styles/focus = SubResource("StyleBoxFlat_dchyv")
+text = "Paramètres"
+
+[node name="LogoParamètres" type="Sprite2D" parent="Panel"]
+position = Vector2(35, 614)
+texture = ExtResource("12_jdxxw")
 
 [connection signal="button_up" from="Panel/ButtonAccueil" to="Panel/TextureButtonProfil" method="_on_button_accueil_button_up"]
 [connection signal="mouse_entered" from="Panel/ButtonAccueil" to="Panel/TextureButtonProfil" method="_on_button_accueil_mouse_entered"]
