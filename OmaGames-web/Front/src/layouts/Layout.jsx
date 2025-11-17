@@ -3,12 +3,10 @@ import Footer from "./Footer";
 
 export default function Layout({ children }) {
     return (
-        <>
-            <body>
+        <div className="app-shell">
             <Header />
-            <main>{children}</main>
+            <main className="site-main">{children}</main>
             <Footer />
-            </body>
-        </>
+        </div>
     );
 }
