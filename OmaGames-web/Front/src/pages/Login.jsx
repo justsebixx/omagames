@@ -47,7 +47,7 @@ export default function Login() {
                         
                         <div className="form-actions">
                             <Link to="/" className="btn-secondary">Retour</Link>
-                            <button type="submit" className="btn-primary">Se connecter</button>
+                            <Link to="/dashboard" className="btn-primary">Se connecter</Link>
                         </div>
                     </form>
                 </div>
