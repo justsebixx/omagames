@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3 uid="uid://vcvjyqj6wa3k"]
+[gd_scene load_steps=50 format=3 uid="uid://vcvjyqj6wa3k"]
 
 [ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="1_x06sk"]
 [ext_resource type="Script" uid="uid://bpeqh7jirlr2o" path="res://scripts/parametres.gd" id="1_xbd7b"]
@@ -10,19 +10,15 @@
 [ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="7_5s3q6"]
 [ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="8_s60qu"]
 [ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="9_y1jaj"]
+[ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/LogoAccueilHover.png" id="11_hfqoh"]
+[ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="11_l0kg0"]
+[ext_resource type="Texture2D" uid="uid://bgap02r2dqkfo" path="res://assets/shoppingcart.png" id="13_1uyvq"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gt8pt"]
 bg_color = Color(0, 0, 0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m3kmw"]
 bg_color = Color(0, 0, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w230g"]
-bg_color = Color(0, 0, 0, 1)
-corner_radius_top_left = 17
-corner_radius_top_right = 17
-corner_radius_bottom_right = 17
-corner_radius_bottom_left = 17
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vtadw"]
 bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
@@ -230,6 +226,137 @@ corner_radius_bottom_left = 8
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xbd7b"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_in5vo"]
+content_margin_left = 20.0
+bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hfqoh"]
+content_margin_left = 20.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1uyvq"]
+content_margin_left = 20.0
+bg_color = Color(0.28485027, 0.28485027, 0.2848502, 1)
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5s3q6"]
+content_margin_left = 20.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="GDScript" id="GDScript_5s3q6"]
+script/source = "extends TextureButton
+
+func _ready() -> void:
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	connect(\"pressed\", Callable(self, \"_on_button_pressed\"))
+	connect(\"button_up\", Callable(self, \"_on_button_up\"))
+
+func _on_button_pressed() -> void:	modulate = Color(0.8, 0.8, 0.8)
+
+func _on_button_up() -> void:
+	modulate = Color(1, 1, 1)
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s60qu"]
+bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y1jaj"]
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s5jlk"]
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w230g"]
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r7731"]
+bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jy1j2"]
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ajw01"]
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_heplq"]
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
 [node name="Parametres" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -390,31 +517,12 @@ texture = ExtResource("2_xbd7b")
 [node name="LineEditRechercher" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
 offset_left = 230.0
-offset_top = 35.0
+offset_top = 67.0
 offset_right = 479.0
-offset_bottom = 81.0
+offset_bottom = 113.0
 theme_override_colors/font_outline_color = Color(0.017732391, 0.017732391, 0.01773239, 1)
 theme_override_font_sizes/font_size = 19
 placeholder_text = "Rechercher un Jeu"
-
-[node name="Frame1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-position = Vector2(1035, 64)
-scale = Vector2(0.8, 0.8)
-texture = ExtResource("3_l0kg0")
-
-[node name="Button" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-layout_mode = 0
-offset_left = 842.0
-offset_top = 43.0
-offset_right = 962.0
-offset_bottom = 91.0
-theme_override_font_sizes/font_size = 19
-theme_override_styles/normal = SubResource("StyleBoxFlat_w230g")
-text = "          Amis"
-
-[node name="Layer2" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-position = Vector2(873, 67)
-texture = ExtResource("4_in5vo")
 
 [node name="ButtonAccueil" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -449,7 +557,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_h5vxt")
 theme_override_styles/focus = SubResource("StyleBoxFlat_7ka3m")
 text = "Jeux"
 
-[node name="ButtonOffresDuJour" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonProfilJoueur" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
 offset_top = 430.0
 offset_right = 156.0
@@ -459,9 +567,10 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_nx5wo")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_48vix")
 theme_override_styles/hover = SubResource("StyleBoxFlat_iisa7")
 theme_override_styles/focus = SubResource("StyleBoxFlat_yxhh0")
-text = "Offres du jour"
+text = "Profil Joueur
+"
 
-[node name="ButtonActualités" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonActualites" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
 offset_top = 486.0
 offset_right = 156.0
@@ -478,7 +587,7 @@ scale = Vector2(0.8, 0.807)
 texture = ExtResource("5_hfqoh")
 
 [node name="LogoBoutique" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-position = Vector2(19.000006, 334.00003)
+position = Vector2(20.000004, 334)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("6_1uyvq")
 
@@ -505,3 +614,64 @@ offset_right = 430.0
 offset_bottom = 538.0
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_xbd7b")
+
+[node name="ButtonParamètres" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_top = 588.0
+offset_right = 156.0
+offset_bottom = 623.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_in5vo")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_hfqoh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_1uyvq")
+theme_override_styles/focus = SubResource("StyleBoxFlat_5s3q6")
+text = "Paramètres"
+
+[node name="LogoParamètres" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(21, 606)
+texture = ExtResource("11_l0kg0")
+
+[node name="TextureButtonProfil" type="TextureButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 977.0001
+offset_top = 32.000004
+offset_right = 1114.5001
+offset_bottom = 170.0
+scale = Vector2(0.8, 0.8)
+texture_normal = ExtResource("3_l0kg0")
+texture_hover = ExtResource("11_hfqoh")
+script = SubResource("GDScript_5s3q6")
+
+[node name="ButtonAmis" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 841.0
+offset_top = 66.0
+offset_right = 961.0
+offset_bottom = 114.0
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_s60qu")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_y1jaj")
+theme_override_styles/hover = SubResource("StyleBoxFlat_s5jlk")
+theme_override_styles/focus = SubResource("StyleBoxFlat_w230g")
+text = "          Amis"
+
+[node name="LogoAmis" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(872, 90)
+texture = ExtResource("4_in5vo")
+
+[node name="ButtonPanier" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 704.0
+offset_top = 67.0
+offset_right = 824.0
+offset_bottom = 115.0
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_r7731")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_jy1j2")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ajw01")
+theme_override_styles/focus = SubResource("StyleBoxFlat_heplq")
+text = "          Panier"
+
+[node name="Shoppingcart" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+position = Vector2(732, 91)
+scale = Vector2(0.079724476, 0.08685446)
+texture = ExtResource("13_1uyvq")

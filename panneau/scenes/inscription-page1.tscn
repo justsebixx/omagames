@@ -1,6 +1,6 @@
 [gd_scene load_steps=20 format=3 uid="uid://cqofhsxr8t3wc"]
 
-[ext_resource type="Script" uid="uid://biglyg211jo7e" path="res://scripts/inscription.gd" id="1_t50jf"]
+[ext_resource type="Script" path="res://scripts/inscription.gd" id="1_t50jf"]
 [ext_resource type="Texture2D" uid="uid://sxujp2c245i6" path="res://assets/fond.png" id="2_ot1yt"]
 [ext_resource type="Texture2D" uid="uid://duudy5ru8xxpp" path="res://assets/logo2.png" id="3_6vdbp"]
 
