@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3 uid="uid://vcvjyqj6wa3k"]
+[gd_scene load_steps=35 format=3 uid="uid://vcvjyqj6wa3k"]
 
 [ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="1_x06sk"]
 [ext_resource type="Script" uid="uid://bpeqh7jirlr2o" path="res://scripts/parametres.gd" id="1_xbd7b"]
@@ -227,6 +227,9 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xbd7b"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+
 [node name="Parametres" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -362,6 +365,22 @@ min_value = -40.0
 max_value = 0.0
 step = 0.1
 
+[node name="LabeAutresParametres" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 237.0
+offset_top = 477.0
+offset_right = 383.0
+offset_bottom = 500.0
+text = "Autres paramètres"
+
+[node name="LabelModeSombre" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 277.0
+offset_top = 509.0
+offset_right = 393.0
+offset_bottom = 532.0
+text = "Mode sombre"
+
 [node name="Line1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(178.99997, 592.0324)
 rotation = 3.1415927
@@ -477,3 +496,12 @@ texture = ExtResource("8_s60qu")
 position = Vector2(21.000002, 504.00003)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("9_y1jaj")
+
+[node name="CheckButton" type="CheckButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 398.0
+offset_top = 507.0
+offset_right = 430.0
+offset_bottom = 538.0
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_xbd7b")
