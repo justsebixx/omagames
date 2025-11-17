@@ -291,17 +291,19 @@ text = "Theme général"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
-offset_left = 234.0
-offset_top = 257.0
-offset_right = 627.0
-offset_bottom = 283.0
+offset_left = 314.0
+offset_top = 262.0
+offset_right = 707.0
+offset_bottom = 289.0
 
 [node name="TextureRect" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer"]
 layout_mode = 2
+texture = ExtResource("7_5s3q6")
 
 [node name="HSlider" type="HSlider" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 min_value = -40.0
 max_value = 0.0
 step = 0.1
@@ -309,24 +311,26 @@ step = 0.1
 [node name="LabelSonJeu" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
 offset_left = 277.0
-offset_top = 320.0
+offset_top = 304.0
 offset_right = 393.0
-offset_bottom = 343.0
+offset_bottom = 327.0
 text = "Son du jeu"
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
-offset_left = 234.0
-offset_top = 347.0
-offset_right = 627.0
-offset_bottom = 376.0
+offset_left = 314.0
+offset_top = 336.0
+offset_right = 707.0
+offset_bottom = 363.0
 
 [node name="TextureRect" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer2"]
 layout_mode = 2
+texture = ExtResource("7_5s3q6")
 
 [node name="HSlider" type="HSlider" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer2"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 min_value = -40.0
 max_value = 0.0
 step = 0.1
@@ -334,24 +338,26 @@ step = 0.1
 [node name="LabelRecoltables" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
 offset_left = 277.0
-offset_top = 408.0
+offset_top = 376.0
 offset_right = 393.0
-offset_bottom = 431.0
+offset_bottom = 399.0
 text = "Récoltables"
 
 [node name="HBoxContainer3" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
-offset_left = 234.0
-offset_top = 434.0
-offset_right = 627.0
-offset_bottom = 463.0
+offset_left = 314.0
+offset_top = 408.0
+offset_right = 707.0
+offset_bottom = 437.0
 
 [node name="TextureRect" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer3"]
 layout_mode = 2
+texture = ExtResource("7_5s3q6")
 
 [node name="HSlider" type="HSlider" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer3"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 min_value = -40.0
 max_value = 0.0
 step = 0.1
