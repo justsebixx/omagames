@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cuf8csd7dm2sf" path="res://scripts/slime.gd" id="1_n6pvg"]
 [ext_resource type="Texture2D" uid="uid://c7bx55sqnxrvx" path="res://assets/sprites/slime_green.png" id="1_p2gj0"]
-[ext_resource type="PackedScene" uid="uid://bq7sq02hk8rbq" path="res://scenes/killzone.tscn" id="2_n6pvg"]
+[ext_resource type="PackedScene" uid="uid://bo5unulae4so0" path="res://scenes/take_damage.tscn" id="3_n6pvg"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_pjw23"]
 atlas = ExtResource("1_p2gj0")
@@ -51,9 +51,9 @@ sprite_frames = SubResource("SpriteFrames_v5wyi")
 autoplay = "default"
 frame_progress = 0.68327475
 
-[node name="killzone" parent="." instance=ExtResource("2_n6pvg")]
+[node name="TakeDamage" parent="." instance=ExtResource("3_n6pvg")]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="killzone"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TakeDamage"]
 position = Vector2(0, 4)
 shape = SubResource("RectangleShape2D_0l8pv")
 

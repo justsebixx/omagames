@@ -1,6 +1,10 @@
 extends CharacterBody2D
 
-
+var is_dead = false
+var invincible = false
+var max_life = 3
+var life = max_life
+var is_hurt=false
 const SPEED = 100.0
 const JUMP_VELOCITY = -300.0
 
@@ -8,11 +12,15 @@ const JUMP_VELOCITY = -300.0
 
 
 func _ready():
-	$AnimatedSprite2D.play("default")
+	$AnimatedSprite2D.play("idle")
 
 
 func _physics_process(delta: float) -> void:
-	# Add the gravity.
+	if is_dead:
+		return
+	if is_hurt:
+		return
+	
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
@@ -25,7 +33,7 @@ func _physics_process(delta: float) -> void:
 	#flip the sprite
 	if direction > 0 :
 		animated_sprite.flip_h = false
-	elif direction < 0 : 
+	elif direction < 0 :
 		animated_sprite.flip_h = true
 		
 	if is_on_floor():
@@ -33,7 +41,7 @@ func _physics_process(delta: float) -> void:
 			animated_sprite.play("idle")
 		else :
 			animated_sprite.play("run")
-	else : 
+	else :
 		animated_sprite.play("jump")
 	
 	
@@ -43,3 +51,45 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 
 	move_and_slide()
+	
+func die():
+	if is_dead:
+		return
+	is_dead = true
+
+	animated_sprite.play("died")
+	velocity = Vector2.ZERO
+
+	await get_tree().create_timer(1.0).timeout
+	get_tree().change_scene_to_file("res://scenes/game.tscn")
+
+	
+
+func take_damage(amount: int = 1):
+	$HurtSound.play()
+	if is_dead or invincible:
+		return
+
+	life -= amount
+
+	if life <= 0:
+		die()
+		get_tree().call_group("ui", "update_life", life+1)
+		return
+	
+	# On devient invincible un court moment
+	invincible = true
+	is_hurt = true
+
+	animated_sprite.play("hurt")
+	velocity = Vector2.ZERO
+
+	# Temps pour voir l'animation + empêcher les dégâts multiples
+	await get_tree().create_timer(0.3).timeout
+
+	is_hurt = false
+
+	# Fin des invincibilités
+	invincible = false
+
+	get_tree().call_group("ui", "update_life", life+1)
