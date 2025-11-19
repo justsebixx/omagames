@@ -1,0 +1,132 @@
+const express = require('express');
+const cors = require('cors');
+const dotenv = require('dotenv');
+const path = require('path');
+const { testConnection } = require('./services/apiService');
+
+// Charger les variables d'environnement depuis la racine du projet
+dotenv.config({ path: path.join(__dirname, '../../.env') });
+
+// Créer l'application Express
+const app = express();
+
+// Configuration du port
+const PORT = process.env.PORT || 5000;
+
+// Middlewares globaux
+app.use(cors({
+    origin: process.env.CORS_ORIGIN || 'http://' + process.env.DB_HOST + ':' + process.env.PORT,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Middleware de logging
+app.use((req, res, next) => {
+    console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
+    next();
+});
+
+// Routes de santé
+app.get('/', (req, res) => {
+    res.json({
+        message: 'Bienvenue sur l\'API OmaGames',
+        version: '1.0.0',
+        status: 'running',
+        endpoints: {
+            health: '/api/health',
+            docs: '/api/docs'
+        }
+    });
+});
+
+app.get('/api/health', async (req, res) => {
+    const apiStatus = await testConnection();
+    res.json({
+        status: 'OK',
+        externalAPI: apiStatus ? 'Connected' : 'Disconnected',
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime()
+    });
+});
+
+// Import des routes
+const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
+const productRoutes = require('./routes/productRoutes');
+const orderRoutes = require('./routes/orderRoutes');
+
+// Utilisation des routes
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/orders', orderRoutes);
+
+// Gestion des routes non trouvées (404)
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        error: 'Route non trouvée',
+        path: req.path,
+        method: req.method
+    });
+});
+
+// Middleware de gestion des erreurs globales
+app.use((err, req, res, next) => {
+    console.error('❌ Erreur:', err);
+
+    const statusCode = err.statusCode || 500;
+    const message = err.message || 'Erreur serveur interne';
+
+    res.status(statusCode).json({
+        success: false,
+        error: message,
+        ...(process.env.NODE_ENV === 'development' && {
+            stack: err.stack,
+            details: err
+        })
+    });
+});
+
+// Démarrer le serveur
+const startServer = async () => {
+    try {
+        // Tester la connexion à l'API externe
+        const apiConnected = await testConnection();
+
+        if (!apiConnected) {
+            console.warn('⚠️  Serveur démarré SANS connexion à l\'API externe');
+        }
+
+        app.listen(PORT, () => {
+            console.log('\n🚀 ===================================');
+            console.log(`🚀 Serveur démarré sur le port ${PORT}`);
+            console.log(`📡 Environnement: ${process.env.NODE_ENV || 'development'}`);
+            console.log(`🌐 URL: http://localhost:${PORT}`);
+            console.log(`🔗 API externe: ${apiConnected ? '✅ Connectée' : '❌ Déconnectée'}`);
+            console.log('🚀 ===================================\n');
+        });
+    } catch (error) {
+        console.error('❌ Erreur lors du démarrage du serveur:', error);
+        process.exit(1);
+    }
+};
+
+// Gestion de l'arrêt propre
+process.on('SIGTERM', () => {
+    console.log('👋 SIGTERM reçu. Fermeture du serveur...');
+    process.exit(0);
+});
+
+process.on('SIGINT', () => {
+    console.log('👋 SIGINT reçu. Fermeture du serveur...');
+    process.exit(0);
+});
+
+startServer();
+
+module.exports = app;
