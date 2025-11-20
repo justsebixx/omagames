@@ -5,10 +5,11 @@ const { AppError, asyncHandler } = require('../middlewares/errorHandler');
  * Récupérer tous les utilisateurs
  */
 const getAllUsers = asyncHandler(async (req, res) => {
-    const { page = 1, limit = 10, search = '' } = req.query;
+    const { search = '' } = req.query;
 
     // Récupérer tous les utilisateurs depuis l'API
-    let users = await getAllUtilisateurs();
+    const response = await getAllUtilisateurs();
+    let users = Array.isArray(response) ? response : (response.data || []);
 
     // Recherche par username ou email
     if (search) {
@@ -18,21 +19,11 @@ const getAllUsers = asyncHandler(async (req, res) => {
         );
     }
 
-    // Pagination
-    const total = users.length;
-    const startIndex = (page - 1) * limit;
-    const endIndex = startIndex + parseInt(limit);
-    const paginatedUsers = users.slice(startIndex, endIndex);
-
+    // Retourner tous les utilisateurs (pagination côté frontend)
     res.json({
         success: true,
-        data: paginatedUsers,
-        pagination: {
-            page: parseInt(page),
-            limit: parseInt(limit),
-            total,
-            pages: Math.ceil(total / limit)
-        }
+        data: users,
+        total: users.length
     });
 });
 

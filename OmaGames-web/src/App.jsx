@@ -8,25 +8,21 @@ import LegalNotice from "./pages/LegalNotice";
 import Shop from "./pages/Shop";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
+import DashboardUsers from "./pages/DashboardUsers.jsx";
 
 function App() {
   return (
     <>
       <Routes>
+        <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/dashboard/*" element={<Dashboard />} />
-        <Route path="*" element={
-          <Layout>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/learn-more" element={<LearnMore />} />
-              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-              <Route path="/legal-notice" element={<LegalNotice />} />
-              <Route path="/shop" element={<Shop />} />
-            </Routes>
-          </Layout>
-        } />
+        <Route path="/about" element={<About />} />
+        <Route path="/learn-more" element={<LearnMore />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/legal-notice" element={<LegalNotice />} />
+        <Route path="/shop" element={<Shop />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard/users" element={<DashboardUsers />} />
       </Routes>
     </>
   );

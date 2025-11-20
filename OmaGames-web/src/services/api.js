@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Configuration de base pour les appels API
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 // Instance axios configurée
 const api = axios.create({
@@ -41,13 +41,14 @@ api.interceptors.response.use(
 
 // ================ EXEMPLES D'APPELS API ================
 
-// Récupérer tous les produits/jeux
-export const getAllProducts = async (page = 1, limit = 10) => {
+// Récupérer tous les utilisateurs
+export const getAllUsers = async (page = 1, limit = 10) => {
     try {
-        const response = await api.get(`/products?page=${page}&limit=${limit}`);
+        const response = await api.get(`/utilisateurs`);
+        console.log('Réponse API utilisateurs:', response);
         return response.data;
     } catch (error) {
-        console.error('Erreur lors de la récupération des produits:', error);
+        console.error('Erreur lors de la récupération des utilisateurs:', error);
         throw error;
     }
 };

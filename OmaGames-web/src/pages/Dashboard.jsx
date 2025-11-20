@@ -9,31 +9,30 @@ export default function Dashboard() {
                 <div className="sidebar-header">
                     <Link to="/dashboard"><img src={logo} alt="OmaGames" className="sidebar-logo" /></Link>
                 </div>
-                
                 <nav className="sidebar-nav">
                     <Link to="/dashboard/users" className="nav-item">Utilisateurs</Link>
                     <Link to="/dashboard/games" className="nav-item">Jeux / Parties</Link>
                     <Link to="/dashboard/maintenance" className="nav-item">Maintenance</Link>
                     <Link to="/dashboard/ranking" className="nav-item">Classement</Link>
                 </nav>
-                
+
                 <Link to="/" className="sidebar-back">
                     ← Retour site web
                 </Link>
             </aside>
-            
+
             <main className="dashboard-main">
                 <div className="dashboard-header">
-                    <div className="search-bar">
+                    <div className="search-bar-players">
                         <img src={recherche} alt="rechercher" className="search-icon" />
-                        <input 
-                            type="text" 
-                            placeholder="Rechercher un joueur" 
+                        <input
+                            type="text"
+                            placeholder="Rechercher un joueur"
                             className="search-input"
                         />
                     </div>
                 </div>
-                
+
                 <div className="dashboard-content">
                     <div className="content-placeholder">
                         <p>Zone de graphique et autre</p>
