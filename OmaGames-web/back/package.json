@@ -1,0 +1,30 @@
+{
+  "name": "omagames-backend",
+  "version": "1.0.0",
+  "description": "Backend API Express.js avec PostgreSQL pour OmaGames",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:db": "node -e \"require('./src/config/database').testConnection()\""
+  },
+  "keywords": [
+    "express",
+    "postgresql",
+    "api",
+    "omagames"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.13.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "global-agent": "^3.0.0",
+    "http-proxy-agent": "^7.0.2",
+    "https-proxy-agent": "^7.0.6",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
