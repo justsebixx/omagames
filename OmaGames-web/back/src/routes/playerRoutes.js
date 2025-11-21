@@ -27,6 +27,40 @@ function mapToFrontendPlayer(raw) {
     };
 }
 
+// GET /api/players/utilisateurs/:userid - Récupérer un joueur par userId (AVANT /:id)
+router.get('/utilisateurs/:userid', async (req, res) => {
+    try {
+        console.log('🔍 Recherche joueur par userId:', req.params.userid);
+        const response = await getAllPlayers();
+        const players = Array.isArray(response) ? response : (response.data && Array.isArray(response.data)) ? response.data : [];
+        console.log('📋 Nombre de joueurs récupérés:', players.length);
+        
+        // Log des premiers joueurs pour voir la structure
+        if (players.length > 0) {
+            console.log('📄 Exemple de joueur:', JSON.stringify(players[0], null, 2));
+        }
+        
+        const found = players.find(p => {
+            const hasMatch = (p.user_id && p.user_id === req.params.userid) || 
+                           (p.userId && p.userId === req.params.userid);
+            if (hasMatch) {
+                console.log('✅ Joueur trouvé:', p);
+            }
+            return hasMatch;
+        });
+        
+        if (!found) {
+            console.log('❌ Aucun joueur trouvé avec userId:', req.params.userid);
+            return res.status(404).json({ error: 'Joueur non trouvé pour cet userId' });
+        }
+        console.log('✅ Retour du joueur mappé');
+        res.json(mapToFrontendPlayer(found));
+    } catch (error) {
+        console.error('Erreur:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
 // GET /api/players/username/:username - Récupérer un joueur par username (AVANT /:id)
 router.get('/username/:username', async (req, res) => {
     try {

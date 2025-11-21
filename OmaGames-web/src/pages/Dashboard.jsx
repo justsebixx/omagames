@@ -1,7 +1,8 @@
 import { useLocation } from 'react-router-dom';
-import DashboardSidebar from '../components/DashboardSidebar';
-import DashboardContent from '../components/DashboardContent';
+import AdminSidebar from '../components/AdminSidebar';
+import AdminHomeContent from '../components/AdminHomeContent';
 import UsersManagement from '../components/UsersManagement';
+import PlayerContent from '../components/PlayerContent';
 
 export default function Dashboard() {
     const location = useLocation();
@@ -12,6 +13,7 @@ export default function Dashboard() {
         if (location.pathname === '/dashboard/games') return 'games';
         if (location.pathname === '/dashboard/maintenance') return 'maintenance';
         if (location.pathname === '/dashboard/ranking') return 'ranking';
+        if (location.pathname.startsWith('/dashboard/player/')) return 'player';
         return 'home';
     };
 
@@ -22,6 +24,8 @@ export default function Dashboard() {
         switch (activeSection) {
             case 'users':
                 return <UsersManagement />;
+            case 'player':
+                return <PlayerContent />;
             case 'games':
                 return <div className="dashboard-content"><h1>Jeux / Parties</h1><p>À venir...</p></div>;
             case 'maintenance':
@@ -29,13 +33,13 @@ export default function Dashboard() {
             case 'ranking':
                 return <div className="dashboard-content"><h1>Classement</h1><p>À venir...</p></div>;
             default:
-                return <DashboardContent />;
+                return <AdminHomeContent />;
         }
     };
 
     return (
         <div className="dashboard-container">
-            <DashboardSidebar activeItem={activeSection} />
+            <AdminSidebar activeItem={activeSection} />
             <main className="dashboard-main">
                 {renderContent()}
             </main>

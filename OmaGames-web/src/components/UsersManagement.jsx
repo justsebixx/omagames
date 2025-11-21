@@ -95,21 +95,22 @@ export default function UsersManagement() {
     return (
         <>
             <div className="dashboard-header">
-                <SearchBar 
-                    value={searchTerm}
-                    onChange={setSearchTerm}
-                    placeholder="Rechercher un utilisateur"
-                />
+                <h1 className="dashboard-user-title">Gestion des Utilisateurs</h1>
             </div>
-
-            <h1 className="dashboard-user-title">Gestion des Utilisateurs</h1>
             
             <StatsCards stats={stats} />
-            
+            <div className="sidebar-user">
+                <SearchBar 
+                        value={searchTerm}
+                        onChange={setSearchTerm}
+                        placeholder="Rechercher un utilisateur"
+                />
+            </div>
             <UsersTable 
                 users={displayedUsers}
                 onUserClick={handleUserClick}
             />
+            
 
             {showModal && (
                 <UserModal 

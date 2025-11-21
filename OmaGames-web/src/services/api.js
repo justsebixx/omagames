@@ -43,6 +43,10 @@ export const getAllUsers = async (page = 1, limit = 10) => {
     } catch (error) {
         console.error('Erreur lors de la récupération des utilisateurs:', error);
         throw error;
+    }
+};
+
+
 // ================ NORMALISATION DES DONNÉES JAVA ================
 
 function normalizePlayer(p) {
@@ -166,6 +170,10 @@ export const checkHealth = async () => {
 // --- Joueurs ---
 export const getPlayerByUsername = async (username) => {
     const response = await api.get(`/players/username/${encodeURIComponent(username)}`);
+    return normalizePlayer(response.data.data || response.data);
+};
+export const getPlayerById = async (playerId) => {
+    const response = await api.get(`/players/${encodeURIComponent(playerId)}`);
     return normalizePlayer(response.data.data || response.data);
 };
 export const getPlayerByUsertag = async (usertag) => {

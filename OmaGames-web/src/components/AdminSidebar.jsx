@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import logo from "../assets/Logo.png";
 
-export default function DashboardSidebar({ activeItem = "" }) {
+export default function AdminSidebar({ activeItem = "" }) {
     return (
         <aside className="dashboard-sidebar">
             <div className="sidebar-header">
