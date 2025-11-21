@@ -8,7 +8,6 @@ import LegalNotice from "./pages/LegalNotice";
 import Shop from "./pages/Shop";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
-import DashboardUsers from "./pages/DashboardUsers.jsx";
 
 function App() {
   return (
@@ -22,7 +21,10 @@ function App() {
         <Route path="/legal-notice" element={<LegalNotice />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/dashboard/users" element={<DashboardUsers />} />
+        <Route path="/dashboard/users" element={<Dashboard />} />
+        <Route path="/dashboard/games" element={<Dashboard />} />
+        <Route path="/dashboard/maintenance" element={<Dashboard />} />
+        <Route path="/dashboard/ranking" element={<Dashboard />} />
       </Routes>
     </>
   );

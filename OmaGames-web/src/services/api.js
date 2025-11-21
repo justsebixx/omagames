@@ -53,61 +53,36 @@ export const getAllUsers = async (page = 1, limit = 10) => {
     }
 };
 
-// Récupérer un produit par ID
-export const getProductById = async (id) => {
+// Récupérer un utilisateur par son userId
+export const getUserbyPlayer = async (userId) => {
     try {
-        const response = await api.get(`/products/${id}`);
+        const response = await api.get(`/players/utilisateurs/${userId}`);
+        console.log('Réponse API utilisateur par ID:', response);
         return response.data;
     } catch (error) {
-        console.error('Erreur lors de la récupération du produit:', error);
+        console.error('Erreur lors de la récupération de l\'utilisateur:', error);
         throw error;
     }
 };
 
-// Rechercher des produits
-export const searchProducts = async (searchTerm, filters = {}) => {
+// Modifier un utilisateur
+export const updateUser = async (userId, userData) => {
     try {
-        const params = new URLSearchParams({
-            search: searchTerm,
-            ...filters
-        });
-        const response = await api.get(`/products/search?${params}`);
+        const response = await api.put(`/utilisateurs/${userId}`, userData);
         return response.data;
     } catch (error) {
-        console.error('Erreur lors de la recherche:', error);
+        console.error('Erreur lors de la modification de l\'utilisateur:', error);
         throw error;
     }
 };
 
-// Créer un nouveau produit
-export const createProduct = async (productData) => {
+// Supprimer un utilisateur
+export const deleteUser = async (userId) => {
     try {
-        const response = await api.post('/products', productData);
+        const response = await api.delete(`/users/${userId}`);
         return response.data;
     } catch (error) {
-        console.error('Erreur lors de la création du produit:', error);
-        throw error;
-    }
-};
-
-// Mettre à jour un produit
-export const updateProduct = async (id, productData) => {
-    try {
-        const response = await api.put(`/products/${id}`, productData);
-        return response.data;
-    } catch (error) {
-        console.error('Erreur lors de la mise à jour du produit:', error);
-        throw error;
-    }
-};
-
-// Supprimer un produit
-export const deleteProduct = async (id) => {
-    try {
-        const response = await api.delete(`/products/${id}`);
-        return response.data;
-    } catch (error) {
-        console.error('Erreur lors de la suppression du produit:', error);
+        console.error('Erreur lors de la suppression de l\'utilisateur:', error);
         throw error;
     }
 };

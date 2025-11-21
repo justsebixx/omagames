@@ -20,6 +20,9 @@ router.get('/', authenticateToken, userController.getAllUsers);
 // Récupérer un utilisateur par ID
 router.get('/:id', authenticateToken, userController.getUserById);
 
+// Mettre à jour un utilisateur par ID (pour admin)
+router.put('/:id', authenticateToken, userController.updateUser);
+
 // Supprimer un utilisateur
 router.delete('/:id', authenticateToken, userController.deleteUser);
 

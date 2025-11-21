@@ -84,6 +84,32 @@ const updateProfile = asyncHandler(async (req, res) => {
 });
 
 /**
+ * Mettre à jour un utilisateur par ID (pour admin)
+ */
+const updateUser = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const { email, phone, birthDate, location } = req.body;
+
+    const updateData = {};
+    if (email !== undefined) updateData.email = email;
+    if (phone !== undefined) updateData.phone = phone;
+    if (birthDate !== undefined) updateData.birth_date = birthDate;
+    if (location !== undefined) updateData.location = location;
+
+    if (Object.keys(updateData).length === 0) {
+        throw new AppError('Aucune donnée à mettre à jour', 400);
+    }
+
+    const updatedUser = await updateUtilisateur(id, updateData);
+
+    res.json({
+        success: true,
+        message: 'Utilisateur mis à jour avec succès',
+        data: updatedUser
+    });
+});
+
+/**
  * Supprimer un utilisateur
  */
 const deleteUser = asyncHandler(async (req, res) => {
@@ -124,6 +150,7 @@ module.exports = {
     getUserById,
     getProfile,
     updateProfile,
+    updateUser,
     deleteUser,
     getUserStats
 };

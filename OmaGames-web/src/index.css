@@ -705,7 +705,7 @@ main {
 
 .users-table th {
   padding: 12px;
-  text-align: left;
+  text-align: center;
   font-weight: 600;
 }
 
@@ -720,6 +720,8 @@ main {
 
 .users-table td {
   padding: 12px;
+  color: #333;
+  font-size: 14px;
 }
 
 .users-table tbody tr td:first-child {
@@ -730,6 +732,309 @@ main {
 
 .users-table tbody tr:last-child {
   border-bottom: none;
+}
+
+/* Modal utilisateur */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.user-card-modal {
+  background: white;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  position: relative;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #666;
+  width: 32px;
+  height: 32px;
+  min-width: 50px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.modal-close:hover {
+  background: #f0f0f0;
+  color: #333;
+}
+
+.user-card-header {
+  padding: 32px 32px 24px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.user-name-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-card-header h2 {
+  margin: 0;
+  color: #333;
+  font-size: 24px;
+}
+
+.user-status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.user-status.verified {
+  background: #e8f5e9;
+  color: #2e7d32;
+  align-content: center;
+}
+
+.user-status.not-verified {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.user-card-body {
+  padding: 24px 32px 32px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.user-info-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.user-info-group label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.user-info-group p {
+  margin: 0;
+  color: #333;
+  font-size: 15px;
+  word-break: break-word;
+}
+
+.user-info-group .user-id {
+  font-family: monospace;
+  font-size: 13px;
+  color: #666;
+  background: #f5f5f5;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+²
+.player-link {
+  color: #000;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s;
+}
+
+.player-link:hover {
+  color: #000;
+  text-decoration: underline;
+}
+
+/* Sections de la modal */
+.user-info-section {
+  grid-column: 1 / -1;
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.user-info-section .section-title {
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 2px solid #e0e0e0;
+  padding-bottom: 8px;
+}
+
+.user-info-section .user-info-group {
+  margin-bottom: 12px;
+}
+
+.editable-section {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+}
+
+/* Inputs en mode édition */
+.edit-input {
+  width: 100%;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 15px;
+  font-family: inherit;
+  color: #fff;
+  transition: all 0.2s;
+  box-sizing: border-box;
+}
+
+select.edit-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+.edit-input:focus {
+  outline: none;
+  border-color: #646cff;
+  box-shadow: 0 0 0 3px rgba(100, 108, 255, 0.1);
+}
+
+/* Footer avec boutons */
+.user-card-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 20px 32px;
+  border-top: 1px solid #e0e0e0;
+  background: #f9f9f9;
+}
+
+.btn-edit,
+.btn-delete,
+.btn-save,
+.btn-cancel {
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  font-family: inherit;
+}
+
+.btn-edit {
+  background: #646cff;
+  color: white;
+}
+
+.btn-edit:hover {
+  background: #535bf2;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(100, 108, 255, 0.3);
+}
+
+.btn-delete {
+  background: transparent;
+  color: #d32f2f;
+  border: 1px solid #d32f2f;
+}
+
+.btn-delete:hover {
+  background: #d32f2f;
+  color: white;
+  transform: translateY(-1px);
+}
+
+.btn-save {
+  background: #2e7d32;
+  color: white;
+}
+
+.btn-save:hover {
+  background: #1b5e20;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+}
+
+.btn-cancel {
+  background: transparent;
+  color: #666;
+  border: 1px solid #ddd;
+}
+
+.btn-cancel:hover {
+  background: #f5f5f5;
+  border-color: #999;
+}
+
+@media (max-width: 768px) {
+  .user-card-modal {
+    width: 95%;
+    max-height: 95vh;
+  }
+  
+  .user-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .user-card-body {
+    grid-template-columns: 1fr;
+  }
 }
 
 .dashboard-header h1 {
