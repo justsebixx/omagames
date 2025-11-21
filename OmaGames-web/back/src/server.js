@@ -15,9 +15,9 @@ const PORT = process.env.PORT || 5000;
 
 // Middlewares globaux
 app.use(cors({
-    origin: process.env.CORS_ORIGIN || 'http://' + process.env.DB_HOST + ':' + process.env.PORT,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+    origin: '*', // Permettre toutes les origines en développement
+    credentials: false,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
@@ -58,12 +58,16 @@ const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const productRoutes = require('./routes/productRoutes');
 const orderRoutes = require('./routes/orderRoutes');
+const playerRoutes = require('./routes/playerRoutes');
+const statsRoutes = require('./routes/statsRoutes');
 
 // Utilisation des routes
 app.use('/api/auth', authRoutes);
 app.use('/api/utilisateurs', userRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/players', playerRoutes);
+app.use('/api/stats', statsRoutes);
 
 // Gestion des routes non trouvées (404)
 app.use((req, res) => {
