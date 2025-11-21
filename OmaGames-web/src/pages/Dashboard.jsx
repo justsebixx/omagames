@@ -1,8 +1,12 @@
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import PlayerSearch from "../components/PlayerSearch";
 import logo from "../assets/Logo.png";
 import recherche from "../assets/recherche.png";
 
 export default function Dashboard() {
+    const [searchQuery, setSearchQuery] = useState('');
+
     return (
         <div className="dashboard-container">
             <aside className="dashboard-sidebar">
@@ -24,20 +28,22 @@ export default function Dashboard() {
             
             <main className="dashboard-main">
                 <div className="dashboard-header">
-                    <div className="search-bar">
-                        <img src={recherche} alt="rechercher" className="search-icon" />
-                        <input 
-                            type="text" 
-                            placeholder="Rechercher un joueur" 
-                            className="search-input"
-                        />
-                    </div>
+                    <form onSubmit={(e) => e.preventDefault()} style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                        <div className="search-bar">
+                            <img src={recherche} alt="rechercher" className="search-icon" />
+                            <input 
+                                type="text" 
+                                placeholder="Rechercher un joueur" 
+                                className="search-input"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                        </div>
+                    </form>
                 </div>
                 
                 <div className="dashboard-content">
-                    <div className="content-placeholder">
-                        <p>Zone de graphique et autre</p>
-                    </div>
+                    <PlayerSearch searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
                 </div>
             </main>
         </div>
