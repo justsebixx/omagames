@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=4 uid="uid://6o5k88glwfrd"]
+[gd_scene load_steps=30 format=4 uid="uid://6o5k88glwfrd"]
 
 [ext_resource type="Script" uid="uid://6qwjne71rt7g" path="res://scripts/game_manager.gd" id="1_gee14"]
 [ext_resource type="PackedScene" uid="uid://0ov1xc7t3wie" path="res://scenes/player.tscn" id="1_uwrxv"]
@@ -9,10 +9,12 @@
 [ext_resource type="PackedScene" uid="uid://4r2gpc7cocuw" path="res://scenes/coin.tscn" id="5_iywne"]
 [ext_resource type="PackedScene" uid="uid://bq7sq02hk8rbq" path="res://scenes/killzone.tscn" id="6_p57ef"]
 [ext_resource type="PackedScene" uid="uid://g0n06f27qhwp" path="res://scenes/slime.tscn" id="7_u5sy4"]
+[ext_resource type="PackedScene" uid="uid://dr53nogqi6sqp" path="res://scenes/boule_feu.tscn" id="8_ir15t"]
 [ext_resource type="Texture2D" uid="uid://vnmix1o7qk1" path="res://assets/sprites/coeur.png" id="9_0tnpc"]
 [ext_resource type="Script" uid="uid://dy8xs5jpqwyeq" path="res://scripts/ui.gd" id="9_kvpfn"]
 [ext_resource type="FontFile" uid="uid://u76ukjgeq4sx" path="res://assets/fonts/PixelOperator8-Bold.ttf" id="9_vtaks"]
 [ext_resource type="PackedScene" uid="uid://bqu48h1vqugw5" path="res://scenes/blocexclamationgris.tscn" id="12_dinhu"]
+[ext_resource type="PackedScene" uid="uid://hgy0k2wmfk3k" path="res://scenes/slimered.tscn" id="15_ca42v"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_p57ef"]
 texture = ExtResource("2_yqjtg")
@@ -398,6 +400,68 @@ _data = {
 &"move": SubResource("Animation_iywne")
 }
 
+[sub_resource type="Animation" id="Animation_ir15t"]
+resource_name = "boulefeu1"
+length = 2.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(845, 37), Vector2(845, 37), Vector2(794, 37)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+
+[sub_resource type="Animation" id="Animation_ca42v"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(845, 37)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rysoc"]
+_data = {
+&"RESET": SubResource("Animation_ca42v"),
+&"boulefeu1": SubResource("Animation_ir15t")
+}
+
 [node name="Game" type="Node2D"]
 
 [node name="GameManager" type="Node" parent="."]
@@ -565,3 +629,16 @@ position = Vector2(1114, 122)
 
 [node name="blocexclamationgris11" parent="blocsup" instance=ExtResource("4_kvuet")]
 position = Vector2(1130, 122)
+
+[node name="slimered" parent="." instance=ExtResource("15_ca42v")]
+position = Vector2(858, 38)
+
+[node name="BouleFeu" parent="." instance=ExtResource("8_ir15t")]
+visible = false
+position = Vector2(845, 37)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="BouleFeu"]
+libraries = {
+&"": SubResource("AnimationLibrary_rysoc")
+}
+autoplay = "boulefeu1"
