@@ -14,21 +14,18 @@ function App() {
   return (
     <>
       <Routes>
+        <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/dashboard/*" element={<Dashboard />} />
-        
-        <Route path="*" element={
-          <Layout>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/learn-more" element={<LearnMore />} />
-              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-              <Route path="/legal-notice" element={<LegalNotice />} />
-              <Route path="/shop" element={<Shop />} />
-            </Routes>
-          </Layout>
-        } />
+        <Route path="/about" element={<About />} />
+        <Route path="/learn-more" element={<LearnMore />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/legal-notice" element={<LegalNotice />} />
+        <Route path="/shop" element={<Shop />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard/users" element={<Dashboard />} />
+        <Route path="/dashboard/games" element={<Dashboard />} />
+        <Route path="/dashboard/maintenance" element={<Dashboard />} />
+        <Route path="/dashboard/ranking" element={<Dashboard />} />
       </Routes>
     </>
   );

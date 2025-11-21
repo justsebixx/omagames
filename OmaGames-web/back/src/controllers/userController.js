@@ -5,10 +5,11 @@ const { AppError, asyncHandler } = require('../middlewares/errorHandler');
  * Récupérer tous les utilisateurs
  */
 const getAllUsers = asyncHandler(async (req, res) => {
-    const { page = 1, limit = 10, search = '' } = req.query;
+    const { search = '' } = req.query;
 
     // Récupérer tous les utilisateurs depuis l'API
-    let users = await getAllUtilisateurs();
+    const response = await getAllUtilisateurs();
+    let users = Array.isArray(response) ? response : (response.data || []);
 
     // Recherche par username ou email
     if (search) {
@@ -18,21 +19,11 @@ const getAllUsers = asyncHandler(async (req, res) => {
         );
     }
 
-    // Pagination
-    const total = users.length;
-    const startIndex = (page - 1) * limit;
-    const endIndex = startIndex + parseInt(limit);
-    const paginatedUsers = users.slice(startIndex, endIndex);
-
+    // Retourner tous les utilisateurs (pagination côté frontend)
     res.json({
         success: true,
-        data: paginatedUsers,
-        pagination: {
-            page: parseInt(page),
-            limit: parseInt(limit),
-            total,
-            pages: Math.ceil(total / limit)
-        }
+        data: users,
+        total: users.length
     });
 });
 
@@ -93,6 +84,32 @@ const updateProfile = asyncHandler(async (req, res) => {
 });
 
 /**
+ * Mettre à jour un utilisateur par ID (pour admin)
+ */
+const updateUser = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const { email, phone, birthDate, location } = req.body;
+
+    const updateData = {};
+    if (email !== undefined) updateData.email = email;
+    if (phone !== undefined) updateData.phone = phone;
+    if (birthDate !== undefined) updateData.birth_date = birthDate;
+    if (location !== undefined) updateData.location = location;
+
+    if (Object.keys(updateData).length === 0) {
+        throw new AppError('Aucune donnée à mettre à jour', 400);
+    }
+
+    const updatedUser = await updateUtilisateur(id, updateData);
+
+    res.json({
+        success: true,
+        message: 'Utilisateur mis à jour avec succès',
+        data: updatedUser
+    });
+});
+
+/**
  * Supprimer un utilisateur
  */
 const deleteUser = asyncHandler(async (req, res) => {
@@ -133,6 +150,7 @@ module.exports = {
     getUserById,
     getProfile,
     updateProfile,
+    updateUser,
     deleteUser,
     getUserStats
 };

@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-// Configuration de l'API
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://87.106.90.220:8080/api';
+// Configuration de base pour les appels API
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 const api = axios.create({
     baseURL: API_BASE_URL,
@@ -32,6 +32,17 @@ api.interceptors.response.use(
     }
 );
 
+// ================ EXEMPLES D'APPELS API ================
+
+// Récupérer tous les utilisateurs
+export const getAllUsers = async (page = 1, limit = 10) => {
+    try {
+        const response = await api.get(`/utilisateurs`);
+        console.log('Réponse API utilisateurs:', response);
+        return response.data;
+    } catch (error) {
+        console.error('Erreur lors de la récupération des utilisateurs:', error);
+        throw error;
 // ================ NORMALISATION DES DONNÉES JAVA ================
 
 function normalizePlayer(p) {
@@ -95,33 +106,38 @@ const normalizeStat = (s) => {
     };
 };
 
-// ================ APPELS API ================
+// Récupérer un utilisateur par son userId
+export const getUserbyPlayer = async (userId) => {
+    try {
+        const response = await api.get(`/players/utilisateurs/${userId}`);
+        console.log('Réponse API utilisateur par ID:', response);
+        return response.data;
+    } catch (error) {
+        console.error('Erreur lors de la récupération de l\'utilisateur:', error);
+        throw error;
+    }
+};
 
-// --- Produits ---
-export const getAllProducts = async (page = 1, limit = 10) => {
-    const response = await api.get(`/products?page=${page}&limit=${limit}`);
-    return response.data;
+// Modifier un utilisateur
+export const updateUser = async (userId, userData) => {
+    try {
+        const response = await api.put(`/utilisateurs/${userId}`, userData);
+        return response.data;
+    } catch (error) {
+        console.error('Erreur lors de la modification de l\'utilisateur:', error);
+        throw error;
+    }
 };
-export const getProductById = async (id) => {
-    const response = await api.get(`/products/${id}`);
-    return response.data;
-};
-export const searchProducts = async (searchTerm, filters = {}) => {
-    const params = new URLSearchParams({ search: searchTerm, ...filters });
-    const response = await api.get(`/products/search?${params}`);
-    return response.data;
-};
-export const createProduct = async (productData) => {
-    const response = await api.post('/products', productData);
-    return response.data;
-};
-export const updateProduct = async (id, productData) => {
-    const response = await api.put(`/products/${id}`, productData);
-    return response.data;
-};
-export const deleteProduct = async (id) => {
-    const response = await api.delete(`/products/${id}`);
-    return response.data;
+
+// Supprimer un utilisateur
+export const deleteUser = async (userId) => {
+    try {
+        const response = await api.delete(`/users/${userId}`);
+        return response.data;
+    } catch (error) {
+        console.error('Erreur lors de la suppression de l\'utilisateur:', error);
+        throw error;
+    }
 };
 
 // --- Auth ---
