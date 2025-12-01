@@ -110,7 +110,7 @@ button:focus-visible {
 
 .site-header {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   padding: 16px 32px;
   background-color: #000;
   flex-shrink: 0;

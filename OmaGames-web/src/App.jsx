@@ -12,23 +12,21 @@ import Dashboard from "./pages/Dashboard";
 
 function App() {
   return (
-    <>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/learn-more" element={<LearnMore />} />
-        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-        <Route path="/legal-notice" element={<LegalNotice />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/dashboard/users" element={<Dashboard />} />
-        <Route path="/dashboard/games" element={<Dashboard />} />
-        <Route path="/dashboard/maintenance" element={<Dashboard />} />
-        <Route path="/dashboard/ranking" element={<Dashboard />} />
-        <Route path="/dashboard/player/:userId" element={<Dashboard />} />
-      </Routes>
-    </>
+    <Routes>
+      <Route path="/" element={<Layout><Home /></Layout>} />
+      <Route path="/login" element={<Layout><Login /></Layout>} />
+      <Route path="/about" element={<Layout><About /></Layout>} />
+      <Route path="/learn-more" element={<Layout><LearnMore /></Layout>} />
+      <Route path="/privacy-policy" element={<Layout><PrivacyPolicy /></Layout>} />
+      <Route path="/legal-notice" element={<Layout><LegalNotice /></Layout>} />
+      <Route path="/shop" element={<Layout><Shop /></Layout>} />
+      <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/dashboard/users" element={<Dashboard />} />
+      <Route path="/dashboard/games" element={<Dashboard />} />
+      <Route path="/dashboard/maintenance" element={<Dashboard />} />
+      <Route path="/dashboard/ranking" element={<Dashboard />} />
+      <Route path="/dashboard/player/:userId" element={<Dashboard />} />
+    </Routes>
   );
 }
 
