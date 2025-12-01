@@ -17,7 +17,7 @@ function App() {
       <ScrollToTop />
       <Routes>
       <Route path="/" element={<Layout><Home /></Layout>} />
-      <Route path="/login" element={<Layout><Login /></Layout>} />
+      <Route path="/login" element={<Login />} />
       <Route path="/about" element={<Layout><About /></Layout>} />
       <Route path="/learn-more" element={<Layout><LearnMore /></Layout>} />
       <Route path="/privacy-policy" element={<Layout><PrivacyPolicy /></Layout>} />

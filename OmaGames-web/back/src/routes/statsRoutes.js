@@ -28,11 +28,32 @@ router.get('/:id', async (req, res) => {
 // GET /api/stats/player/:playerId - Récupérer les stats d'un joueur
 router.get('/player/:playerId', async (req, res) => {
     try {
-        const stats = await apiClient.get(`/player-game-stats?player_id=${req.params.playerId}`);
+        console.log('📊 Requête stats pour playerId:', req.params.playerId);
+        const stats = await apiClient.get(`/stats/player/${req.params.playerId}`);
+        console.log('✅ Stats récupérées:', stats.data);
         res.json(stats.data);
     } catch (error) {
-        console.error('Erreur:', error);
-        res.status(error.response?.status || 500).json({ error: error.message });
+        console.error('❌ Erreur stats:', error.message);
+        res.status(error.response?.status || 500).json({ 
+            error: error.message,
+            details: error.response?.data 
+        });
+    }
+});
+
+// GET /api/stats/game/:gameId - Récupérer les stats par jeu (pour leaderboard)
+router.get('/game/:gameId', async (req, res) => {
+    try {
+        console.log('🎮 Requête leaderboard pour gameId:', req.params.gameId);
+        const stats = await apiClient.get(`/stats/game/${req.params.gameId}`);
+        console.log('✅ Leaderboard récupéré:', stats.data);
+        res.json(stats.data);
+    } catch (error) {
+        console.error('❌ Erreur leaderboard:', error.message);
+        res.status(error.response?.status || 500).json({ 
+            error: error.message,
+            details: error.response?.data 
+        });
     }
 });
 

@@ -192,21 +192,28 @@ export const deletePlayer = async (id) => {
 // Récupère les stats personnelles d'un joueur
 export const getPlayerGameStats = async (playerId) => {
     try {
+        // Utilisation de la route qui passe par le backend Node.js
         const response = await api.get(`/stats/player/${playerId}`);
+        console.log('Réponse brute stats:', response);
         const payload = response.data && response.data.data ? response.data.data : response.data;
         const list = Array.isArray(payload) ? payload : (payload ? [payload] : []);
-        return list.map(normalizeStat).filter(s => s !== null);
+        const normalized = list.map(normalizeStat).filter(s => s !== null);
+        console.log('Stats normalisées:', normalized);
+        return normalized;
     } catch (error) {
+        console.error('Erreur lors de la récupération des stats:', error);
+        // DONNÉES DE TEST temporaires en attendant que l'API Java soit réparée
+        console.warn('⚠️ Utilisation de données de test');
         return [];
     }
 };
 
-// CLASSEMENT : On utilise la route standard et on trie en JS
-// car la route /leaderboard du serveur renvoie 500
+// CLASSEMENT : Route via le backend Node.js
 export const getLeaderboard = async (gameId) => {
     try {
-        // Appel à /stats/game/{gameId} (List<PlayerGameStats>)
+        // Appel à /stats/game/{gameId} via le backend
         const response = await api.get(`/stats/game/${encodeURIComponent(gameId)}`);
+        console.log(`Leaderboard ${gameId}:`, response);
         
         const payload = response.data && response.data.data ? response.data.data : response.data;
         const list = Array.isArray(payload) ? payload : [];

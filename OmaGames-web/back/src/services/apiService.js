@@ -163,12 +163,22 @@ const deleteGame = async (id) => {
 // ==================== PLAYER GAME STATS ====================
 
 const getAllPlayerGameStats = async () => {
-    const response = await apiClient.get('/player-game-stats');
+    const response = await apiClient.get('/stats');
     return response.data;
 };
 
 const getPlayerGameStatById = async (id) => {
-    const response = await apiClient.get(`/player-game-stats/${id}`);
+    const response = await apiClient.get(`/stats/${id}`);
+    return response.data;
+};
+
+const getPlayerGameStatsByPlayerId = async (playerId) => {
+    const response = await apiClient.get(`/stats/player/${playerId}`);
+    return response.data;
+};
+
+const getPlayerGameStatsByGameId = async (gameId) => {
+    const response = await apiClient.get(`/stats/game/${gameId}`);
     return response.data;
 };
 
@@ -299,6 +309,8 @@ module.exports = {
     // Player Game Stats
     getAllPlayerGameStats,
     getPlayerGameStatById,
+    getPlayerGameStatsByPlayerId,
+    getPlayerGameStatsByGameId,
     // Friendships
     getAllFriendships,
     getFriendshipById,
