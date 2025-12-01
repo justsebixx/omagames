@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import ScrollToTop from "./components/ScrollToTop";
 import Layout from "./layouts/Layout";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -12,7 +13,9 @@ import Dashboard from "./pages/Dashboard";
 
 function App() {
   return (
-    <Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
       <Route path="/" element={<Layout><Home /></Layout>} />
       <Route path="/login" element={<Layout><Login /></Layout>} />
       <Route path="/about" element={<Layout><About /></Layout>} />
@@ -27,6 +30,7 @@ function App() {
       <Route path="/dashboard/ranking" element={<Dashboard />} />
       <Route path="/dashboard/player/:userId" element={<Dashboard />} />
     </Routes>
+    </>
   );
 }
 

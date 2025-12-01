@@ -14,8 +14,7 @@ export default function Layout({ children }) {
                 backgroundImage: `url(${fond})`, 
                 backgroundSize: 'cover', 
                 backgroundPosition: 'center', 
-                backgroundAttachment: 'fixed',
-                minHeight: '100vh'
+                backgroundAttachment: 'fixed'
             }}>
                 {children}
             </main>
