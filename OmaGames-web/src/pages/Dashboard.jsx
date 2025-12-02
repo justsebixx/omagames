@@ -3,6 +3,7 @@ import AdminSidebar from '../components/AdminSidebar';
 import AdminHomeContent from '../components/AdminHomeContent';
 import UsersManagement from '../components/UsersManagement';
 import PlayerContent from '../components/PlayerContent';
+import RankingContent from '../components/RankingContent';
 
 export default function Dashboard() {
     const location = useLocation();
@@ -31,7 +32,7 @@ export default function Dashboard() {
             case 'maintenance':
                 return <div className="dashboard-content"><h1>Maintenance</h1><p>À venir...</p></div>;
             case 'ranking':
-                return <div className="dashboard-content"><h1>Classement</h1><p>À venir...</p></div>;
+                return <RankingContent />;
             default:
                 return <AdminHomeContent />;
         }

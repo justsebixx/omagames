@@ -34,14 +34,32 @@ export default function PlayerContent() {
             const fetchPlayer = async () => {
                 try {
                     setLoading(true);
-                    const userPlayerResponse = await getUserbyPlayer(userId);
-                    const playerData = userPlayerResponse.data || userPlayerResponse;
+                    setError(null);
+                    console.log('🔍 Chargement du joueur avec userId:', userId);
                     
+                    // Utiliser getUserbyPlayer avec userId
+                    const userPlayerResponse = await getUserbyPlayer(userId);
+                    console.log('✅ Réponse getUserbyPlayer:', userPlayerResponse);
+                    
+                    const playerData = userPlayerResponse?.data || userPlayerResponse;
+                    console.log('📊 PlayerData extrait:', playerData);
+                    
+                    if (!playerData) {
+                        console.error('❌ Aucune donnée joueur');
+                        setError('Joueur non trouvé');
+                        return;
+                    }
+                    
+                    // Utiliser le username pour déclencher la recherche normale
                     if (playerData?.p_username) {
+                        console.log('✅ Username trouvé:', playerData.p_username);
                         setSearchQuery(playerData.p_username);
+                    } else {
+                        console.error('❌ Pas de username dans playerData');
                     }
                 } catch (error) {
-                    console.error('Erreur lors du chargement du joueur:', error);
+                    console.error('❌ Erreur lors du chargement du joueur:', error);
+                    setError('Impossible de charger le joueur');
                 } finally {
                     setLoading(false);
                 }
@@ -212,9 +230,6 @@ export default function PlayerContent() {
                 <header className="content-header">
                     <div>
                         <h1>Tableau de bord joueurs</h1>
-                    </div>
-                    <div className="pill-container">
-                        <span className="pill">En direct</span>
                     </div>
                 </header>
 
