@@ -1,9 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://da2w5gphqd364"]
-
-[ext_resource type="Script" uid="uid://cni2ovdjtjotq" path="res://scripts/supressionbloc.gd" id="1_uveep"]
+[gd_scene format=3 uid="uid://da2w5gphqd364"]
 
 [node name="supressionbloc" type="Area2D"]
-script = ExtResource("1_uveep")
 
 [node name="Timer" type="Timer" parent="."]
 

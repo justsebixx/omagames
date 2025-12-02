@@ -2,13 +2,12 @@ extends CharacterBody2D
 
 var is_dead = false
 var invincible = false
-var max_life = 3
-var life = max_life
-var is_hurt=false
+var is_hurt = false
 const SPEED = 100.0
 const JUMP_VELOCITY = -300.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var game_manager = %GameManager
 
 
 func _ready():
@@ -70,11 +69,11 @@ func take_damage(amount: int = 1):
 	if is_dead or invincible:
 		return
 
-	life -= amount
+	# Utiliser le GameManager pour gérer les vies
+	game_manager.remove_life(amount)
 
-	if life <= 0:
+	if game_manager.is_dead():
 		die()
-		get_tree().call_group("ui", "update_life", life+1)
 		return
 	
 	# On devient invincible un court moment
@@ -91,5 +90,3 @@ func take_damage(amount: int = 1):
 
 	# Fin des invincibilités
 	invincible = false
-
-	get_tree().call_group("ui", "update_life", life+1)
