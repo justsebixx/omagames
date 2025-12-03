@@ -88,6 +88,7 @@ func _on_connexion_reponse(succes: bool, data) -> void:
 		Global.last_name = data.get("lastName", "")
 		Global.username = Global.first_name if Global.first_name != "" else Global.user_email.split("@")[0]
 		
+		ApiClient.utilisateur_actuel = data
 		ApiClient.set_auth_token(Global.auth_token)
 		
 		afficher_succes("Connecté ! Bienvenue " + Global.username)

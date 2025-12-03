@@ -99,7 +99,7 @@ func recuperer_joueur_par_usertag(user_tag: String, callback: Callable):
 
 func recuperer_joueur_par_userid(user_id: String, callback: Callable):
 	faire_requete("GET", "/players/user/" + user_id, null, callback)
-
+		
 func mettre_a_jour_joueur(player_id: String, data: Dictionary, callback: Callable):
 	faire_requete("PUT", "/players/" + player_id, data, callback)
 
@@ -216,3 +216,97 @@ func faire_requete(methode: String, endpoint: String, data = null, callback: Cal
 
 func _on_request_completed(_result, _response_code, _headers, _body):
 	pass
+
+var texture_avatar_cache: Texture2D = null
+var url_avatar_cache: String = ""
+
+func afficher_mon_avatar(cible_noeud: Control):
+	if utilisateur_actuel == null:
+		return
+
+	if utilisateur_actuel.has("avatar") and utilisateur_actuel["avatar"] != null:
+		_traiter_affichage_avatar(utilisateur_actuel["avatar"], cible_noeud)
+		
+	else:
+		print("Avatar inconnu, récupération du profil complet...")
+		var user_id = str(utilisateur_actuel.get("userId"))
+		
+		recuperer_utilisateur(user_id, func(succes, data):
+			if succes and data:
+				utilisateur_actuel.merge(data, true)
+				
+				if utilisateur_actuel.has("avatar") and utilisateur_actuel["avatar"] != null:
+					_traiter_affichage_avatar(utilisateur_actuel["avatar"], cible_noeud)
+		)
+
+func _traiter_affichage_avatar(url: String, cible_noeud: Control):
+	if url == "": return
+
+	if texture_avatar_cache != null and url == url_avatar_cache:
+		_appliquer_texture(cible_noeud, texture_avatar_cache)
+		return
+
+	_telecharger_et_appliquer(url, cible_noeud)
+
+func _telecharger_et_appliquer(url: String, cible: Control):
+	var http = HTTPRequest.new()
+	add_child(http)
+	
+	http.request_completed.connect(func(result, code, headers, body):
+		if code == 200:
+			var img = Image.new()
+			var err = FAILED
+			
+			# 1. TENTATIVE : Charger en JPG
+			err = img.load_jpg_from_buffer(body)
+			
+			# 2. TENTATIVE : Si échec, essayer en PNG
+			if err != OK:
+				err = img.load_png_from_buffer(body)
+				
+			# 3. TENTATIVE : Si échec, essayer en WebP (fréquent sur le web)
+			if err != OK:
+				err = img.load_webp_from_buffer(body)
+			
+			# VERDICT
+			if err == OK:
+				var texture = ImageTexture.create_from_image(img)
+				
+				# Mise en cache
+				texture_avatar_cache = texture
+				url_avatar_cache = url
+				
+				# Affichage
+				_appliquer_texture(cible, texture)
+			else:
+				print("❌ Erreur : Format d'image non reconnu pour ", url)
+		else:
+			print("❌ Erreur téléchargement (Code HTTP ", code, ") : ", url)
+		
+		http.queue_free()
+	)
+	
+	# ASTUCE : On ajoute un User-Agent pour éviter d'être bloqué par certains sites
+	var headers = [
+		"User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+	]
+	
+	# Lancer la requête avec les headers
+	var error = http.request(url, headers)
+	if error != OK:
+		print("Erreur technique lancement requête")
+		http.queue_free()
+
+func _appliquer_texture(cible: Control, texture: Texture2D):
+	if not is_instance_valid(cible): return
+		
+	if cible is TextureRect:
+		cible.texture = texture
+	elif cible is TextureButton:
+		cible.texture_normal = texture
+		cible.texture_pressed = texture  
+		cible.texture_hover = texture   
+		cible.texture_disabled = texture 
+		cible.texture_focused = texture  
+		cible.ignore_texture_size = true
+		cible.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED

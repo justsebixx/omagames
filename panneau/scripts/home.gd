@@ -24,6 +24,9 @@ const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
 
 
 func _ready() -> void:
+	
+	ApiClient.afficher_mon_avatar(btn_profils)
+	
 	btn_panier.pressed.connect(_on_panier_pressed)
 	btn_profils.pressed.connect(_on_profils_pressed)
 	btn_jeux.pressed.connect(_on_jeux_pressed)
