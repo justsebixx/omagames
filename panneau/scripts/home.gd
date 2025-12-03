@@ -1,6 +1,5 @@
 extends Control
 
-# Constante pour le chemin de la scène
 const PROFIL_UTILISATEUR_SCENE := "res://scenes/ModificationUtilisateur.tscn"
 const PARAMETRES := "res://scenes/parametres.tscn"
 const HOME := "res://scenes/home.tscn"
@@ -12,7 +11,6 @@ const ACTUALITE = "res://scenes/actualite.tscn"
 const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
 
 
-# Boutons normaux
 @onready var btn_panier: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier
 @onready var btn_accueil: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAccueil
 @onready var btn_actualite: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonActualites
@@ -23,11 +21,9 @@ const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
 @onready var btn_profiljoueur: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonProfilJoueur
 @onready var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonParamètres
 
-# Liste de tous les boutons normaux
 
 
 func _ready() -> void:
-	# Connexion du bouton profil à sa fonction dédiée
 	btn_panier.pressed.connect(_on_panier_pressed)
 	btn_profils.pressed.connect(_on_profils_pressed)
 	btn_jeux.pressed.connect(_on_jeux_pressed)

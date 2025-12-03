@@ -14,8 +14,7 @@ const ERR_WIDTH := 2
 const RADIUS    := 6
 const STATES: PackedStringArray = ["normal", "hover", "focus"]
 
-# Dictionnaire des styles initiaux
-var _orig: Dictionary = {}  # clef: LineEdit, valeur: Dictionary {normal,hover,focus}
+var _orig: Dictionary = {} 
 
 # sauvegarde des styles initiaux résolus
 
@@ -58,6 +57,8 @@ func _on_suivant() -> void:
 	if lbl_err:
 		lbl_err.visible = false
 
+	Global.inscription_pseudo = pseudo.text.strip_edges()
+
 	var err := get_tree().change_scene_to_file(INSCRIPTION_PAGE2_SCENE)
 	if err != OK:
 		push_error("change_scene error: %s" % err)
@@ -73,11 +74,8 @@ func _on_text_changed(_t: String, le: LineEdit) -> void:
 		if lbl_err:
 			lbl_err.visible = false
 
-# Applique/retire une bordure rouge. À false, on restaure EXACTEMENT le style initial.
-# Applique/retire une bordure rouge. À false, on restaure EXACTEMENT le style initial.
 func _set_red_border(le: LineEdit, on: bool) -> void:
 	if on:
-		# Récupère le style "normal" d'origine de façon typée (pas d'inférence depuis Variant)
 		var dict_for_le: Dictionary = _orig.get(le, {}) as Dictionary
 		var base_sb: StyleBox = dict_for_le.get("normal", le.get_theme_stylebox("normal")) as StyleBox
 
@@ -86,7 +84,7 @@ func _set_red_border(le: LineEdit, on: bool) -> void:
 			sb = (base_sb as StyleBoxFlat).duplicate()
 		else:
 			sb = StyleBoxFlat.new()
-			sb.draw_center = false  # évite de recouvrir un fond inconnu
+			sb.draw_center = false  
 
 		sb.border_color = ERR_COLOR
 		sb.border_width_left = ERR_WIDTH
@@ -99,16 +97,13 @@ func _set_red_border(le: LineEdit, on: bool) -> void:
 		sb.corner_radius_bottom_right = RADIUS
 		sb.anti_aliasing = true
 
-		# Même rendu pour tous les états
 		le.add_theme_stylebox_override("normal", sb)
 		le.add_theme_stylebox_override("hover", sb.duplicate())
 		le.add_theme_stylebox_override("focus", sb.duplicate())
 
 	else:
-		# Restaure exactement ce qui a été mémorisé
 		var stored: Dictionary = _orig.get(le, {}) as Dictionary
 		if stored.is_empty():
-			# Repli: on enlève les overrides si on n'a rien mémorisé
 			for state in STATES:
 				le.remove_theme_stylebox_override(state)
 		else:
