@@ -1,8 +1,9 @@
-[gd_scene load_steps=33 format=3 uid="uid://0ov1xc7t3wie"]
+[gd_scene load_steps=35 format=3 uid="uid://0ov1xc7t3wie"]
 
 [ext_resource type="Texture2D" uid="uid://b43soiovv4trn" path="res://assets/sprites/knight.png" id="1_3vyb7"]
 [ext_resource type="Script" uid="uid://c5qkpp1o0s0md" path="res://scripts/player.gd" id="1_g2els"]
 [ext_resource type="AudioStream" uid="uid://k75huh6a2ibs" path="res://assets/sounds/hurt.wav" id="3_qhqgy"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixelOperator8-Bold.ttf" id="4_pixel_font"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4ni07"]
 atlas = ExtResource("1_3vyb7")
@@ -245,3 +246,16 @@ shape = SubResource("CircleShape2D_fjrip")
 
 [node name="HurtSound" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("3_qhqgy")
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -50.0
+offset_top = -38.0
+offset_right = 50.0
+offset_bottom = -25.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+theme_override_fonts/font = ExtResource("4_pixel_font")
+text = ""
+horizontal_alignment = 1
