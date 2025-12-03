@@ -12,14 +12,36 @@ const GAMES = [
 export default function RankingContent() {
     const [selectedGame, setSelectedGame] = useState('snake');
     const [rankings, setRankings] = useState([]);
+    const [allRankings, setAllRankings] = useState({}); // Classements pour tous les jeux
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [sortBy, setSortBy] = useState('wins'); // Critère de tri par défaut
+
+    // Charger tous les classements au montage
+    useEffect(() => {
+        loadAllRankings();
+    }, []);
 
     // Charger le classement quand le jeu sélectionné change
     useEffect(() => {
         loadRankings();
     }, [selectedGame]);
+
+    // Fonction pour charger tous les classements (pour calculer les rangs)
+    const loadAllRankings = async () => {
+        try {
+            const allRankingsData = {};
+            
+            for (const game of GAMES) {
+                const leaderboard = await getLeaderboard(game.gameId);
+                allRankingsData[game.gameId] = leaderboard;
+            }
+            
+            setAllRankings(allRankingsData);
+        } catch (err) {
+            console.error('Erreur chargement de tous les classements:', err);
+        }
+    };
 
     const loadRankings = async () => {
         setLoading(true);
@@ -34,31 +56,47 @@ export default function RankingContent() {
             console.log('Classement reçu:', leaderboard);
             
             // Les données sont déjà enrichies avec les infos du joueur
-            const formattedRankings = leaderboard.slice(0, 100).map((stat, index) => {
-                // Debug: voir la structure complète du player
+            const formattedRankings = leaderboard.slice(0, 100).map((entry, index) => {
+                // Debug: voir la structure complète
                 if (index === 0) {
-                    console.log('📊 Premier stat complet:', stat);
-                    console.log('🎮 Premier joueur pour debug:', stat.player);
-                    console.log('🔑 Toutes les clés du player:', Object.keys(stat.player || {}));
-                    console.log('👤 userId trouvé:', stat.player?.user_id);
-                    console.log('🎯 player_id trouvé:', stat.player?.player_id);
+                    console.log('📊 Premier entry complet:', entry);
+                    console.log('🔑 Toutes les clés:', Object.keys(entry || {}));
                 }
                 
-                const userId = stat.player?.user_id || stat.player?.player_id || null;
+                // Nouvelle structure API : playerId, username, usertag directement dans entry
+                const playerId = entry.playerId || entry.player_id || entry.pgs_player_id;
+                const username = entry.username || entry.player?.p_username || 'Joueur inconnu';
+                const usertag = entry.usertag || entry.player?.p_usertag || '';
+                
+                // Pour userId, on doit utiliser player.user_id si disponible, sinon null
+                const userId = entry.userId || entry.user_id || entry.player?.user_id || null;
+                
+                // Calculer les rangs pour chaque jeu
+                const gameRanks = {};
+                GAMES.forEach(game => {
+                    const gameLeaderboard = allRankings[game.gameId] || [];
+                    const rankIndex = gameLeaderboard.findIndex(e => 
+                        String(e.playerId || e.player_id || e.pgs_player_id) === String(playerId)
+                    );
+                    if (rankIndex !== -1) {
+                        gameRanks[game.id] = rankIndex + 1;
+                    }
+                });
                 
                 return {
-                    rank: index + 1,
-                    playerId: stat.pgs_player_id,
+                    rank: entry.rankPosition || index + 1,
+                    playerId: playerId,
                     userId: userId,
-                    username: stat.player?.p_username || 'Joueur inconnu',
-                    usertag: stat.player?.p_usertag || '',
-                    gamesPlayed: stat.pgs_gameplayed,
-                    wins: stat.pgs_win,
-                    losses: stat.pgs_lose,
-                    winRate: stat.pgs_gameplayed > 0 
-                        ? ((stat.pgs_win / stat.pgs_gameplayed) * 100).toFixed(1)
-                        : 0,
-                    timePlayed: stat.pgs_timeplayed_seconds
+                    username: username,
+                    usertag: usertag,
+                    gamesPlayed: entry.gamesPlayed || entry.pgs_gameplayed || 0,
+                    wins: entry.wins || entry.pgs_win || 0,
+                    losses: entry.losses || entry.pgs_lose || 0,
+                    winRate: entry.winRate || (entry.pgs_gameplayed > 0 
+                        ? ((entry.pgs_win / entry.pgs_gameplayed) * 100).toFixed(1)
+                        : 0),
+                    timePlayed: entry.timePlayed || entry.pgs_timeplayed_seconds || 0,
+                    gameRanks: gameRanks // Rangs pour tous les jeux
                 };
             });
             
@@ -122,8 +160,8 @@ export default function RankingContent() {
             <div className="content-wrapper">
                 <header className="content-header">
                     <div>
-                        <h1>Classement mondial</h1>
-                        <p>Top 100 des meilleurs joueurs par jeu</p>
+                        <h1>Classement général</h1>
+                        <p>Top 50 des meilleurs joueurs par jeu</p>
                     </div>
                 </header>
 
@@ -238,10 +276,12 @@ export default function RankingContent() {
                                         </td>
                                         <td>{formatTime(player.timePlayed)}</td>
                                         <td>
-                                            {player.userId ? (
+                                            {player.username && player.username !== 'Joueur inconnu' ? (
                                                 <Link 
-                                                    to={`/dashboard/player/${player.userId}`}
+                                                    key={`link-${player.playerId}`}
+                                                    to={`/dashboard/player/${encodeURIComponent(player.username)}`}
                                                     className="player-link"
+                                                    reloadDocument
                                                 >
                                                     Voir le profil joueur →
                                                 </Link>

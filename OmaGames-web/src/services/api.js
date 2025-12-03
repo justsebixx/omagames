@@ -220,55 +220,25 @@ export const getPlayerGameStats = async (playerId) => {
     }
 };
 
-// CLASSEMENT : Récupère tous les joueurs puis leurs stats individuelles
+// CLASSEMENT : Récupère le classement pour un jeu via la nouvelle route
 export const getLeaderboard = async (gameId) => {
     try {
-        // 1. Récupérer tous les joueurs
-        const players = await getAllPlayers();
+        console.log(`📊 Récupération du classement pour gameId: ${gameId}`);
         
-        if (!players || players.length === 0) {
-            console.warn('Aucun joueur trouvé');
-            return [];
+        const response = await api.get(`/stats/dashboard/leaderboard/${gameId}`);
+        const payload = response.data?.data || response.data;
+        
+        // La nouvelle API retourne data.content
+        const leaderboardArray = payload?.content || payload?.leaderboard || payload;
+        
+        // Si c'est un tableau, on le retourne
+        if (Array.isArray(leaderboardArray)) {
+            console.log(`✅ ${leaderboardArray.length} joueurs dans le classement pour ${gameId}`);
+            return leaderboardArray;
         }
         
-        console.log(`📊 Récupération du classement pour ${gameId} - ${players.length} joueurs trouvés`);
-        
-        // 2. Pour chaque joueur, récupérer ses stats via /stats/player/{playerId}
-        const allStatsPromises = players.map(player => 
-            getPlayerGameStats(player.player_id)
-                .then(stats => ({ player, stats }))
-                .catch(error => {
-                    console.warn(`Erreur stats pour joueur ${player.player_id}:`, error);
-                    return { player, stats: [] };
-                })
-        );
-        
-        const allPlayerStats = await Promise.all(allStatsPromises);
-        
-        // 3. Filtrer par gameId et aplatir les résultats
-        const leaderboardData = [];
-        
-        allPlayerStats.forEach(({ player, stats }) => {
-            // Trouver la stat pour le jeu demandé
-            const gameStat = stats.find(s => s.pgs_game_id === gameId);
-            
-            if (gameStat) {
-                leaderboardData.push({
-                    ...gameStat,
-                    player // On garde les infos du joueur pour l'affichage
-                });
-            }
-        });
-        
-        console.log(`✅ ${leaderboardData.length} joueurs ont des stats pour ${gameId}`);
-        
-        // 4. Trier par victoires décroissantes, puis parties jouées
-        leaderboardData.sort((a, b) => {
-            if (b.pgs_win !== a.pgs_win) return b.pgs_win - a.pgs_win;
-            return b.pgs_gameplayed - a.pgs_gameplayed;
-        });
-        
-        return leaderboardData;
+        console.log(`✅ 0 joueurs dans le classement pour ${gameId}`);
+        return [];
     } catch (error) {
         console.error(`Erreur leaderboard pour ${gameId}:`, error);
         return [];
