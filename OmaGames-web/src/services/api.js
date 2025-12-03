@@ -38,7 +38,6 @@ api.interceptors.response.use(
 export const getAllUsers = async (page = 1, limit = 10) => {
     try {
         const response = await api.get(`/utilisateurs`);
-        console.log('Réponse API utilisateurs:', response);
         return response.data;
     } catch (error) {
         console.error('Erreur lors de la récupération des utilisateurs:', error);
@@ -58,6 +57,7 @@ function normalizePlayer(p) {
 
     return {
         player_id: item.player_id || item.playerId || item.id,
+        user_id: item.user_id || item.userId,
         p_username: item.p_username || item.username || item.login || item.name,
         p_usertag: item.p_usertag || item.userTag || item.usertag,
         p_creationdate: item.p_creationdate || item.creationDate,
@@ -113,8 +113,7 @@ const normalizeStat = (s) => {
 // Récupérer un utilisateur par son userId
 export const getUserbyPlayer = async (userId) => {
     try {
-        const response = await api.get(`/players/utilisateurs/${userId}`);
-        console.log('Réponse API utilisateur par ID:', response);
+        const response = await api.get(`/players/user/${userId}`); //c'est comme ça dans l'api, donc pas de /utilisateurs
         return response.data;
     } catch (error) {
         console.error('Erreur lors de la récupération de l\'utilisateur:', error);
@@ -136,7 +135,7 @@ export const updateUser = async (userId, userData) => {
 // Supprimer un utilisateur
 export const deleteUser = async (userId) => {
     try {
-        const response = await api.delete(`/users/${userId}`);
+        const response = await api.delete(`/utilisateurs/${userId}`);
         return response.data;
     } catch (error) {
         console.error('Erreur lors de la suppression de l\'utilisateur:', error);
@@ -170,21 +169,38 @@ export const checkHealth = async () => {
 // --- Joueurs ---
 export const getPlayerByUsername = async (username) => {
     const response = await api.get(`/players/username/${encodeURIComponent(username)}`);
-    return normalizePlayer(response.data.data || response.data);
+    return normalizePlayer(response.data?.data || response.data);
 };
 export const getPlayerById = async (playerId) => {
     const response = await api.get(`/players/${encodeURIComponent(playerId)}`);
+    if (!response.data) {
+        console.warn('Aucune donnée reçue pour playerId:', playerId);
+        return null;
+    }
     return normalizePlayer(response.data.data || response.data);
 };
 export const getPlayerByUsertag = async (usertag) => {
     const response = await api.get(`/players/usertag/${encodeURIComponent(usertag)}`);
-    return normalizePlayer(response.data.data || response.data);
+    return normalizePlayer(response.data?.data || response.data);
 };
 export const updatePlayer = async (id, data) => {
     return api.put(`/players/${id}`, data);
 };
-export const deletePlayer = async (id) => {
-    return api.delete(`/players/${id}`);
+export const deletePlayer = async (playerId, userId) => {
+    return api.delete(`/players/${playerId}`) && api.delete(`/utilisateurs/${userId}`);
+};
+
+// Récupérer tous les joueurs
+export const getAllPlayers = async () => {
+    try {
+        const response = await api.get('/players');
+        const payload = response.data;
+        const list = Array.isArray(payload) ? payload : (payload ? [payload] : []);
+        return list.map(normalizePlayer).filter(p => p !== null);
+    } catch (error) {
+        console.error('Erreur lors de la récupération de tous les joueurs:', error);
+        return [];
+    }
 };
 
 // ================ STATS & CLASSEMENT (CORRIGÉ) ================
@@ -192,44 +208,40 @@ export const deletePlayer = async (id) => {
 // Récupère les stats personnelles d'un joueur
 export const getPlayerGameStats = async (playerId) => {
     try {
-        // Utilisation de la route qui passe par le backend Node.js
         const response = await api.get(`/stats/player/${playerId}`);
-        console.log('Réponse brute stats:', response);
         const payload = response.data && response.data.data ? response.data.data : response.data;
         const list = Array.isArray(payload) ? payload : (payload ? [payload] : []);
         const normalized = list.map(normalizeStat).filter(s => s !== null);
-        console.log('Stats normalisées:', normalized);
+        
         return normalized;
     } catch (error) {
         console.error('Erreur lors de la récupération des stats:', error);
-        // DONNÉES DE TEST temporaires en attendant que l'API Java soit réparée
-        console.warn('⚠️ Utilisation de données de test');
         return [];
     }
 };
 
-// CLASSEMENT : Route via le backend Node.js
+// CLASSEMENT : Récupère le classement pour un jeu via la nouvelle route
 export const getLeaderboard = async (gameId) => {
     try {
-        // Appel à /stats/game/{gameId} via le backend
-        const response = await api.get(`/stats/game/${encodeURIComponent(gameId)}`);
-        console.log(`Leaderboard ${gameId}:`, response);
+        console.log(`📊 Récupération du classement pour gameId: ${gameId}`);
         
-        const payload = response.data && response.data.data ? response.data.data : response.data;
-        const list = Array.isArray(payload) ? payload : [];
+        // Récupérer tous les joueurs avec size=Integer.MAX_VALUE
+        const response = await api.get(`/stats/dashboard/leaderboard/${gameId}?size=2147483647`);
+        const payload = response.data?.data || response.data;
         
-        // Normalisation
-        const normalizedList = list.map(normalizeStat).filter(s => s !== null);
-
-        // TRI MANUEL : Victoires décroissantes, puis parties jouées
-        normalizedList.sort((a, b) => {
-            if (b.pgs_win !== a.pgs_win) return b.pgs_win - a.pgs_win;
-            return b.pgs_gameplayed - a.pgs_gameplayed;
-        });
-
-        return normalizedList;
+        // La nouvelle API retourne data.content
+        const leaderboardArray = payload?.content || payload?.leaderboard || payload;
+        
+        // Si c'est un tableau, on le retourne
+        if (Array.isArray(leaderboardArray)) {
+            console.log(`✅ ${leaderboardArray.length} joueurs dans le classement pour ${gameId}`);
+            return leaderboardArray;
+        }
+        
+        console.log(`✅ 0 joueurs dans le classement pour ${gameId}`);
+        return [];
     } catch (error) {
-        console.warn(`Erreur leaderboard pour ${gameId}:`, error);
+        console.error(`Erreur leaderboard pour ${gameId}:`, error);
         return [];
     }
 };

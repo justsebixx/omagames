@@ -27,8 +27,8 @@ function mapToFrontendPlayer(raw) {
     };
 }
 
-// GET /api/players/utilisateurs/:userid - Récupérer un joueur par userId (AVANT /:id)
-router.get('/utilisateurs/:userid', async (req, res) => {
+// GET /api/players/user/:userid - Récupérer un joueur par userId (AVANT /:id)
+router.get('/user/:userid', async (req, res) => {
     try {
         console.log('🔍 Recherche joueur par userId:', req.params.userid);
         const response = await getAllPlayers();

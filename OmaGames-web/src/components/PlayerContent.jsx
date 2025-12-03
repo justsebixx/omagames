@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams, useNavigate, Link } from "react-router-dom";
 import { 
     getUserbyPlayer,
     getPlayerByUsername, 
@@ -11,7 +11,14 @@ import {
 } from "../services/api";
 
 export default function PlayerContent() {
-    const { userId } = useParams();
+    const params = useParams();
+    const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
+    
+    // Le paramètre peut être un userId (depuis UserModal) ou un username (depuis RankingContent)
+    const paramValue = params.userId || params.username || params['*'];
+    const usernameFromSearch = searchParams.get('username');
+    
     const [searchQuery, setSearchQuery] = useState('');
     const [player, setPlayer] = useState(null);
     const [stats, setStats] = useState([]);
@@ -25,30 +32,65 @@ export default function PlayerContent() {
     const GAME_LIST = [
         { id: 'snake', names: ['snake', 'Snake', '1'], label: 'Snake' },
         { id: 'platformer3d', names: ['PlatFormer3D', 'platformer3d', '2'], label: 'PlatFormer3D' },
-        { id: 'transformers', names: ['PlayAsATransformers', 'playasatransformers', '3'], label: 'PlayAsATransformers' }
+        { id: 'playasatransformers', names: ['PlayAsATransformers', 'playasatransformers', '3'], label: 'PlayAsATransformers' }
     ];
 
-    // Charger le joueur si un userId est fourni dans l'URL
+    // Charger le joueur depuis l'URL (username ou userId)
     useEffect(() => {
-        if (userId) {
-            const fetchPlayer = async () => {
-                try {
-                    setLoading(true);
-                    const userPlayerResponse = await getUserbyPlayer(userId);
-                    const playerData = userPlayerResponse.data || userPlayerResponse;
-                    
-                    if (playerData?.p_username) {
-                        setSearchQuery(playerData.p_username);
-                    }
-                } catch (error) {
-                    console.error('Erreur lors du chargement du joueur:', error);
-                } finally {
-                    setLoading(false);
-                }
-            };
-            fetchPlayer();
+        // Priorité 1: username depuis search params (ancien format)
+        if (usernameFromSearch) {
+            console.log('🔍 Username depuis search params:', usernameFromSearch);
+            setLoading(true);
+            setSearchQuery(usernameFromSearch);
+            return;
         }
-    }, [userId]);
+        
+        // Priorité 2: paramètre dans le path
+        if (paramValue) {
+            // Vérifier si c'est un UUID (userId) ou un username
+            const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(paramValue);
+            
+            if (isUUID) {
+                // C'est un userId, charger le joueur via getUserbyPlayer
+                console.log('🔍 UserId détecté dans le path:', paramValue);
+                const fetchPlayer = async () => {
+                    try {
+                        setLoading(true);
+                        setError(null);
+                        
+                        const userPlayerResponse = await getUserbyPlayer(paramValue);
+                        console.log('✅ Réponse getUserbyPlayer:', userPlayerResponse);
+                        
+                        const playerData = userPlayerResponse?.data || userPlayerResponse;
+                        
+                        if (!playerData) {
+                            console.error('❌ Aucune donnée joueur');
+                            setError('Joueur non trouvé');
+                            return;
+                        }
+                        
+                        if (playerData?.p_username) {
+                            console.log('✅ Username trouvé:', playerData.p_username);
+                            setSearchQuery(playerData.p_username);
+                        } else {
+                            console.error('❌ Pas de username dans playerData');
+                        }
+                    } catch (error) {
+                        console.error('❌ Erreur lors du chargement du joueur:', error);
+                        setError('Impossible de charger le joueur');
+                    } finally {
+                        setLoading(false);
+                    }
+                };
+                fetchPlayer();
+            } else {
+                // C'est un username, l'utiliser directement
+                console.log('🔍 Username détecté dans le path:', paramValue);
+                setLoading(true);
+                setSearchQuery(decodeURIComponent(paramValue));
+            }
+        }
+    }, [paramValue, usernameFromSearch]);
 
     // Recherche (Debounce 600ms)
     useEffect(() => {
@@ -121,9 +163,11 @@ export default function PlayerContent() {
                     
                     if (!isMounted) return;
 
-                    const rankIndex = leaderboard.findIndex(s => 
-                        String(s.pgs_player_id) === String(player.player_id)
-                    );
+                    // La nouvelle API retourne: {playerId, username, usertag, gameId, ...}
+                    const rankIndex = leaderboard.findIndex(entry => {
+                        const entryPlayerId = entry.playerId || entry.player_id || entry.pgs_player_id;
+                        return String(entryPlayerId) === String(player.player_id);
+                    });
 
                     if (rankIndex !== -1) {
                         newRankings[gameDef.id] = rankIndex + 1;
@@ -163,9 +207,10 @@ export default function PlayerContent() {
     const handleDeletePlayer = async () => {
         if (!player || !window.confirm('Supprimer définitivement ce joueur ?')) return;
         try {
-            await deletePlayer(player.player_id);
-            setPlayer(null); setStats([]); setSearchQuery(''); setRankings({});
+            await deletePlayer(player.player_id, player.user_id);
             alert('Joueur supprimé.');
+            // Rediriger vers le dashboard principal
+            navigate('/dashboard');
         } catch (err) {
             alert("Erreur suppression");
         }
@@ -213,9 +258,6 @@ export default function PlayerContent() {
                     <div>
                         <h1>Tableau de bord joueurs</h1>
                     </div>
-                    <div className="pill-container">
-                        <span className="pill">En direct</span>
-                    </div>
                 </header>
 
                 {/* Contenu */}
@@ -231,14 +273,6 @@ export default function PlayerContent() {
                     <div className="content-placeholder">
                         <div className="placeholder-center">
                             <p className="error-message">{error}</p>
-                        </div>
-                    </div>
-                )}
-
-                {!player && !loading && !error && (
-                    <div className="content-placeholder">
-                        <div className="placeholder-center">
-                            <p className="placeholder-text">Recherchez un joueur par Nom ou Tag...</p>
                         </div>
                     </div>
                 )}
@@ -280,11 +314,6 @@ export default function PlayerContent() {
                                         <InfoRow label="Nom" value={player.p_username} />
                                         <InfoRow label="Tag" value={player.p_usertag} />
                                         <InfoRow label="Créé le" value={new Date(player.p_creationdate).toLocaleDateString()} />
-                                        
-                                        <div className="player-actions">
-                                            <button onClick={() => setIsEditing(true)} className="btn-secondary">Modifier</button>
-                                            <button onClick={handleDeletePlayer} className="btn-secondary delete-button">Supprimer</button>
-                                        </div>
                                     </div>
                                 ) : (
                                     <div className="edit-form">
@@ -315,9 +344,17 @@ export default function PlayerContent() {
                                                     <strong className="game-stat-title">{item.label}</strong>
                                                     
                                                     {item.hasData ? (
-                                                        <span className={`game-rank-badge ${item.rank ? 'ranked' : 'unranked'}`}>
-                                                            {item.rank ? `#${item.rank} Mondial` : 'Non Classé'}
-                                                        </span>
+                                                        item.rank ? (
+                                                            <Link 
+                                                                to={`/dashboard/ranking?game=${item.key}`}
+                                                                className="game-rank-badge ranked"
+                                                                style={{ textDecoration: 'none', cursor: 'pointer' }}
+                                                            >
+                                                                #{item.rank} Mondial
+                                                            </Link>
+                                                        ) : (
+                                                            <span className="game-rank-badge unranked">Non Classé</span>
+                                                        )
                                                     ) : (
                                                         <span className="game-rank-badge no-data">Aucune partie jouée</span>
                                                     )}
@@ -349,9 +386,9 @@ export default function PlayerContent() {
                     </div>
                 )}
 
-                <div className="content-actions">
-                    <button className="btn-secondary">Supprimer</button>
-                    <button className="btn-primary" onClick={() => window.location.reload()}>Modifier</button>
+                <div className="player-actions">
+                    <button onClick={() => setIsEditing(true)} className="btn-secondary">Modifier</button>
+                    <button onClick={handleDeletePlayer} className="btn-secondary delete-button">Supprimer</button>
                 </div>
             </div>
         </div>

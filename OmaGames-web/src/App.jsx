@@ -28,6 +28,7 @@ function App() {
       <Route path="/dashboard/games" element={<Dashboard />} />
       <Route path="/dashboard/maintenance" element={<Dashboard />} />
       <Route path="/dashboard/ranking" element={<Dashboard />} />
+      <Route path="/dashboard/player/:username" element={<Dashboard />} />
       <Route path="/dashboard/player/:userId" element={<Dashboard />} />
     </Routes>
     </>
