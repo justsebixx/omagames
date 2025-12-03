@@ -61,7 +61,11 @@ router.get('/game/:gameId', async (req, res) => {
 router.get('/dashboard/leaderboard/:gameId', async (req, res) => {
     try {
         console.log('🏆 Requête dashboard leaderboard pour gameId:', req.params.gameId);
-        const leaderboard = await apiClient.get(`/dashboard/leaderboard/${req.params.gameId}`);
+        
+        // Transmettre le paramètre size à l'API externe si fourni
+        const queryParams = req.query.size ? `?size=${req.query.size}` : '';
+        const leaderboard = await apiClient.get(`/dashboard/leaderboard/${req.params.gameId}${queryParams}`);
+        
         console.log('✅ Dashboard leaderboard récupéré:', leaderboard.data);
         res.json(leaderboard.data);
     } catch (error) {

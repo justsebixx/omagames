@@ -135,7 +135,7 @@ export const updateUser = async (userId, userData) => {
 // Supprimer un utilisateur
 export const deleteUser = async (userId) => {
     try {
-        const response = await api.delete(`/users/${userId}`);
+        const response = await api.delete(`/utilisateurs/${userId}`);
         return response.data;
     } catch (error) {
         console.error('Erreur lors de la suppression de l\'utilisateur:', error);
@@ -186,8 +186,8 @@ export const getPlayerByUsertag = async (usertag) => {
 export const updatePlayer = async (id, data) => {
     return api.put(`/players/${id}`, data);
 };
-export const deletePlayer = async (id) => {
-    return api.delete(`/players/${id}`);
+export const deletePlayer = async (playerId, userId) => {
+    return api.delete(`/players/${playerId}`) && api.delete(`/utilisateurs/${userId}`);
 };
 
 // Récupérer tous les joueurs
@@ -225,7 +225,8 @@ export const getLeaderboard = async (gameId) => {
     try {
         console.log(`📊 Récupération du classement pour gameId: ${gameId}`);
         
-        const response = await api.get(`/stats/dashboard/leaderboard/${gameId}`);
+        // Récupérer tous les joueurs avec size=Integer.MAX_VALUE
+        const response = await api.get(`/stats/dashboard/leaderboard/${gameId}?size=2147483647`);
         const payload = response.data?.data || response.data;
         
         // La nouvelle API retourne data.content

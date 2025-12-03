@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useSearchParams, useNavigate } from "react-router-dom";
+import { useParams, useSearchParams, useNavigate, Link } from "react-router-dom";
 import { 
     getUserbyPlayer,
     getPlayerByUsername, 
@@ -32,7 +32,7 @@ export default function PlayerContent() {
     const GAME_LIST = [
         { id: 'snake', names: ['snake', 'Snake', '1'], label: 'Snake' },
         { id: 'platformer3d', names: ['PlatFormer3D', 'platformer3d', '2'], label: 'PlatFormer3D' },
-        { id: 'transformers', names: ['PlayAsATransformers', 'playasatransformers', '3'], label: 'PlayAsATransformers' }
+        { id: 'playasatransformers', names: ['PlayAsATransformers', 'playasatransformers', '3'], label: 'PlayAsATransformers' }
     ];
 
     // Charger le joueur depuis l'URL (username ou userId)
@@ -207,7 +207,7 @@ export default function PlayerContent() {
     const handleDeletePlayer = async () => {
         if (!player || !window.confirm('Supprimer définitivement ce joueur ?')) return;
         try {
-            await deletePlayer(player.player_id);
+            await deletePlayer(player.player_id, player.user_id);
             alert('Joueur supprimé.');
             // Rediriger vers le dashboard principal
             navigate('/dashboard');
@@ -344,9 +344,17 @@ export default function PlayerContent() {
                                                     <strong className="game-stat-title">{item.label}</strong>
                                                     
                                                     {item.hasData ? (
-                                                        <span className={`game-rank-badge ${item.rank ? 'ranked' : 'unranked'}`}>
-                                                            {item.rank ? `#${item.rank}` : 'Non Classé'}
-                                                        </span>
+                                                        item.rank ? (
+                                                            <Link 
+                                                                to={`/dashboard/ranking?game=${item.key}`}
+                                                                className="game-rank-badge ranked"
+                                                                style={{ textDecoration: 'none', cursor: 'pointer' }}
+                                                            >
+                                                                #{item.rank} Mondial
+                                                            </Link>
+                                                        ) : (
+                                                            <span className="game-rank-badge unranked">Non Classé</span>
+                                                        )
                                                     ) : (
                                                         <span className="game-rank-badge no-data">Aucune partie jouée</span>
                                                     )}

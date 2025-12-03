@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getLeaderboard } from '../services/api';
 import { Link } from 'react-router-dom';
 
@@ -10,12 +11,23 @@ const GAMES = [
 ];
 
 export default function RankingContent() {
-    const [selectedGame, setSelectedGame] = useState('snake');
+    const [searchParams] = useSearchParams();
+    const gameParam = searchParams.get('game');
+    
+    const [selectedGame, setSelectedGame] = useState(gameParam || 'snake');
     const [rankings, setRankings] = useState([]);
     const [allRankings, setAllRankings] = useState({}); // Classements pour tous les jeux
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [sortBy, setSortBy] = useState('wins'); // Critère de tri par défaut
+    const [sortOrder, setSortOrder] = useState('desc'); // Ordre de tri : 'asc' ou 'desc'
+
+    // Mettre à jour le jeu sélectionné si le paramètre change
+    useEffect(() => {
+        if (gameParam && gameParam !== selectedGame) {
+            setSelectedGame(gameParam);
+        }
+    }, [gameParam]);
 
     // Charger tous les classements au montage
     useEffect(() => {
@@ -55,8 +67,8 @@ export default function RankingContent() {
             const leaderboard = await getLeaderboard(gameId);
             console.log('Classement reçu:', leaderboard);
             
-            // Les données sont déjà enrichies avec les infos du joueur
-            const formattedRankings = leaderboard.slice(0, 100).map((entry, index) => {
+            // Formater TOUS les joueurs reçus (pas de slice ici)
+            const formattedRankings = leaderboard.map((entry, index) => {
                 // Debug: voir la structure complète
                 if (index === 0) {
                     console.log('📊 Premier entry complet:', entry);
@@ -109,25 +121,35 @@ export default function RankingContent() {
         }
     };
 
-    // Trier les rankings en fonction du critère sélectionné
+    // Trier les rankings en fonction du critère sélectionné et prendre les 100 premiers
     const sortedRankings = [...rankings].sort((a, b) => {
+        let comparison = 0;
+        
         switch (sortBy) {
             case 'wins':
-                return b.wins - a.wins || b.gamesPlayed - a.gamesPlayed;
+                comparison = b.wins - a.wins || b.gamesPlayed - a.gamesPlayed;
+                break;
             case 'losses':
-                return b.losses - a.losses || b.gamesPlayed - a.gamesPlayed;
+                comparison = b.losses - a.losses || b.gamesPlayed - a.gamesPlayed;
+                break;
             case 'winRate':
-                return parseFloat(b.winRate) - parseFloat(a.winRate) || b.wins - a.wins;
+                comparison = parseFloat(b.winRate) - parseFloat(a.winRate) || b.wins - a.wins;
+                break;
             case 'gamesPlayed':
-                return b.gamesPlayed - a.gamesPlayed || b.wins - a.wins;
+                comparison = b.gamesPlayed - a.gamesPlayed || b.wins - a.wins;
+                break;
             case 'timePlayed':
-                return b.timePlayed - a.timePlayed || b.wins - a.wins;
+                comparison = b.timePlayed - a.timePlayed || b.wins - a.wins;
+                break;
             default:
-                return b.wins - a.wins;
+                comparison = b.wins - a.wins;
         }
-    }).map((player, index) => ({
+        
+        // Inverser le tri si l'ordre est ascendant
+        return sortOrder === 'asc' ? -comparison : comparison;
+    }).slice(0, 100).map((player, index) => ({
         ...player,
-        rank: index + 1 // Recalculer le rang après tri
+        rank: index + 1 // Recalculer le rang après tri pour le top 100
     }));
 
     const formatTime = (seconds) => {
@@ -152,7 +174,14 @@ export default function RankingContent() {
     };
 
     const handleSort = (column) => {
-        setSortBy(column);
+        // Si on clique sur la même colonne, inverser l'ordre
+        if (sortBy === column) {
+            setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc');
+        } else {
+            // Nouvelle colonne, réinitialiser en ordre descendant
+            setSortBy(column);
+            setSortOrder('desc');
+        }
     };
 
     return (
@@ -161,22 +190,26 @@ export default function RankingContent() {
                 <header className="content-header">
                     <div>
                         <h1>Classement général</h1>
-                        <p>Top 50 des meilleurs joueurs par jeu</p>
+                        <p>Top 100 des meilleurs joueurs par jeu</p>
                     </div>
                 </header>
 
                 {/* Sélecteur de jeu */}
                 <div className="game-selector">
-                    {GAMES.map(game => (
-                        <button
-                            key={game.id}
-                            onClick={() => setSelectedGame(game.id)}
-                            className={`game-button ${selectedGame === game.id ? 'active' : ''}`}
-                        >
-                            <span className="game-icon">{game.icon}</span>
-                            <span>{game.label}</span>
-                        </button>
-                    ))}
+                    {GAMES.map(game => {
+                        const isActive = selectedGame === game.id;
+                        return (
+                            <button
+                                key={game.id}
+                                onClick={() => setSelectedGame(game.id)}
+                                className={`game-button ${isActive ? 'active' : ''}`}
+                                style={isActive ? { fontWeight: 'bold', boxShadow: '0 0 10px rgba(66, 153, 225, 0.5)' } : {}}
+                            >
+                                <span className="game-icon">{game.icon}</span>
+                                <span>{game.label}</span>
+                            </button>
+                        );
+                    })}
                 </div>
 
                 {/* Contenu */}
@@ -216,35 +249,35 @@ export default function RankingContent() {
                                         onClick={() => handleSort('gamesPlayed')}
                                         style={{ cursor: 'pointer' }}
                                     >
-                                        Parties {sortBy === 'gamesPlayed'}
+                                        Parties {sortBy === 'gamesPlayed' && (sortOrder === 'desc' ?'↑' : '↓')}
                                     </th>
                                     <th 
                                         className={`sortable ${sortBy === 'wins' ? 'active' : ''}`}
                                         onClick={() => handleSort('wins')}
                                         style={{ cursor: 'pointer' }}
                                     >
-                                        Victoires {sortBy === 'wins'}
+                                        Victoires {sortBy === 'wins' && (sortOrder === 'desc' ? '↑' : '↓')}
                                     </th>
                                     <th 
                                         className={`sortable ${sortBy === 'losses' ? 'active' : ''}`}
                                         onClick={() => handleSort('losses')}
                                         style={{ cursor: 'pointer' }}
                                     >
-                                        Défaites {sortBy === 'losses'}
+                                        Défaites {sortBy === 'losses' && (sortOrder === 'desc' ? '↑' : '↓')}
                                     </th>
                                     <th 
                                         className={`sortable ${sortBy === 'winRate' ? 'active' : ''}`}
                                         onClick={() => handleSort('winRate')}
                                         style={{ cursor: 'pointer' }}
                                     >
-                                        Win Rate {sortBy === 'winRate'}
+                                        Win Rate {sortBy === 'winRate' && (sortOrder === 'desc' ?'↑' : '↓')}
                                     </th>
                                     <th 
                                         className={`sortable ${sortBy === 'timePlayed' ? 'active' : ''}`}
                                         onClick={() => handleSort('timePlayed')}
                                         style={{ cursor: 'pointer' }}
                                     >
-                                        Temps de jeu {sortBy === 'timePlayed'}
+                                        Temps de jeu {sortBy === 'timePlayed' && (sortOrder === 'desc' ? '↑' : '↓')}
                                     </th>
                                     <th>Actions</th>
                                 </tr>
