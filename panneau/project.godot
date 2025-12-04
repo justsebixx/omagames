@@ -15,6 +15,11 @@ run/main_scene="uid://bxfek42xvgtqt"
 config/features=PackedStringArray("4.5", "Forward Plus")
 config/icon="res://assets/icon.svg"
 
+[autoload]
+
+ApiClient="*res://scripts/api_client.gd"
+Global="*res://scripts/global.gd"
+
 [display]
 
 window/stretch/mode="canvas_items"

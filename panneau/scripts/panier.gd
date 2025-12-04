@@ -11,8 +11,6 @@ const PANIER = "res://scenes/panier.tscn"
 const ACTUALITE = "res://scenes/actualite.tscn"
 const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
 
-
-# Boutons normaux
 @onready var btn_panier: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier
 @onready var btn_accueil: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAccueil
 @onready var btn_actualite: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonActualites
@@ -24,7 +22,6 @@ const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
 @onready var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonParamètres
 
 # Liste de tous les boutons normaux
-
 
 func _ready() -> void:
 	# Connexion du bouton profil à sa fonction dédiée

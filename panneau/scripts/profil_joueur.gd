@@ -23,6 +23,9 @@ const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
 @onready var btn_profiljoueur: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonProfilJoueur
 @onready var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonParamètres
 
+# Label pour le pseudo du joueur
+@onready var label_pseudo: Label = $ScrollContainer/MarginContainer/VBoxContainer/Panel/LabelPseudoJoueur
+
 # Liste de tous les boutons normaux
 
 
@@ -47,6 +50,23 @@ func _ready() -> void:
 	btn_parametres.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_accueil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_actualite.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	
+	# Afficher le pseudo du joueur connecté
+	_afficher_pseudo_joueur()
+
+
+func _afficher_pseudo_joueur() -> void:
+	if label_pseudo:
+		if Global.is_logged_in():
+			# Afficher le username ou le prénom si disponible
+			var pseudo = Global.username
+			if pseudo == "":
+				pseudo = Global.first_name
+			if pseudo == "":
+				pseudo = Global.user_email.split("@")[0] if Global.user_email != "" else "Joueur"
+			label_pseudo.text = pseudo
+		else:
+			label_pseudo.text = "Non connecté"
 
 
 # Fonction appelée quand on clique sur le bouton profil

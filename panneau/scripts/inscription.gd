@@ -51,7 +51,7 @@ const ERR_WIDTH := 2
 const RADIUS    := 6
 const STATES: PackedStringArray = ["normal", "hover", "focus"]
 
-var _orig: Dictionary = {}  # clef: LineEdit, valeur: Dictionary {normal,hover,focus}
+var _orig: Dictionary = {}  
 
 func _ready() -> void:
 	btn_retour.pressed.connect(_on_retour)
@@ -59,11 +59,9 @@ func _ready() -> void:
 	btn_retour.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_suivant.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
-	# Aides visuelles pour la date
 	date_na.placeholder_text = "JJ/MM/AAAA"
-	date_na.max_length = 10  # 8 chiffres + 2 '/'
+	date_na.max_length = 10  
 
-	# mémorise les styles + connexions
 	for f in _fields():
 		_orig[f] = {
 			"normal": f.get_theme_stylebox("normal"),
@@ -72,24 +70,18 @@ func _ready() -> void:
 		}
 		f.text_changed.connect(_on_text_changed.bind(f))
 
-	# formateur dédié à la date
 	date_na.text_changed.connect(_on_date_text_changed)
 
-	# --- AJOUT: Téléphone / pays ---
 	_populate_countries()
 	country_ob.item_selected.connect(_on_country_selected)
 	tel.text_changed.connect(_on_phone_text_changed)
 
-	# Sélection FR par défaut
 	var idx := country_ob.get_item_index(_iso_to_meta("FR"))
 	country_ob.select(max(idx, 0))
 	_apply_country("FR")
-	# --- fin AJOUT ---
 
 	if lbl_err:
 		lbl_err.visible = false
-
-# ------------------ Helpers communs ------------------
 
 func _is_digit_cp(cp: int) -> bool:
 	return cp >= 48 && cp <= 57   # '0'..'9'
@@ -164,18 +156,15 @@ func _on_suivant() -> void:
 		if empty:
 			empties.append(f)
 
-	# Date complète: 8 chiffres
 	var date_digits := _count_digits_in(date_na.text)
 	var date_complete := date_digits == 8
 	if not date_complete:
 		_set_red_border(date_na, true)
 
-	# Téléphone complet selon le pays courant (AJOUT)
 	var phone_complete := _phone_is_complete()
 	if not phone_complete:
 		_set_red_border(tel, true)
 
-	# Blocage si erreurs
 	if empties.size() > 0 or not date_complete or not phone_complete:
 		if lbl_err:
 			if empties.size() == _fields().size():
@@ -188,7 +177,6 @@ func _on_suivant() -> void:
 				lbl_err.text = "Complétez les champs surlignés en rouge."
 			lbl_err.visible = true
 
-		# Focus prioritaire: date, puis téléphone, sinon premier champ vide
 		if not date_complete:
 			date_na.grab_focus()
 		elif not phone_complete:
@@ -200,9 +188,35 @@ func _on_suivant() -> void:
 	if lbl_err:
 		lbl_err.visible = false
 
+	# Sauvegarder les données dans Global
+	Global.inscription_nom = nom.text.strip_edges()
+	Global.inscription_prenom = prenom.text.strip_edges()
+	Global.inscription_date_naissance = _format_date_for_api(date_na.text.strip_edges())
+	Global.inscription_telephone = tel.text.strip_edges()
+	Global.inscription_localisation = _country_to_region(_current_iso)
+
 	var err := get_tree().change_scene_to_file(INSCRIPTION_PAGE2_SCENE)
 	if err != OK:
 		push_error("change_scene error: %s" % err)
+
+# Convertit le code pays ISO en code région pour l'API
+func _country_to_region(iso: String) -> String:
+	match iso:
+		"FR", "BE", "CH", "DE", "ES", "IT", "PT", "GB":
+			return "EU"  # Europe
+		"US", "CA":
+			return "NA"  # North America
+		"MA":
+			return "AF"  # Africa
+		_:
+			return "EU"  # Défaut: Europe
+
+# Convertit JJ/MM/AAAA en YYYY-MM-DD pour l'API
+func _format_date_for_api(date_str: String) -> String:
+	var parts = date_str.split("/")
+	if parts.size() == 3:
+		return parts[2] + "-" + parts[1] + "-" + parts[0]
+	return date_str
 
 # ------------------ Champs et styles ------------------
 
@@ -283,13 +297,8 @@ func _on_country_selected(index: int) -> void:
 
 func _apply_country(iso: String) -> void:
 	_current_iso = iso
-
-	# Optionnel: garder un exemple en placeholder (n'apparaît pas dans le texte)
 	tel.placeholder_text = _country_example(iso)
-
 	var prefix := _country_cc(iso) + " "
-
-	# Écrit uniquement le +XX (avec espace), rien derrière
 	_updating_phone = true
 	tel.text = prefix
 	tel.caret_column = tel.text.length()
@@ -358,11 +367,8 @@ func _on_phone_text_changed(new_text: String) -> void:
 	var prefix := _phone_prefix()
 	var mask: String = _country_mask(_current_iso)
 	var drop0: bool = _country_drop0(_current_iso)
-
-	# Déterminer si l'utilisateur est en train de supprimer
 	var is_deleting := new_text.length() < _last_text.length()
 
-	# Autoriser le champ vide quand on supprime tout
 	if is_deleting and _digits_only(new_text).length() == 0:
 		tel.text = ""
 		tel.caret_column = 0
@@ -370,16 +376,13 @@ func _on_phone_text_changed(new_text: String) -> void:
 		_updating_phone = false
 		return
 
-	# Point de départ: utiliser le paramètre (plus fiable que tel.text)
 	var raw := new_text
 	var caret := tel.caret_column
 
-	# Ne garantir le préfixe que si le champ n'est pas vide
 	if raw.length() > 0 and not raw.begins_with(prefix):
 		raw = prefix + raw
 		caret += prefix.length()
 
-	# Si le champ est vide, on sort proprement (préserve la possibilité de rester vide)
 	if raw.length() == 0:
 		tel.text = ""
 		tel.caret_column = 0
@@ -387,37 +390,30 @@ func _on_phone_text_changed(new_text: String) -> void:
 		_updating_phone = false
 		return
 
-	# Compter les chiffres avant caret (après préfixe)
+
 	var digits_before := 0
 	for i in range(prefix.length(), min(caret, raw.length())):
 		var cp := raw.unicode_at(i)
 		if _is_digit_cp(cp):
 			digits_before += 1
 
-	# Extraire chiffres après préfixe
 	var digits := _digits_only(raw.substr(prefix.length(), raw.length() - prefix.length()))
 
-	# Supprimer 0 national si requis
 	if drop0 and digits.length() > 0 and digits[0] == "0":
 		digits = digits.substr(1, digits.length() - 1)
 		if digits_before > 0:
 			digits_before -= 1
 			digits_before = max(digits_before, 0)
 
-	# Limiter à la capacité du mask
 	var cap := _mask_digit_capacity(mask)
 	if digits.length() > cap:
 		digits = digits.substr(0, cap)
 
-	# Reconstruire texte final
 	var masked := _apply_mask(mask, digits)
 
 	var final_text: String
 	var new_caret: int
 	if digits.length() == 0:
-		# Si on n'a plus de chiffres:
-		# - en suppression, on laisse vide
-		# - sinon (coller qqch non numérique, etc.), on affiche juste le préfixe
 		if is_deleting:
 			final_text = ""
 			new_caret = 0
@@ -458,10 +454,7 @@ func _phone_is_complete() -> bool:
 	var mask: String = _country_mask(_current_iso)
 	var cap := _mask_digit_capacity(mask)
 
-	# Chiffres de tout le champ
 	var all_digits := _digits_only(tel.text)
-
-	# Retirer les chiffres du code pays du début s'ils sont présents
 	var cc_digits := _digits_only(_country_cc(_current_iso))
 	if all_digits.begins_with(cc_digits):
 		all_digits = all_digits.substr(cc_digits.length(), all_digits.length() - cc_digits.length())

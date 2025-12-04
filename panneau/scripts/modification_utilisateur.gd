@@ -11,6 +11,7 @@ const PANIER = "res://scenes/panier.tscn"
 const ACTUALITE = "res://scenes/actualite.tscn"
 const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
 
+
 @onready var button_sauvegarde: Button = \
 	get_node_or_null(BASE + "ButtonSauvegarderinfos") as Button
 
@@ -61,6 +62,8 @@ func _ready() -> void:
 			return
 
 	_ensure_warning_label()
+	_charger_donnees_profil()
+	ApiClient.afficher_mon_avatar(btn_profils)	
 	label_alerte.visible = false 
 
 	btn_panier.pressed.connect(_on_panier_pressed)
@@ -120,6 +123,46 @@ func _on_save_pressed() -> void:
 	else:
 		label_alerte.visible = true
 		label_alerte.text = "Veuillez remplir: " + ", ".join(missing) + "."
+func _charger_donnees_profil() -> void:
+	var user = ApiClient.utilisateur_actuel
+	var user_id = str(user.get("userId")) # Assurez-vous que c'est une String
+	
+	print("Chargement du profil pour : ", user_id)
+
+	if user.has("email"):
+		get_node(BASE + "LineEditMail").text = user["email"]
+	if user.has("firstName"):
+		get_node(BASE + "LineEditPrénom").text = user["firstName"]
+	if user.has("lastName"):
+		get_node(BASE + "LineEditNom").text = user["lastName"]
+
+	ApiClient.recuperer_utilisateur(user_id, func(succes, data):
+		if succes and data:
+			if data.get("phone"):
+				get_node(BASE + "LineEditTelephone").text = data["phone"]
+	)
+
+	ApiClient.recuperer_joueur_par_userid(user_id, func(succes, data):
+		if succes and data:
+			if data.get("username"):
+				get_node(BASE + "LineEditPseudo").text = data["username"]
+			
+			ApiClient.joueur_actuel = data
+	)
+
+	ApiClient.recuperer_adresse(user_id, func(succes, data):
+		if succes and data:
+			
+			if data.get("path"):
+				get_node(BASE + "LineEditAdresse").text = data["path"]
+			
+			if data.get("zipCode"):
+				get_node(BASE + "LineCodePostal").text = data["zipCode"]
+				
+			if data.get("city"):
+				get_node(BASE + "LineEditVille").text = data["city"]
+	)
+	
 func _on_actualite_pressed() -> void:
 	var err = get_tree().change_scene_to_file(ACTUALITE)
 	if err != OK:
