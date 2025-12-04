@@ -11,17 +11,34 @@ var local_player: CharacterBody2D = null
 var sync_timer: float = 0.0
 var is_multiplayer_active: bool = false
 var collected_coins: Array = []  # Liste des pièces collectées à envoyer
+var collected_fruits: Array = []  # Liste des fruits collectés à envoyer
+var destroyed_blocks: Array = []  # Liste des blocs détruits à envoyer
 var all_collected_coins: Dictionary = {}  # Toutes les pièces collectées (persiste)
+var all_collected_fruits: Dictionary = {}  # Tous les fruits collectés (persiste)
+var all_destroyed_blocks: Dictionary = {}  # Tous les blocs détruits (persiste)
+var game_start_time: float = 0.0  # Temps de début de partie (pour sync animations)
+var platform_anim_players: Array = []  # Cache des AnimationPlayer de plateformes
+var platforms_initialized: bool = false  # Flag pour initialiser les plateformes une seule fois
+var platform_nodes: Dictionary = {}  # Cache des nodes de plateformes (nom -> node)
+var received_platform_positions: Dictionary = {}  # Positions reçues du serveur (nom -> position)
+var platform_sync_timer: float = 0.0
+const PLATFORM_SYNC_INTERVAL = 0.05  # Synchro des plateformes 20x/seconde
 
 func _ready():
 	# Connecter les signaux WebSocket
 	WebSocketClientPlatform.player_joined.connect(_on_player_joined)
 	WebSocketClientPlatform.player_left.connect(_on_player_left)
 	WebSocketClientPlatform.player_update.connect(_on_player_update)
-	WebSocketClientPlatform.player_move.connect(_on_player_update)  # Alias pour /move
+	WebSocketClientPlatform.player_move.connect(_on_player_move)  # Handler séparé pour /move
 	WebSocketClientPlatform.player_damaged.connect(_on_player_damaged)
 	WebSocketClientPlatform.player_died.connect(_on_player_died)
 	WebSocketClientPlatform.coin_collected.connect(_on_coin_collected)
+
+func get_synced_time() -> float:
+	"""Retourne le temps écoulé depuis le début de la partie (synchronisé)"""
+	if game_start_time == 0.0:
+		return 0.0
+	return Time.get_unix_time_from_system() - game_start_time
 
 func _process(delta: float) -> void:
 	if not is_multiplayer_active or not local_player:
@@ -29,6 +46,22 @@ func _process(delta: float) -> void:
 	
 	# Vérifier que les joueurs distants sont toujours valides
 	_check_remote_players_validity()
+	
+	# Initialiser le cache des plateformes si nécessaire
+	if not platforms_initialized:
+		_init_platform_cache()
+	
+	# L'hôte envoie les positions des plateformes
+	# Les clients appliquent les positions reçues
+	if WebSocketClientPlatform.is_host:
+		# L'hôte laisse les animations jouer normalement et envoie les positions
+		platform_sync_timer += delta
+		if platform_sync_timer >= PLATFORM_SYNC_INTERVAL:
+			platform_sync_timer = 0.0
+			_send_platform_positions()
+	else:
+		# Les clients appliquent les positions reçues
+		_apply_received_platform_positions()
 	
 	# Envoyer la position du joueur local régulièrement
 	sync_timer += delta
@@ -56,6 +89,11 @@ func _check_remote_players_validity():
 func start_multiplayer(player: CharacterBody2D):
 	local_player = player
 	is_multiplayer_active = true
+	
+	# Définir le temps de début de partie si pas encore fait
+	if game_start_time == 0.0:
+		game_start_time = Time.get_unix_time_from_system()
+	
 	print("[Multiplayer] Mode multijoueur activé pour: ", WebSocketClientPlatform.get_player_id())
 	print("[Multiplayer] Room: ", WebSocketClientPlatform.get_room_id())
 	
@@ -65,15 +103,20 @@ func start_multiplayer(player: CharacterBody2D):
 			var data = remote_players_data[player_id]
 			_create_remote_player(player_id, data.get("playerName", "Joueur"))
 	
-	# Supprimer les pièces déjà collectées
+	# Supprimer les pièces déjà collectées et synchroniser les animations
 	await get_tree().process_frame
 	_remove_already_collected_coins()
+	_sync_platform_animations()
 
 func stop_multiplayer():
 	is_multiplayer_active = false
 	local_player = null
 	collected_coins.clear()
+	collected_fruits.clear()
+	destroyed_blocks.clear()
 	all_collected_coins.clear()
+	all_collected_fruits.clear()
+	all_destroyed_blocks.clear()
 	remote_players_data.clear()
 	
 	# Supprimer tous les joueurs distants
@@ -89,13 +132,130 @@ func notify_coin_collected(coin_id: String):
 	collected_coins.append(coin_id)
 	all_collected_coins[coin_id] = true
 
+func notify_fruit_collected(fruit_id: String):
+	"""Appelé quand le joueur local collecte un fruit"""
+	collected_fruits.append(fruit_id)
+	all_collected_fruits[fruit_id] = true
+
+func notify_block_destroyed(block_id: String):
+	"""Appelé quand le joueur local détruit un bloc"""
+	destroyed_blocks.append(block_id)
+	all_destroyed_blocks[block_id] = true
+
 func _remove_already_collected_coins():
-	"""Supprime les pièces déjà collectées (après rechargement de scène)"""
+	"""Supprime les éléments déjà collectés/détruits (après rechargement de scène)"""
+	# Pièces
 	var coins = get_tree().get_nodes_in_group("coins")
 	for coin in coins:
 		if coin.has_method("collect_by_remote") and all_collected_coins.has(coin.coin_id):
 			coin.collect_by_remote()
 			print("[Multiplayer] Pièce déjà collectée supprimée: ", coin.coin_id)
+	
+	# Fruits
+	var fruits = get_tree().get_nodes_in_group("fruits")
+	for fruit in fruits:
+		if fruit.has_method("collect_by_remote") and all_collected_fruits.has(fruit.fruit_id):
+			fruit.collect_by_remote()
+			print("[Multiplayer] Fruit déjà collecté supprimé: ", fruit.fruit_id)
+	
+	# Blocs
+	var blocks = get_tree().get_nodes_in_group("blocks")
+	for block in blocks:
+		if block.has_method("destroy_by_remote") and all_destroyed_blocks.has(block.block_id):
+			block.destroy_by_remote()
+			print("[Multiplayer] Bloc déjà détruit supprimé: ", block.block_id)
+
+func sync_platforms():
+	"""Fonction publique pour resynchroniser les plateformes (appelée après respawn)"""
+	# Réinitialiser le cache pour forcer une nouvelle recherche
+	platforms_initialized = false
+	platform_anim_players.clear()
+	platform_nodes.clear()
+
+func _init_platform_cache():
+	"""Initialise le cache des plateformes"""
+	if platforms_initialized:
+		return
+	
+	platform_anim_players.clear()
+	platform_nodes.clear()
+	
+	# Trouver le node Platforms
+	var platforms_parent = get_tree().current_scene.get_node_or_null("Platforms")
+	if platforms_parent:
+		for child in platforms_parent.get_children():
+			if child is AnimatableBody2D:
+				platform_nodes[child.name] = child
+				# Chercher l'AnimationPlayer
+				var anim_player = child.get_node_or_null("AnimationPlayer")
+				if anim_player:
+					platform_anim_players.append(anim_player)
+	
+	platforms_initialized = true
+	print("[Multiplayer] Cache plateformes initialisé: ", platform_nodes.size(), " plateformes, isHost=", WebSocketClientPlatform.is_host)
+	
+	# Si on n'est pas l'hôte, arrêter les animations (on utilisera les positions du serveur)
+	if not WebSocketClientPlatform.is_host:
+		for anim_player in platform_anim_players:
+			if is_instance_valid(anim_player):
+				anim_player.stop()
+				print("[Multiplayer] Animation arrêtée pour: ", anim_player.get_parent().name)
+
+func _send_platform_positions():
+	"""Envoie les positions des plateformes au serveur (appelé par l'hôte)"""
+	if not WebSocketClientPlatform.is_host:
+		return
+	
+	var platforms_data: Array = []
+	for platform_name in platform_nodes.keys():
+		var platform = platform_nodes[platform_name]
+		if is_instance_valid(platform):
+			platforms_data.append({
+				"name": platform_name,
+				"x": platform.global_position.x,
+				"y": platform.global_position.y
+			})
+	
+	if platforms_data.size() > 0:
+		WebSocketClientPlatform.send_platform_positions(platforms_data)
+
+func _apply_received_platform_positions():
+	"""Applique les positions des plateformes reçues du serveur (clients non-hôte)"""
+	for platform_name in received_platform_positions.keys():
+		if platform_nodes.has(platform_name):
+			var platform = platform_nodes[platform_name]
+			if is_instance_valid(platform):
+				var target_pos = received_platform_positions[platform_name]
+				platform.global_position = target_pos
+
+func _on_platform_positions_received(platforms: Array):
+	"""Appelé quand on reçoit les positions des plateformes de l'hôte"""
+	for platform_data in platforms:
+		var platform_name = platform_data.get("name", "")
+		var x = platform_data.get("x", 0.0)
+		var y = platform_data.get("y", 0.0)
+		received_platform_positions[platform_name] = Vector2(x, y)
+
+func _sync_platforms_continuous():
+	"""Déprécié - Gardé pour compatibilité"""
+	pass
+
+func _sync_platform_animations():
+	"""Synchronise les animations des plateformes (appelé une fois au démarrage)"""
+	_init_platform_cache()
+	print("[Multiplayer] Synchronisation initiale des plateformes")
+
+func _find_all_animation_players(node: Node) -> Array:
+	"""Trouve tous les AnimationPlayer dans l'arbre de scène"""
+	var result = []
+	
+	if node is AnimationPlayer:
+		result.append(node)
+	
+	for child in node.get_children():
+		result.append_array(_find_all_animation_players(child))
+	
+	return result
 
 func _send_local_player_update():
 	if not local_player or not WebSocketClientPlatform.is_ws_connected():
@@ -105,18 +265,22 @@ func _send_local_player_update():
 	var flip_h = local_player.get_node("AnimatedSprite2D").flip_h
 	var is_on_floor = local_player.is_on_floor()
 	
-	# Envoyer avec les pièces collectées
-	WebSocketClientPlatform.send_player_update_with_coins(
+	# Envoyer avec les pièces, fruits et blocs
+	WebSocketClientPlatform.send_player_update_full(
 		local_player.position,
 		local_player.velocity,
 		anim,
 		flip_h,
 		is_on_floor,
-		collected_coins
+		collected_coins,
+		collected_fruits,
+		destroyed_blocks
 	)
 	
-	# Vider la liste après envoi
+	# Vider les listes après envoi
 	collected_coins.clear()
+	collected_fruits.clear()
+	destroyed_blocks.clear()
 
 func _on_player_joined(data: Dictionary):
 	# Ne rien faire si le mode multijoueur n'est pas actif (on est dans le lobby)
@@ -139,6 +303,22 @@ func _on_player_left(data: Dictionary):
 		remote_players[player_id].queue_free()
 		remote_players.erase(player_id)
 		print("[Multiplayer] Joueur distant supprimé: ", player_id)
+
+func _on_player_move(data: Dictionary):
+	"""Handler pour les messages /move - peut être un update joueur OU une sync de plateformes"""
+	# Ne rien faire si le mode multijoueur n'est pas actif
+	if not is_multiplayer_active:
+		return
+	
+	# Vérifier si c'est un message de sync de plateformes
+	if data.get("type", "") == "platform_sync":
+		var platforms = data.get("platforms", [])
+		if platforms.size() > 0:
+			_on_platform_positions_received(platforms)
+		return
+	
+	# Sinon, traiter comme un update de joueur normal
+	_on_player_update(data)
 
 func _on_player_update(data: Dictionary):
 	# Ne rien faire si le mode multijoueur n'est pas actif
@@ -180,6 +360,18 @@ func _on_player_update(data: Dictionary):
 	for coin_id in coins_collected:
 		_remove_coin_by_id(coin_id)
 		all_collected_coins[coin_id] = true
+	
+	# Traiter les fruits collectés par l'autre joueur
+	var fruits_collected = data.get("fruitsCollected", [])
+	for fruit_id in fruits_collected:
+		_remove_fruit_by_id(fruit_id)
+		all_collected_fruits[fruit_id] = true
+	
+	# Traiter les blocs détruits par l'autre joueur
+	var blocks_destroyed = data.get("blocksDestroyed", [])
+	for block_id in blocks_destroyed:
+		_remove_block_by_id(block_id)
+		all_destroyed_blocks[block_id] = true
 
 func _remove_coin_by_id(coin_id: String):
 	"""Supprime une pièce par son ID"""
@@ -188,6 +380,24 @@ func _remove_coin_by_id(coin_id: String):
 		if coin.has_method("collect_by_remote") and coin.coin_id == coin_id:
 			coin.collect_by_remote()
 			print("[Multiplayer] Pièce collectée par autre joueur: ", coin_id)
+			return
+
+func _remove_fruit_by_id(fruit_id: String):
+	"""Supprime un fruit par son ID"""
+	var fruits = get_tree().get_nodes_in_group("fruits")
+	for fruit in fruits:
+		if fruit.has_method("collect_by_remote") and fruit.fruit_id == fruit_id:
+			fruit.collect_by_remote()
+			print("[Multiplayer] Fruit collecté par autre joueur: ", fruit_id)
+			return
+
+func _remove_block_by_id(block_id: String):
+	"""Détruit un bloc par son ID"""
+	var blocks = get_tree().get_nodes_in_group("blocks")
+	for block in blocks:
+		if block.has_method("destroy_by_remote") and block.block_id == block_id:
+			block.destroy_by_remote()
+			print("[Multiplayer] Bloc détruit par autre joueur: ", block_id)
 			return
 
 func _create_remote_player(player_id: String, player_name: String):

@@ -31,6 +31,7 @@ signal coin_collected(data: Dictionary)
 signal enemy_killed(data: Dictionary)
 signal game_starting(data: Dictionary)
 signal player_move(data: Dictionary)
+signal platform_sync(data: Dictionary)
 
 func _ready():
 	set_process(false)
@@ -148,6 +149,8 @@ func _on_message_received(message: String):
 			emit_signal("player_move", data)
 		"player_disconnected":
 			emit_signal("player_left", data)
+		"platform_sync":
+			emit_signal("platform_sync", data)
 		_:
 			print("[WebSocket] Type de message inconnu: ", msg_type)
 
@@ -236,6 +239,22 @@ func send_player_update_with_coins(position: Vector2, velocity: Vector2, animati
 			"coinsCollected": coins_collected
 		})
 
+# Envoie la position avec pièces, fruits et blocs
+func send_player_update_full(position: Vector2, velocity: Vector2, animation: String, flip_h: bool, is_on_floor: bool, coins_collected: Array, fruits_collected: Array, blocks_destroyed: Array):
+	if current_room_id != "":
+		_send_message("/app/game/" + current_room_id + "/move", {
+			"playerId": player_id,
+			"playerName": player_name,
+			"position": {"x": position.x, "y": position.y},
+			"velocity": {"x": velocity.x, "y": velocity.y},
+			"animation": animation,
+			"flipH": flip_h,
+			"isOnFloor": is_on_floor,
+			"coinsCollected": coins_collected,
+			"fruitsCollected": fruits_collected,
+			"blocksDestroyed": blocks_destroyed
+		})
+
 # Signale que le joueur a pris des dégâts
 func send_player_damaged(life: int, damage: int):
 	if current_room_id != "":
@@ -281,6 +300,16 @@ func send_enemy_killed(enemy_id: String):
 			"playerId": player_id,
 			"playerName": player_name,
 			"enemyId": enemy_id
+		})
+
+# Envoie les positions des plateformes (appelé par l'hôte)
+func send_platform_positions(platforms: Array):
+	if current_room_id != "":
+		_send_message("/app/game/" + current_room_id + "/move", {
+			"playerId": player_id,
+			"playerName": player_name,
+			"type": "platform_sync",
+			"platforms": platforms
 		})
 
 # Envoie l'état complet du jeu (score, vies, position)

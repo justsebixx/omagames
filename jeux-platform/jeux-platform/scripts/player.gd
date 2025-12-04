@@ -136,6 +136,10 @@ func _respawn():
 	# Animation
 	animated_sprite.play("idle")
 	
+	# Resynchroniser les plateformes animées
+	if is_local_player and WebSocketClientPlatform.is_ws_connected():
+		MultiplayerManager.sync_platforms()
+	
 	# Courte invincibilité après respawn
 	await get_tree().create_timer(1.0).timeout
 	invincible = false
