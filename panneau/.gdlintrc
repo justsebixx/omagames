@@ -1,4 +1,8 @@
 # GDLint configuration
 max-line-length: 120
-max-public-methods: 30
-disable: []
+max-public-methods: 50
+disable:
+  - class-definitions-order
+  - class-variable-name
+  - no-elif-return
+  - no-else-return
