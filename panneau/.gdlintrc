@@ -1,0 +1,4 @@
+# GDLint configuration
+max-line-length: 120
+max-public-methods: 30
+disable: []
