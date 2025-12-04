@@ -1,16 +1,16 @@
 [gd_scene load_steps=15 format=3 uid="uid://byjcpteyy8w1m"]
 
-[ext_resource type="Script" uid="uid://retgoucjf3b8" path="res://scripts/inscription_page_2.gd" id="1_17dwv"]
-[ext_resource type="Texture2D" uid="uid://sxujp2c245i6" path="res://assets/fond.png" id="2_17dwv"]
+[ext_resource type="Script" path="res://scripts/inscription_page_2.gd" id="1_17dwv"]
+[ext_resource type="Texture2D" uid="uid://chpuqf3dwsooy" path="res://assets/fond1.jpg" id="2_17dwv"]
 [ext_resource type="Texture2D" uid="uid://duudy5ru8xxpp" path="res://assets/logo2.png" id="3_js0u4"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_js0u4"]
-bg_color = Color(0.105882354, 0.1254902, 0.17254902, 1)
+bg_color = Color(0.08235294, 0.08235294, 0.12156863, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.15195104, 0.43417984, 0.40227112, 1)
+border_color = Color(1, 0.43137255, 0.7529412, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
@@ -100,10 +100,16 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_17dwv")
 
-[node name="Fond" type="Sprite2D" parent="."]
-position = Vector2(576, 323.99997)
-scale = Vector2(1.125, 0.63281244)
+[node name="Fond" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 texture = ExtResource("2_17dwv")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="connexionFrame" type="Panel" parent="."]
 layout_mode = 1
