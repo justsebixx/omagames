@@ -17,8 +17,10 @@ var inscription_pseudo: String = ""
 var inscription_email: String = ""
 var inscription_password: String = ""
 
+
 func _ready():
 	pass
+
 
 func clear_inscription_data():
 	inscription_nom = ""
@@ -30,6 +32,7 @@ func clear_inscription_data():
 	inscription_email = ""
 	inscription_password = ""
 
+
 func logout():
 	player_id = ""
 	username = ""
@@ -39,6 +42,7 @@ func logout():
 	first_name = ""
 	last_name = ""
 	ApiClient.set_auth_token("")
+
 
 func is_logged_in() -> bool:
 	return auth_token != "" and user_id != ""
