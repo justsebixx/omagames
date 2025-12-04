@@ -8,6 +8,7 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import LegalNotice from "./pages/LegalNotice";
 import Shop from "./pages/Shop";
 import Login from "./pages/Login";
+import TwoFactorVerification from "./pages/TwoFactorVerification";
 import Dashboard from "./pages/Dashboard";
 
 
@@ -18,6 +19,7 @@ function App() {
       <Routes>
       <Route path="/" element={<Layout><Home /></Layout>} />
       <Route path="/login" element={<Login />} />
+      <Route path="/verify-2fa" element={<TwoFactorVerification />} />
       <Route path="/about" element={<Layout><About /></Layout>} />
       <Route path="/learn-more" element={<Layout><LearnMore /></Layout>} />
       <Route path="/privacy-policy" element={<Layout><PrivacyPolicy /></Layout>} />

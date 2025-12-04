@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import logo from "../assets/Logo.png";
 import fondConnexion from "../assets/fond.jpg";
 import { Link } from "react-router-dom";
-import { login } from "../services/api";
+import { requestLoginCode } from "../services/api";
 
 export default function Login() {
     const [email, setEmail] = useState("");
@@ -11,6 +11,14 @@ export default function Login() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
+
+    // Afficher un message si redirigé depuis la vérification
+    useEffect(() => {
+        if (location.state?.message) {
+            setError(location.state.message);
+        }
+    }, [location.state]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -18,16 +26,25 @@ export default function Login() {
         setLoading(true);
 
         try {
-            // Appel à l'API de connexion
-            const data = await login(email, password);
+            // Appel à l'API pour demander un code de vérification
+            const data = await requestLoginCode(email, password);
 
-            console.log("Connexion réussie:", data);
+            console.log("Code envoyé:", data);
 
-            // Redirection vers le dashboard
-            navigate("/dashboard");
+            // Si le code est en mode debug (email non configuré), l'afficher
+            if (data.debug?.code) {
+                alert(`MODE DEBUG: Votre code est ${data.debug.code}\n\nConfigurer EMAIL_USER et EMAIL_PASS dans le fichier .env pour recevoir les codes par email.`);
+            }
+
+            // Redirection vers la page de vérification 2FA
+            navigate("/verify-2fa", { state: { email, debugCode: data.debug?.code } });
         } catch (err) {
             console.error("Erreur de connexion:", err);
-            setError(err.response?.data?.error || "Identifiant ou mot de passe incorrect");
+            setError(
+                err.response?.data?.error || 
+                err.response?.data?.message ||
+                "Identifiant ou mot de passe incorrect"
+            );
         } finally {
             setLoading(false);
         }
@@ -42,6 +59,14 @@ export default function Login() {
 
                 <div className="login-card">
                     <h1 className="login-title">Connexion</h1>
+                    <p style={{ 
+                        textAlign: 'center', 
+                        color: '#718096', 
+                        marginBottom: '20px',
+                        fontSize: '14px'
+                    }}>
+                        🔒 Connexion sécurisée avec code par email
+                    </p>
 
                     {error && (
                         <div style={{
@@ -90,7 +115,7 @@ export default function Login() {
                                 className="btn-primary"
                                 disabled={loading}
                             >
-                                {loading ? "Connexion..." : "Se connecter"}
+                                {loading ? "Envoi du code..." : "Envoyer le code"}
                             </button>
                         </div>
                     </form>

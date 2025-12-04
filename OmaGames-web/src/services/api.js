@@ -152,6 +152,23 @@ export const login = async (email, password) => {
     }
     return response.data;
 };
+
+// Demander un code de vérification par email (2FA)
+export const requestLoginCode = async (email, password) => {
+    const response = await api.post('/auth/request-code', { email, password });
+    return response.data;
+};
+
+// Vérifier le code et se connecter (2FA)
+export const verifyLoginCode = async (email, code) => {
+    const response = await api.post('/auth/verify-code', { email, code });
+    if (response.data.token) {
+        localStorage.setItem('token', response.data.token);
+        localStorage.setItem('user', JSON.stringify(response.data.user));
+    }
+    return response.data;
+};
+
 export const register = async (userData) => {
     const response = await api.post('/auth/register', userData);
     return response.data;

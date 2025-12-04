@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { register, login, verifyToken } = require('../controllers/authController');
+const { register, login, requestLoginCode, verifyLoginCode, verifyToken } = require('../controllers/authController');
 const { validateRequired } = require('../middlewares/validator');
 const { asyncHandler } = require('../middlewares/errorHandler');
 const authMiddleware = require('../middlewares/authMiddleware');
@@ -19,12 +19,30 @@ router.post(
 );
 
 // @route   POST /api/auth/login
-// @desc    Connexion d'un utilisateur
+// @desc    Connexion d'un utilisateur (ancienne méthode, sans 2FA)
 // @access  Public
 router.post(
     '/login',
     validateRequired(['email', 'password']),
     asyncHandler(login)
+);
+
+// @route   POST /api/auth/request-code
+// @desc    Demander un code de vérification par email (2FA)
+// @access  Public
+router.post(
+    '/request-code',
+    validateRequired(['email', 'password']),
+    asyncHandler(requestLoginCode)
+);
+
+// @route   POST /api/auth/verify-code
+// @desc    Vérifier le code et se connecter (2FA)
+// @access  Public
+router.post(
+    '/verify-code',
+    validateRequired(['email', 'code']),
+    asyncHandler(verifyLoginCode)
 );
 
 // @route   GET /api/auth/verify
