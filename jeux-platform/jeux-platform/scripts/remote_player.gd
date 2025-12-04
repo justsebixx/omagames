@@ -29,8 +29,18 @@ func _physics_process(delta: float) -> void:
 	if not is_ready:
 		return
 	
-	# Interpoler vers la position cible pour un mouvement fluide
-	position = position.lerp(target_position, interpolation_speed * delta)
+	# Ignorer les positions invalides (0, 0)
+	if target_position == Vector2.ZERO:
+		return
+	
+	# Si la distance est trop grande (téléportation), aller directement à la cible
+	var distance = position.distance_to(target_position)
+	if distance > 500:  # Seuil de téléportation
+		position = target_position
+	else:
+		# Interpoler vers la position cible pour un mouvement fluide
+		position = position.lerp(target_position, interpolation_speed * delta)
+	
 	velocity = target_velocity
 	
 	# Appliquer le flip
@@ -44,10 +54,20 @@ func _physics_process(delta: float) -> void:
 func setup(p_player_id: String, p_player_name: String):
 	remote_player_id = p_player_id
 	remote_player_name = p_player_name
+	# Initialiser la target_position à la position actuelle pour éviter les téléportations
+	target_position = position
 	if name_label and is_ready:
 		name_label.text = p_player_name
 
 func update_state(pos: Vector2, vel: Vector2, anim: String, flip_h: bool):
+	# Ignorer les positions invalides
+	if pos == Vector2.ZERO:
+		return
+	
+	# Première mise à jour : téléporter directement
+	if target_position == Vector2.ZERO:
+		position = pos
+	
 	target_position = pos
 	target_velocity = vel
 	current_animation = anim

@@ -32,6 +32,7 @@ signal enemy_killed(data: Dictionary)
 signal game_starting(data: Dictionary)
 signal player_move(data: Dictionary)
 signal platform_sync(data: Dictionary)
+signal game_finish(data: Dictionary)
 
 func _ready():
 	set_process(false)
@@ -151,6 +152,8 @@ func _on_message_received(message: String):
 			emit_signal("player_left", data)
 		"platform_sync":
 			emit_signal("platform_sync", data)
+		"game_finish", "player_finish":
+			emit_signal("game_finish", data)
 		_:
 			print("[WebSocket] Type de message inconnu: ", msg_type)
 
@@ -255,6 +258,26 @@ func send_player_update_full(position: Vector2, velocity: Vector2, animation: St
 			"blocksDestroyed": blocks_destroyed
 		})
 
+# Envoie la position avec pièces, fruits, blocs ET plateformes (utilisé par l'hôte)
+func send_player_update_with_platforms(position: Vector2, velocity: Vector2, animation: String, flip_h: bool, is_on_floor: bool, coins_collected: Array, fruits_collected: Array, blocks_destroyed: Array, platforms: Array):
+	if current_room_id != "":
+		var payload = {
+			"playerId": player_id,
+			"playerName": player_name,
+			"position": {"x": position.x, "y": position.y},
+			"velocity": {"x": velocity.x, "y": velocity.y},
+			"animation": animation,
+			"flipH": flip_h,
+			"isOnFloor": is_on_floor,
+			"coinsCollected": coins_collected,
+			"fruitsCollected": fruits_collected,
+			"blocksDestroyed": blocks_destroyed
+		}
+		# Ajouter les plateformes seulement si non vide
+		if platforms.size() > 0:
+			payload["platforms"] = platforms
+		_send_message("/app/game/" + current_room_id + "/move", payload)
+
 # Signale que le joueur a pris des dégâts
 func send_player_damaged(life: int, damage: int):
 	if current_room_id != "":
@@ -331,6 +354,16 @@ func send_game_end(final_score: int, won: bool):
 			"playerName": player_name,
 			"finalScore": final_score,
 			"won": won
+		})
+
+# Signale que le joueur a atteint la fin du niveau
+func send_game_finish(final_score: int):
+	if current_room_id != "":
+		_send_message("/app/game/" + current_room_id + "/move", {
+			"playerId": player_id,
+			"playerName": player_name,
+			"type": "player_finish",
+			"finalScore": final_score
 		})
 
 # ==================== UTILITAIRES ====================

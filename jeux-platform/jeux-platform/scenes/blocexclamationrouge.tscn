@@ -23,7 +23,7 @@ animations = [{
 size = Vector2(16, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rjvm0"]
-size = Vector2(16, 18.5)
+size = Vector2(16, 6.5)
 
 [node name="blocexclamationgris" type="Node2D"]
 script = ExtResource("1_ouprq")
@@ -41,5 +41,5 @@ position = Vector2(4, 13)
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="supressionbloc"]
-position = Vector2(-4, -14.25)
+position = Vector2(-4, -20.25)
 shape = SubResource("RectangleShape2D_rjvm0")

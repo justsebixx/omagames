@@ -23,6 +23,8 @@ var platform_nodes: Dictionary = {}  # Cache des nodes de plateformes (nom -> no
 var received_platform_positions: Dictionary = {}  # Positions reçues du serveur (nom -> position)
 var platform_sync_timer: float = 0.0
 const PLATFORM_SYNC_INTERVAL = 0.05  # Synchro des plateformes 20x/seconde
+var player_scores: Dictionary = {}  # player_id -> {name, score}
+var finished_players: Dictionary = {}  # Joueurs ayant fini le niveau
 
 func _ready():
 	# Connecter les signaux WebSocket
@@ -33,6 +35,7 @@ func _ready():
 	WebSocketClientPlatform.player_damaged.connect(_on_player_damaged)
 	WebSocketClientPlatform.player_died.connect(_on_player_died)
 	WebSocketClientPlatform.coin_collected.connect(_on_coin_collected)
+	WebSocketClientPlatform.game_finish.connect(_on_player_finish)
 
 func get_synced_time() -> float:
 	"""Retourne le temps écoulé depuis le début de la partie (synchronisé)"""
@@ -51,16 +54,8 @@ func _process(delta: float) -> void:
 	if not platforms_initialized:
 		_init_platform_cache()
 	
-	# L'hôte envoie les positions des plateformes
-	# Les clients appliquent les positions reçues
-	if WebSocketClientPlatform.is_host:
-		# L'hôte laisse les animations jouer normalement et envoie les positions
-		platform_sync_timer += delta
-		if platform_sync_timer >= PLATFORM_SYNC_INTERVAL:
-			platform_sync_timer = 0.0
-			_send_platform_positions()
-	else:
-		# Les clients appliquent les positions reçues
+	# Les clients non-hôte appliquent les positions des plateformes reçues
+	if not WebSocketClientPlatform.is_host:
 		_apply_received_platform_positions()
 	
 	# Envoyer la position du joueur local régulièrement
@@ -194,12 +189,7 @@ func _init_platform_cache():
 	platforms_initialized = true
 	print("[Multiplayer] Cache plateformes initialisé: ", platform_nodes.size(), " plateformes, isHost=", WebSocketClientPlatform.is_host)
 	
-	# Si on n'est pas l'hôte, arrêter les animations (on utilisera les positions du serveur)
-	if not WebSocketClientPlatform.is_host:
-		for anim_player in platform_anim_players:
-			if is_instance_valid(anim_player):
-				anim_player.stop()
-				print("[Multiplayer] Animation arrêtée pour: ", anim_player.get_parent().name)
+	# Ne PAS arrêter les animations - on laisse jouer jusqu'à recevoir les positions du serveur
 
 func _send_platform_positions():
 	"""Envoie les positions des plateformes au serveur (appelé par l'hôte)"""
@@ -221,12 +211,21 @@ func _send_platform_positions():
 
 func _apply_received_platform_positions():
 	"""Applique les positions des plateformes reçues du serveur (clients non-hôte)"""
+	# Ne rien faire si on n'a pas encore reçu de positions
+	if received_platform_positions.is_empty():
+		return
+	
 	for platform_name in received_platform_positions.keys():
 		if platform_nodes.has(platform_name):
 			var platform = platform_nodes[platform_name]
 			if is_instance_valid(platform):
 				var target_pos = received_platform_positions[platform_name]
 				platform.global_position = target_pos
+				
+				# Arrêter l'animation locale car on utilise les positions du serveur
+				var anim_player = platform.get_node_or_null("AnimationPlayer")
+				if anim_player and anim_player.is_playing():
+					anim_player.stop()
 
 func _on_platform_positions_received(platforms: Array):
 	"""Appelé quand on reçoit les positions des plateformes de l'hôte"""
@@ -265,8 +264,20 @@ func _send_local_player_update():
 	var flip_h = local_player.get_node("AnimatedSprite2D").flip_h
 	var is_on_floor = local_player.is_on_floor()
 	
-	# Envoyer avec les pièces, fruits et blocs
-	WebSocketClientPlatform.send_player_update_full(
+	# Récupérer les positions des plateformes si on est l'hôte
+	var platforms_data: Array = []
+	if WebSocketClientPlatform.is_host:
+		for platform_name in platform_nodes.keys():
+			var platform = platform_nodes[platform_name]
+			if is_instance_valid(platform):
+				platforms_data.append({
+					"name": platform_name,
+					"x": platform.global_position.x,
+					"y": platform.global_position.y
+				})
+	
+	# Envoyer avec les pièces, fruits, blocs et plateformes
+	WebSocketClientPlatform.send_player_update_with_platforms(
 		local_player.position,
 		local_player.velocity,
 		anim,
@@ -274,7 +285,8 @@ func _send_local_player_update():
 		is_on_floor,
 		collected_coins,
 		collected_fruits,
-		destroyed_blocks
+		destroyed_blocks,
+		platforms_data
 	)
 	
 	# Vider les listes après envoi
@@ -305,16 +317,23 @@ func _on_player_left(data: Dictionary):
 		print("[Multiplayer] Joueur distant supprimé: ", player_id)
 
 func _on_player_move(data: Dictionary):
-	"""Handler pour les messages /move - peut être un update joueur OU une sync de plateformes"""
+	"""Handler pour les messages /move - peut être un update joueur, sync de plateformes, ou fin de partie"""
 	# Ne rien faire si le mode multijoueur n'est pas actif
 	if not is_multiplayer_active:
 		return
 	
+	var msg_type = data.get("type", "")
+	
 	# Vérifier si c'est un message de sync de plateformes
-	if data.get("type", "") == "platform_sync":
+	if msg_type == "platform_sync":
 		var platforms = data.get("platforms", [])
 		if platforms.size() > 0:
 			_on_platform_positions_received(platforms)
+		return
+	
+	# Vérifier si c'est un message de fin de partie
+	if msg_type == "player_finish":
+		_on_player_finish(data)
 		return
 	
 	# Sinon, traiter comme un update de joueur normal
@@ -336,16 +355,23 @@ func _on_player_update(data: Dictionary):
 	if player_id == WebSocketClientPlatform.get_player_id():
 		return
 	
-	print("[Multiplayer] Player update reçu de: ", player_name, " (", player_id, ")")
+	# Ignorer les messages qui n'ont pas de position valide (comme platform_sync mal routé)
+	var pos_data = data.get("position", {})
+	if pos_data.is_empty():
+		return
+	
+	var pos = Vector2(pos_data.get("x", 0), pos_data.get("y", 0))
+	
+	# Ignorer les positions à (0, 0) qui sont probablement invalides
+	if pos == Vector2.ZERO:
+		return
 	
 	# Créer le joueur s'il n'existe pas
 	if not remote_players.has(player_id):
 		_create_remote_player(player_id, player_name)
 	
 	if remote_players.has(player_id) and is_instance_valid(remote_players[player_id]):
-		var pos_data = data.get("position", {})
 		var vel_data = data.get("velocity", {})
-		var pos = Vector2(pos_data.get("x", 0), pos_data.get("y", 0))
 		var vel = Vector2(vel_data.get("x", 0), vel_data.get("y", 0))
 		var anim = data.get("animation", "idle")
 		var flip_h = data.get("flipH", false)
@@ -372,6 +398,11 @@ func _on_player_update(data: Dictionary):
 	for block_id in blocks_destroyed:
 		_remove_block_by_id(block_id)
 		all_destroyed_blocks[block_id] = true
+	
+	# Traiter les positions des plateformes (envoyées par l'hôte)
+	var platforms = data.get("platforms", [])
+	if platforms.size() > 0:
+		_on_platform_positions_received(platforms)
 
 func _remove_coin_by_id(coin_id: String):
 	"""Supprime une pièce par son ID"""
@@ -460,3 +491,31 @@ func _on_coin_collected(data: Dictionary):
 		if coin.name == coin_id or str(coin.get_instance_id()) == coin_id:
 			coin.queue_free()
 			break
+
+func _on_player_finish(data: Dictionary):
+	"""Appelé quand un joueur termine le niveau"""
+	var player_id = data.get("playerId", "")
+	var player_name = data.get("playerName", "Joueur")
+	var final_score = data.get("finalScore", 0)
+	
+	print("[Multiplayer] Joueur a fini: ", player_name, " avec ", final_score, " pièces")
+	
+	# Enregistrer le score du joueur
+	finished_players[player_id] = {
+		"name": player_name,
+		"score": final_score
+	}
+	
+	# Mettre à jour aussi dans player_scores
+	player_scores[player_id] = {
+		"name": player_name,
+		"score": final_score
+	}
+
+func get_all_player_scores() -> Dictionary:
+	"""Retourne les scores de tous les joueurs"""
+	return finished_players.duplicate()
+
+func get_finished_players_count() -> int:
+	"""Retourne le nombre de joueurs ayant terminé"""
+	return finished_players.size()
