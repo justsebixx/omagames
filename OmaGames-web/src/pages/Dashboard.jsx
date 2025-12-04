@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import AdminSidebar from '../components/AdminSidebar';
 import AdminHomeContent from '../components/AdminHomeContent';
@@ -7,7 +8,19 @@ import RankingContent from '../components/RankingContent';
 
 export default function Dashboard() {
     const location = useLocation();
-    
+
+    // Supprimer le token quand on quitte le dashboard (déconnexion automatique)
+    useEffect(() => {
+        return () => {
+            // Ce code s'exécute quand le composant est démonté (on quitte le dashboard)
+            // Vérifier si on navigue vers une page hors dashboard
+            if (!window.location.pathname.startsWith('/dashboard')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+            }
+        };
+    }, []);
+
     // Déterminer quelle section afficher selon l'URL
     const getActiveSection = () => {
         if (location.pathname === '/dashboard/users') return 'users';

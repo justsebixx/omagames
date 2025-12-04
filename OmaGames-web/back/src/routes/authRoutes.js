@@ -27,7 +27,7 @@ router.post(
     asyncHandler(login)
 );
 
-// @route   POST /api/auth/request-code
+// @route   POST /api/admin/login
 // @desc    Demander un code de vérification par email (2FA)
 // @access  Public
 router.post(

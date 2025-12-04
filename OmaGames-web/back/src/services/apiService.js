@@ -285,6 +285,13 @@ const deleteCart = async (id) => {
     return response.data;
 };
 
+// ==================== Connection Admin ====================
+
+const adminLogin = async (email, password) => {
+    const response = await apiClient.post(`/admin/login?email=${email}&password=${password}`, { email, password });
+    return response.data;
+}
+
 module.exports = {
     testConnection,
     apiClient,
@@ -333,5 +340,7 @@ module.exports = {
     getCartById,
     createCart,
     updateCart,
-    deleteCart
+    deleteCart,
+    // Auth
+    adminLogin
 };

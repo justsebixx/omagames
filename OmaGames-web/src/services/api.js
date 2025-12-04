@@ -32,8 +32,6 @@ api.interceptors.response.use(
     }
 );
 
-// ================ EXEMPLES D'APPELS API ================
-
 // Récupérer tous les utilisateurs
 export const getAllUsers = async (page = 1, limit = 10) => {
     try {
@@ -45,13 +43,12 @@ export const getAllUsers = async (page = 1, limit = 10) => {
     }
 };
 
-
 // ================ NORMALISATION DES DONNÉES JAVA ================
 
 function normalizePlayer(p) {
     if (!p) return null;
     const item = Array.isArray(p) ? p[0] : p;
-    
+
     // Sécurité si l'objet est vide
     if (!item || (!item.player_id && !item.playerId && !item.id)) return null;
 
@@ -68,15 +65,15 @@ function normalizePlayer(p) {
 
 const normalizeStat = (s) => {
     if (!s) return null;
-    
+
     const gamePlayed = Number(s.gamePlayed ?? s.gameplayed ?? s.pgs_gameplayed ?? s.gamesPlayed ?? 0) || 0;
     const wins = Number(s.wins ?? s.pgs_win ?? 0) || 0;
     const losses = Number(s.losses ?? s.pgs_lose ?? s.lose ?? 0) || 0;
-    
+
     // --- GESTION DES IDs (Basée sur vos classes Java) ---
     // Java: private UUID playerId; -> JSON: "playerId"
     // Java: private String gameId; -> JSON: "gameId"
-    
+
     let gameId = s.gameId ?? s.pgs_game_id ?? s.game_id ?? '';
     let pgsPlayerId = s.playerId ?? s.player_id ?? s.pgs_player_id ?? s.userId;
 
@@ -85,7 +82,7 @@ const normalizeStat = (s) => {
         if (!pgsPlayerId) pgsPlayerId = s.id.playerId || s.id.player_id;
         if (!gameId) gameId = s.id.gameId || s.id.game_id;
     }
-    
+
     // Fallback objet player imbriqué
     if (!pgsPlayerId && s.player) {
         pgsPlayerId = s.player.id || s.player.playerId;
@@ -96,7 +93,7 @@ const normalizeStat = (s) => {
     if (typeof s.timePlayed === 'number') timePlayedSec = s.timePlayed;
     else if (typeof s.pgs_timeplayed === 'number') timePlayedSec = s.pgs_timeplayed;
     else if (typeof s.pgs_timeplayed_seconds === 'number') timePlayedSec = s.pgs_timeplayed_seconds;
-    
+
     return {
         ...s,
         // On standardise tout ici pour le Frontend
@@ -229,7 +226,7 @@ export const getPlayerGameStats = async (playerId) => {
         const payload = response.data && response.data.data ? response.data.data : response.data;
         const list = Array.isArray(payload) ? payload : (payload ? [payload] : []);
         const normalized = list.map(normalizeStat).filter(s => s !== null);
-        
+
         return normalized;
     } catch (error) {
         console.error('Erreur lors de la récupération des stats:', error);
@@ -241,20 +238,20 @@ export const getPlayerGameStats = async (playerId) => {
 export const getLeaderboard = async (gameId) => {
     try {
         console.log(`📊 Récupération du classement pour gameId: ${gameId}`);
-        
+
         // Récupérer tous les joueurs avec size=Integer.MAX_VALUE
         const response = await api.get(`/stats/dashboard/leaderboard/${gameId}?size=2147483647`);
         const payload = response.data?.data || response.data;
-        
+
         // La nouvelle API retourne data.content
         const leaderboardArray = payload?.content || payload?.leaderboard || payload;
-        
+
         // Si c'est un tableau, on le retourne
         if (Array.isArray(leaderboardArray)) {
             console.log(`✅ ${leaderboardArray.length} joueurs dans le classement pour ${gameId}`);
             return leaderboardArray;
         }
-        
+
         console.log(`✅ 0 joueurs dans le classement pour ${gameId}`);
         return [];
     } catch (error) {
@@ -265,7 +262,7 @@ export const getLeaderboard = async (gameId) => {
 
 // Fonction fallback
 export const getAllPlayerGameStats = async () => {
-    return []; 
+    return [];
 };
 
 export default api;

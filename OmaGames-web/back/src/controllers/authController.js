@@ -1,4 +1,4 @@
-const { getAllUtilisateurs, createUtilisateur, getUtilisateurById } = require('../services/apiService');
+const { getAllUtilisateurs, createUtilisateur, getUtilisateurById, adminLogin } = require('../services/apiService');
 const { AppError } = require('../middlewares/errorHandler');
 const { sendVerificationCode } = require('../services/emailService');
 const jwt = require('jsonwebtoken');
@@ -71,17 +71,18 @@ const requestLoginCode = async (req, res, next) => {
     try {
         const { email, password } = req.body;
 
-        // Récupérer tous les utilisateurs via l'API
-        const response = await getAllUtilisateurs();
-        const allUsers = response.data || response;
-        const user = allUsers.find(u => u.email === email);
+        // Vérifier les identifiants via l'API externe (POST)
+        let user;
+        try {
+            user = await adminLogin(email, password);
+        } catch (loginError) {
+            // Si l'API retourne une erreur, les identifiants sont incorrects
+            throw new AppError('Email ou mot de passe incorrect', 401);
+        }
 
         if (!user) {
             throw new AppError('Email ou mot de passe incorrect', 401);
         }
-
-        // Note: Vérification du mot de passe à implémenter selon votre API
-        // Pour l'instant on suppose que c'est correct
 
         // Générer un code de vérification
         const code = generateCode();
@@ -91,6 +92,7 @@ const requestLoginCode = async (req, res, next) => {
         verificationCodes.set(email, {
             code,
             userId: user.userId || user.id,
+            user: user, // Stocker l'utilisateur pour éviter un autre appel API
             expiresAt,
             attempts: 0
         });
@@ -100,13 +102,13 @@ const requestLoginCode = async (req, res, next) => {
         const hasEmailConfig = process.env.EMAIL_USER && process.env.EMAIL_PASS;
         let debugInfo = undefined;
         let emailSent = false;
-        
+
         try {
             await sendVerificationCode(email, code);
-            
+
             // Email envoyé seulement si mode email ET configuration présente
             emailSent = (mode === 'email' && hasEmailConfig);
-            
+
             // En mode console, on renvoie le code dans la réponse
             if (!emailSent) {
                 debugInfo = { code };
@@ -159,18 +161,19 @@ const verifyLoginCode = async (req, res, next) => {
             throw new AppError('Code incorrect', 401);
         }
 
-        // Code valide, supprimer le code et récupérer l'utilisateur
+        // Code valide, supprimer le code et utiliser l'utilisateur stocké lors de l'étape 1
         verificationCodes.delete(email);
-        
-        const user = await getUtilisateurById(storedData.userId);
+
+        // Utiliser l'utilisateur déjà récupéré lors du login (stocké dans storedData.user)
+        const user = storedData.user;
 
         if (!user) {
-            throw new AppError('Utilisateur non trouvé', 404);
+            throw new AppError('Session expirée, veuillez vous reconnecter', 401);
         }
 
         // Générer le token JWT
         const token = jwt.sign(
-            { id: user.userId || user.id, email: user.email },
+            { id: user.userId || user.id || email, email: email },
             process.env.JWT_SECRET,
             { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
         );
