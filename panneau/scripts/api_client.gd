@@ -5,8 +5,24 @@ const URL_BASE = "http://87.106.90.220:8080/api"
 var http_client = HTTPRequest.new()
 var utilisateur_actuel = null
 var joueur_actuel = null
+var adresse_actuelle = null
 var partie_actuelle = null
 var auth_token: String = ""
+
+# Génère un UUID v4 aléatoire
+func generer_uuid() -> String:
+	var uuid = ""
+	var hex_chars = "0123456789abcdef"
+	for i in range(36):
+		if i == 8 or i == 13 or i == 18 or i == 23:
+			uuid += "-"
+		elif i == 14:
+			uuid += "4"  # Version 4
+		elif i == 19:
+			uuid += hex_chars[randi() % 4 + 8]  # Variant bits
+		else:
+			uuid += hex_chars[randi() % 16]
+	return uuid
 
 func _ready():
 	add_child(http_client)
@@ -61,25 +77,41 @@ func verifier_utilisateur(user_id: String, callback: Callable):
 func supprimer_utilisateur(user_id: String, callback: Callable):
 	faire_requete("DELETE", "/utilisateurs/" + user_id, null, callback)
 
-func ajouter_adresse(user_id: String, street: String, city: String, postal_code: String, country: String, callback: Callable):
+func ajouter_adresse(user_id: String, street: String, city: String, postal_code: String, country: String, callback: Callable, existing_address_id: int = -1):
 	var data = {
 		"street": street,
 		"city": city,
 		"postalCode": postal_code,
 		"country": country
 	}
+	# Ajouter l'addressId seulement si on met à jour une adresse existante
+	if existing_address_id > 0:
+		data["addressId"] = existing_address_id
+	# Sinon, ne pas envoyer addressId - laisser le backend le générer
 	faire_requete("POST", "/utilisateurs/" + user_id + "/address", data, callback)
+
+func mettre_a_jour_adresse(user_id: String, street: String, city: String, postal_code: String, country: String, callback: Callable):
+	var data = {
+		"street": street,
+		"city": city,
+		"postalCode": postal_code,
+		"country": country
+	}
+	faire_requete("PUT", "/utilisateurs/" + user_id + "/address", data, callback)
 
 func recuperer_adresse(user_id: String, callback: Callable):
 	faire_requete("GET", "/utilisateurs/" + user_id + "/address", null, callback)
 
 func creer_joueur(username: String, user_id: String, callback: Callable, user_tag: String = ""):
+	var player_id = generer_uuid()
+	# Générer un userTag si non fourni (format: username#1234)
+	var tag = user_tag if user_tag != "" else username + "#" + str(randi() % 10000).pad_zeros(4)
 	var data = {
+		"playerId": player_id,
 		"username": username,
-		"userId": user_id
+		"userId": user_id,
+		"userTag": tag
 	}
-	if user_tag != "":
-		data["userTag"] = user_tag
 	faire_requete("POST", "/players", data, callback)
 
 func recuperer_joueurs(callback: Callable):
@@ -193,18 +225,29 @@ func faire_requete(methode: String, endpoint: String, data = null, callback: Cal
 		print("[API] Response body: ", body_res.get_string_from_utf8())
 
 		var reponse = null
+		var succes = response_code == 200 or response_code == 201
+		
 		if body_res.size() > 0:
 			var json = JSON.new()
 			var parse_result = json.parse(body_res.get_string_from_utf8())
 			if parse_result == OK:
 				var raw_data = json.data
-				if raw_data is Dictionary and raw_data.has("data"):
-					reponse = raw_data.get("data")
+				if raw_data is Dictionary:
+					if succes and raw_data.has("data"):
+						# Succès : retourner les données
+						reponse = raw_data.get("data")
+					elif not succes:
+						# Échec : retourner le message d'erreur
+						reponse = {
+							"message": raw_data.get("message", "Erreur inconnue"),
+							"success": false
+						}
+					else:
+						reponse = raw_data
 				else:
 					reponse = raw_data
 
 		if callback.is_valid():
-			var succes = response_code == 200 or response_code == 201
 			if reponse == null:
 				reponse = {}
 			callback.call(succes, reponse)
