@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import AdminSidebar from '../components/AdminSidebar';
-import AdminHomeContent from '../components/AdminHomeContent';
+import DashboardHome from '../components/DashboardHome';
 import UsersManagement from '../components/UsersManagement';
 import PlayerContent from '../components/PlayerContent';
 import RankingContent from '../components/RankingContent';
@@ -47,7 +47,7 @@ export default function Dashboard() {
             case 'ranking':
                 return <RankingContent />;
             default:
-                return <AdminHomeContent />;
+                return <DashboardHome />;
         }
     };
 

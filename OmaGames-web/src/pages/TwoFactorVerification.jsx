@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import logo from "../assets/Logo.png";
 import fondConnexion from "../assets/fond.jpg";
 import { Link } from "react-router-dom";
+import "../styles/TwoFactorVerification.css";
 
 export default function TwoFactorVerification() {
     const [code, setCode] = useState("");
@@ -12,7 +13,7 @@ export default function TwoFactorVerification() {
     const [countdown, setCountdown] = useState(0);
     const navigate = useNavigate();
     const location = useLocation();
-    
+
     // Récupérer l'email et le code debug depuis la navigation
     const email = location.state?.email;
     const debugCode = location.state?.debugCode;
@@ -46,7 +47,7 @@ export default function TwoFactorVerification() {
         try {
             // Import dynamique pour éviter les dépendances circulaires
             const { verifyLoginCode } = await import("../services/api");
-            
+
             const data = await verifyLoginCode(email, code);
             console.log("Vérification réussie:", data);
 
@@ -55,7 +56,7 @@ export default function TwoFactorVerification() {
         } catch (err) {
             console.error("Erreur de vérification:", err);
             setError(
-                err.response?.data?.error || 
+                err.response?.data?.error ||
                 err.response?.data?.message ||
                 "Code incorrect ou expiré"
             );
@@ -72,13 +73,13 @@ export default function TwoFactorVerification() {
 
         try {
             const { requestLoginCode } = await import("../services/api");
-            
+
             // On a besoin du password, mais on ne l'a pas stocké
             // Pour simplifier, on redirige vers login
-            navigate("/login", { 
-                state: { 
-                    message: "Veuillez vous reconnecter pour recevoir un nouveau code" 
-                } 
+            navigate("/login", {
+                state: {
+                    message: "Veuillez vous reconnecter pour recevoir un nouveau code"
+                }
             });
         } catch (err) {
             console.error("Erreur lors du renvoi:", err);
@@ -100,39 +101,24 @@ export default function TwoFactorVerification() {
             <img className="login-background" src={fondConnexion} alt="" />
 
             <div className="login-content">
-                <img className="login-logo" src={logo} alt="OmaGames" />
-
                 <div className="login-card">
                     <h1 className="login-title">Vérification en deux étapes</h1>
-                    <p style={{ 
-                        textAlign: 'center', 
-                        color: '#718096', 
-                        marginBottom: '20px',
-                        fontSize: '14px'
-                    }}>
+                    <p className="verification-info">
                         {debugCode ? (
                             <>
                                 ⚠️ MODE DEBUG (Email non configuré)<br />
-                                <strong style={{ color: '#2d3748' }}>Votre code: {debugCode}</strong>
+                                <strong>Votre code: {debugCode}</strong>
                             </>
                         ) : (
                             <>
                                 Un code à 6 chiffres a été envoyé à<br />
-                                <strong style={{ color: '#2d3748' }}>{email}</strong>
+                                <strong>{email}</strong>
                             </>
                         )}
                     </p>
 
                     {error && (
-                        <div style={{
-                            padding: '10px',
-                            marginBottom: '15px',
-                            backgroundColor: '#ff000020',
-                            color: '#c53030',
-                            borderRadius: '5px',
-                            textAlign: 'center',
-                            fontSize: '14px'
-                        }}>
+                        <div className="verification-error">
                             {error}
                         </div>
                     )}
@@ -143,81 +129,47 @@ export default function TwoFactorVerification() {
                             <input
                                 type="text"
                                 id="code"
-                                className="form-input"
+                                className="form-input verification-code-input"
                                 value={code}
                                 onChange={handleCodeChange}
                                 placeholder="000000"
                                 maxLength={6}
                                 autoComplete="off"
                                 autoFocus
-                                style={{
-                                    textAlign: 'center',
-                                    fontSize: '24px',
-                                    letterSpacing: '8px',
-                                    fontFamily: 'monospace'
-                                }}
                                 required
                             />
                         </div>
 
-                        <button 
-                            type="submit" 
+                        <button
+                            type="submit"
                             className="btn-submit"
                             disabled={loading || code.length !== 6}
-                            style={{
-                                opacity: (loading || code.length !== 6) ? 0.6 : 1,
-                                cursor: (loading || code.length !== 6) ? 'not-allowed' : 'pointer'
-                            }}
                         >
                             {loading ? "Vérification..." : "Vérifier"}
                         </button>
                     </form>
 
-                    <div style={{ 
-                        marginTop: '20px', 
-                        textAlign: 'center',
-                        fontSize: '14px'
-                    }}>
-                        <p style={{ color: '#718096', marginBottom: '10px' }}>
+                    <div className="verification-resend">
+                        <p className="verification-resend-text">
                             Vous n'avez pas reçu le code ?
                         </p>
                         {countdown > 0 ? (
-                            <p style={{ color: '#a0aec0' }}>
+                            <p className="verification-countdown">
                                 Renvoyer dans {countdown}s
                             </p>
                         ) : (
                             <button
                                 onClick={handleResend}
                                 disabled={resending}
-                                style={{
-                                    background: 'none',
-                                    border: 'none',
-                                    color: '#4299e1',
-                                    cursor: resending ? 'not-allowed' : 'pointer',
-                                    textDecoration: 'underline',
-                                    fontSize: '14px',
-                                    opacity: resending ? 0.6 : 1
-                                }}
+                                className="btn-resend"
                             >
                                 {resending ? "Envoi..." : "Renvoyer le code"}
                             </button>
                         )}
                     </div>
 
-                    <div style={{ 
-                        marginTop: '30px', 
-                        textAlign: 'center',
-                        paddingTop: '20px',
-                        borderTop: '1px solid #e2e8f0'
-                    }}>
-                        <Link 
-                            to="/login" 
-                            style={{ 
-                                color: '#4299e1',
-                                textDecoration: 'none',
-                                fontSize: '14px'
-                            }}
-                        >
+                    <div className="verification-back">
+                        <Link to="/login" className="verification-back-link">
                             ← Retour à la connexion
                         </Link>
                     </div>

@@ -20,10 +20,10 @@ export default function UsersTable({ users, onUserClick }) {
                         </tr>
                     ) : (
                         users.map(user => (
-                            <tr 
-                                key={user.userId} 
-                                onClick={() => onUserClick(user)} 
-                                style={{ cursor: 'pointer' }}
+                            <tr
+                                key={user.userId}
+                                onClick={() => onUserClick(user)}
+                                className="clickable"
                             >
                                 <td>
                                     {user.userId?.substring(0, 8)}...

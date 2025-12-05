@@ -13,7 +13,7 @@ const GAMES = [
 export default function RankingContent() {
     const [searchParams] = useSearchParams();
     const gameParam = searchParams.get('game');
-    
+
     const [selectedGame, setSelectedGame] = useState(gameParam || 'snake');
     const [rankings, setRankings] = useState([]);
     const [allRankings, setAllRankings] = useState({}); // Classements pour tous les jeux
@@ -43,12 +43,12 @@ export default function RankingContent() {
     const loadAllRankings = async () => {
         try {
             const allRankingsData = {};
-            
+
             for (const game of GAMES) {
                 const leaderboard = await getLeaderboard(game.gameId);
                 allRankingsData[game.gameId] = leaderboard;
             }
-            
+
             setAllRankings(allRankingsData);
         } catch (err) {
             console.error('Erreur chargement de tous les classements:', err);
@@ -62,11 +62,11 @@ export default function RankingContent() {
             // Trouver le gameId correspondant au jeu sélectionné
             const game = GAMES.find(g => g.id === selectedGame);
             const gameId = game ? game.gameId : '1';
-            
+
             console.log('Chargement du classement pour:', selectedGame, 'gameId:', gameId);
             const leaderboard = await getLeaderboard(gameId);
             console.log('Classement reçu:', leaderboard);
-            
+
             // Formater TOUS les joueurs reçus (pas de slice ici)
             const formattedRankings = leaderboard.map((entry, index) => {
                 // Debug: voir la structure complète
@@ -74,27 +74,27 @@ export default function RankingContent() {
                     console.log('📊 Premier entry complet:', entry);
                     console.log('🔑 Toutes les clés:', Object.keys(entry || {}));
                 }
-                
+
                 // Nouvelle structure API : playerId, username, usertag directement dans entry
                 const playerId = entry.playerId || entry.player_id || entry.pgs_player_id;
                 const username = entry.username || entry.player?.p_username || 'Joueur inconnu';
                 const usertag = entry.usertag || entry.player?.p_usertag || '';
-                
+
                 // Pour userId, on doit utiliser player.user_id si disponible, sinon null
                 const userId = entry.userId || entry.user_id || entry.player?.user_id || null;
-                
+
                 // Calculer les rangs pour chaque jeu
                 const gameRanks = {};
                 GAMES.forEach(game => {
                     const gameLeaderboard = allRankings[game.gameId] || [];
-                    const rankIndex = gameLeaderboard.findIndex(e => 
+                    const rankIndex = gameLeaderboard.findIndex(e =>
                         String(e.playerId || e.player_id || e.pgs_player_id) === String(playerId)
                     );
                     if (rankIndex !== -1) {
                         gameRanks[game.id] = rankIndex + 1;
                     }
                 });
-                
+
                 return {
                     rank: entry.rankPosition || index + 1,
                     playerId: playerId,
@@ -104,14 +104,14 @@ export default function RankingContent() {
                     gamesPlayed: entry.gamesPlayed || entry.pgs_gameplayed || 0,
                     wins: entry.wins || entry.pgs_win || 0,
                     losses: entry.losses || entry.pgs_lose || 0,
-                    winRate: entry.winRate || (entry.pgs_gameplayed > 0 
+                    winRate: entry.winRate || (entry.pgs_gameplayed > 0
                         ? ((entry.pgs_win / entry.pgs_gameplayed) * 100).toFixed(1)
                         : 0),
                     timePlayed: entry.timePlayed || entry.pgs_timeplayed_seconds || 0,
                     gameRanks: gameRanks // Rangs pour tous les jeux
                 };
             });
-            
+
             setRankings(formattedRankings);
         } catch (err) {
             console.error('Erreur chargement classement:', err);
@@ -124,7 +124,7 @@ export default function RankingContent() {
     // Trier les rankings en fonction du critère sélectionné et prendre les 100 premiers
     const sortedRankings = [...rankings].sort((a, b) => {
         let comparison = 0;
-        
+
         switch (sortBy) {
             case 'wins':
                 comparison = b.wins - a.wins || b.gamesPlayed - a.gamesPlayed;
@@ -144,7 +144,7 @@ export default function RankingContent() {
             default:
                 comparison = b.wins - a.wins;
         }
-        
+
         // Inverser le tri si l'ordre est ascendant
         return sortOrder === 'asc' ? -comparison : comparison;
     }).slice(0, 100).map((player, index) => ({
@@ -203,7 +203,6 @@ export default function RankingContent() {
                                 key={game.id}
                                 onClick={() => setSelectedGame(game.id)}
                                 className={`game-button ${isActive ? 'active' : ''}`}
-                                style={isActive ? { fontWeight: 'bold', boxShadow: '0 0 10px rgba(66, 153, 225, 0.5)' } : {}}
                             >
                                 <span className="game-icon">{game.icon}</span>
                                 <span>{game.label}</span>
@@ -244,38 +243,33 @@ export default function RankingContent() {
                                 <tr>
                                     <th>Rang</th>
                                     <th>Joueur</th>
-                                    <th 
+                                    <th
                                         className={`sortable ${sortBy === 'gamesPlayed' ? 'active' : ''}`}
                                         onClick={() => handleSort('gamesPlayed')}
-                                        style={{ cursor: 'pointer' }}
                                     >
-                                        Parties {sortBy === 'gamesPlayed' && (sortOrder === 'desc' ?'↑' : '↓')}
+                                        Parties {sortBy === 'gamesPlayed' && (sortOrder === 'desc' ? '↑' : '↓')}
                                     </th>
-                                    <th 
+                                    <th
                                         className={`sortable ${sortBy === 'wins' ? 'active' : ''}`}
                                         onClick={() => handleSort('wins')}
-                                        style={{ cursor: 'pointer' }}
                                     >
                                         Victoires {sortBy === 'wins' && (sortOrder === 'desc' ? '↑' : '↓')}
                                     </th>
-                                    <th 
+                                    <th
                                         className={`sortable ${sortBy === 'losses' ? 'active' : ''}`}
                                         onClick={() => handleSort('losses')}
-                                        style={{ cursor: 'pointer' }}
                                     >
-                                        Défaites {sortBy === 'losses' && (sortOrder === 'desc' ? '↑' : '↓')}
+                                        Défaites {sortBy === 'losses' && (sortOrder === 'desc' ? '↓' : '↑')}
                                     </th>
-                                    <th 
+                                    <th
                                         className={`sortable ${sortBy === 'winRate' ? 'active' : ''}`}
                                         onClick={() => handleSort('winRate')}
-                                        style={{ cursor: 'pointer' }}
                                     >
-                                        Win Rate {sortBy === 'winRate' && (sortOrder === 'desc' ?'↑' : '↓')}
+                                        Win Rate {sortBy === 'winRate' && (sortOrder === 'desc' ? '↑' : '↓')}
                                     </th>
-                                    <th 
+                                    <th
                                         className={`sortable ${sortBy === 'timePlayed' ? 'active' : ''}`}
                                         onClick={() => handleSort('timePlayed')}
-                                        style={{ cursor: 'pointer' }}
                                     >
                                         Temps de jeu {sortBy === 'timePlayed' && (sortOrder === 'desc' ? '↑' : '↓')}
                                     </th>
@@ -310,7 +304,7 @@ export default function RankingContent() {
                                         <td>{formatTime(player.timePlayed)}</td>
                                         <td>
                                             {player.username && player.username !== 'Joueur inconnu' ? (
-                                                <Link 
+                                                <Link
                                                     key={`link-${player.playerId}`}
                                                     to={`/dashboard/player/${encodeURIComponent(player.username)}`}
                                                     className="player-link"
@@ -330,7 +324,6 @@ export default function RankingContent() {
                 )}
 
                 <div className="content-actions">
-                    <button className="btn-secondary">Exporter CSV</button>
                     <button className="btn-primary" onClick={loadRankings}>Actualiser</button>
                 </div>
             </div>

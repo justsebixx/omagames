@@ -1,24 +1,24 @@
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams, useNavigate, Link } from "react-router-dom";
-import { 
+import {
     getUserbyPlayer,
-    getPlayerByUsername, 
-    getPlayerByUsertag, 
-    getPlayerGameStats, 
-    getLeaderboard, 
-    updatePlayer, 
-    deletePlayer 
+    getPlayerByUsername,
+    getPlayerByUsertag,
+    getPlayerGameStats,
+    getLeaderboard,
+    updatePlayer,
+    deletePlayer
 } from "../services/api";
 
 export default function PlayerContent() {
     const params = useParams();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
-    
+
     // Le paramètre peut être un userId (depuis UserModal) ou un username (depuis RankingContent)
     const paramValue = params.userId || params.username || params['*'];
     const usernameFromSearch = searchParams.get('username');
-    
+
     const [searchQuery, setSearchQuery] = useState('');
     const [player, setPlayer] = useState(null);
     const [stats, setStats] = useState([]);
@@ -44,12 +44,12 @@ export default function PlayerContent() {
             setSearchQuery(usernameFromSearch);
             return;
         }
-        
+
         // Priorité 2: paramètre dans le path
         if (paramValue) {
             // Vérifier si c'est un UUID (userId) ou un username
             const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(paramValue);
-            
+
             if (isUUID) {
                 // C'est un userId, charger le joueur via getUserbyPlayer
                 console.log('🔍 UserId détecté dans le path:', paramValue);
@@ -57,18 +57,18 @@ export default function PlayerContent() {
                     try {
                         setLoading(true);
                         setError(null);
-                        
+
                         const userPlayerResponse = await getUserbyPlayer(paramValue);
                         console.log('✅ Réponse getUserbyPlayer:', userPlayerResponse);
-                        
+
                         const playerData = userPlayerResponse?.data || userPlayerResponse;
-                        
+
                         if (!playerData) {
                             console.error('❌ Aucune donnée joueur');
                             setError('Joueur non trouvé');
                             return;
                         }
-                        
+
                         if (playerData?.p_username) {
                             console.log('✅ Username trouvé:', playerData.p_username);
                             setSearchQuery(playerData.p_username);
@@ -112,9 +112,9 @@ export default function PlayerContent() {
             try {
                 let playerData;
                 if (searchQuery.includes('#')) {
-                     playerData = await getPlayerByUsertag(searchQuery);
+                    playerData = await getPlayerByUsertag(searchQuery);
                 } else {
-                     playerData = await getPlayerByUsername(searchQuery);
+                    playerData = await getPlayerByUsername(searchQuery);
                 }
 
                 if (playerData) {
@@ -154,13 +154,13 @@ export default function PlayerContent() {
                 const backendGameId = myStat.pgs_game_id;
                 if (!backendGameId) return;
 
-                const gameDef = GAME_LIST.find(g => 
+                const gameDef = GAME_LIST.find(g =>
                     g.names.some(n => String(n).toLowerCase() === String(backendGameId).toLowerCase())
                 );
 
                 if (gameDef) {
                     const leaderboard = await getLeaderboard(backendGameId);
-                    
+
                     if (!isMounted) return;
 
                     // La nouvelle API retourne: {playerId, username, usertag, gameId, ...}
@@ -230,12 +230,12 @@ export default function PlayerContent() {
         time: acc.time + (s.pgs_timeplayed_seconds || 0)
     }), { games: 0, wins: 0, losses: 0, time: 0 });
 
-    const globalWinRate = totalStats.games > 0 
-        ? ((totalStats.wins / totalStats.games) * 100).toFixed(1) 
+    const globalWinRate = totalStats.games > 0
+        ? ((totalStats.wins / totalStats.games) * 100).toFixed(1)
         : 0;
 
     const displayList = GAME_LIST.map(gameDef => {
-        const stat = stats.find(s => 
+        const stat = stats.find(s =>
             gameDef.names.some(n => String(n).toLowerCase() === String(s.pgs_game_id || '').toLowerCase())
         );
 
@@ -303,11 +303,11 @@ export default function PlayerContent() {
 
                         {/* CONTENU */}
                         <div className="player-main">
-                            
+
                             {/* Infos */}
                             <div className="player-info-card">
                                 <h3>Informations</h3>
-                                
+
                                 {!isEditing ? (
                                     <div className="info-grid">
                                         <InfoRow label="ID" value={player.player_id} small />
@@ -317,9 +317,9 @@ export default function PlayerContent() {
                                     </div>
                                 ) : (
                                     <div className="edit-form">
-                                        <EditInput label="Nom" value={editedPlayer.p_username} onChange={v => setEditedPlayer({...editedPlayer, p_username: v})} />
-                                        <EditInput label="Tag" value={editedPlayer.p_usertag} onChange={v => setEditedPlayer({...editedPlayer, p_usertag: v})} />
-                                        <select value={String(editedPlayer.p_ingame)} onChange={e => setEditedPlayer({...editedPlayer, p_ingame: e.target.value === 'true'})} className="edit-select">
+                                        <EditInput label="Nom" value={editedPlayer.p_username} onChange={v => setEditedPlayer({ ...editedPlayer, p_username: v })} />
+                                        <EditInput label="Tag" value={editedPlayer.p_usertag} onChange={v => setEditedPlayer({ ...editedPlayer, p_usertag: v })} />
+                                        <select value={String(editedPlayer.p_ingame)} onChange={e => setEditedPlayer({ ...editedPlayer, p_ingame: e.target.value === 'true' })} className="edit-select">
                                             <option value="false">Hors ligne</option>
                                             <option value="true">En ligne</option>
                                         </select>
@@ -342,13 +342,12 @@ export default function PlayerContent() {
                                             <div key={item.key} className={`game-stat-item ${!item.hasData ? 'no-data' : ''}`}>
                                                 <div className="game-stat-header">
                                                     <strong className="game-stat-title">{item.label}</strong>
-                                                    
+
                                                     {item.hasData ? (
                                                         item.rank ? (
-                                                            <Link 
+                                                            <Link
                                                                 to={`/dashboard/ranking?game=${item.key}`}
                                                                 className="game-rank-badge ranked"
-                                                                style={{ textDecoration: 'none', cursor: 'pointer' }}
                                                             >
                                                                 #{item.rank} Mondial
                                                             </Link>
@@ -377,7 +376,7 @@ export default function PlayerContent() {
                                         );
                                     })}
                                 </div>
-                                
+
                                 <div className="stats-total-time">
                                     Temps total passé en jeu : <strong>{formatTime(totalStats.time)}</strong>
                                 </div>

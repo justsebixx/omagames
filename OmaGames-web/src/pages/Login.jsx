@@ -41,7 +41,7 @@ export default function Login() {
         } catch (err) {
             console.error("Erreur de connexion:", err);
             setError(
-                err.response?.data?.error || 
+                err.response?.data?.error ||
                 err.response?.data?.message ||
                 "Identifiant ou mot de passe incorrect"
             );
@@ -55,28 +55,15 @@ export default function Login() {
             <img className="login-background" src={fondConnexion} alt="" />
 
             <div className="login-content">
-                <img className="login-logo" src={logo} alt="OmaGames" />
 
                 <div className="login-card">
                     <h1 className="login-title">Connexion</h1>
-                    <p style={{ 
-                        textAlign: 'center', 
-                        color: '#718096', 
-                        marginBottom: '20px',
-                        fontSize: '14px'
-                    }}>
+                    <p className="login-security-info">
                         🔒 Connexion sécurisée avec code par email
                     </p>
 
                     {error && (
-                        <div style={{
-                            padding: '10px',
-                            marginBottom: '15px',
-                            backgroundColor: '#ff000020',
-                            border: '1px solid #ff0000',
-                            borderRadius: '5px',
-                            color: '#ff0000'
-                        }}>
+                        <div className="login-error">
                             {error}
                         </div>
                     )}
