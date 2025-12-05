@@ -4,6 +4,7 @@ extends Node
 
 var REMOTE_PLAYER_SCENE: PackedScene = null
 const SYNC_INTERVAL = 0.05  # 20 fois par seconde
+const PLATFORM_LERP_SPEED = 15.0  # Vitesse d'interpolation des plateformes
 
 var remote_players: Dictionary = {}  # player_id -> RemotePlayer node
 var remote_players_data: Dictionary = {}  # player_id -> dernières données (persiste)
@@ -17,10 +18,12 @@ var all_collected_coins: Dictionary = {}  # Toutes les pièces collectées (pers
 var all_collected_fruits: Dictionary = {}  # Tous les fruits collectés (persiste)
 var all_destroyed_blocks: Dictionary = {}  # Tous les blocs détruits (persiste)
 var game_start_time: float = 0.0  # Temps de début de partie (pour sync animations)
+var elapsed_game_time: float = 0.0  # Temps écoulé depuis le début (accumulé)
 var platform_anim_players: Array = []  # Cache des AnimationPlayer de plateformes
 var platforms_initialized: bool = false  # Flag pour initialiser les plateformes une seule fois
 var platform_nodes: Dictionary = {}  # Cache des nodes de plateformes (nom -> node)
-var received_platform_positions: Dictionary = {}  # Positions reçues du serveur (nom -> position)
+var received_platform_positions: Dictionary = {}  # Positions cibles reçues du serveur
+var current_platform_positions: Dictionary = {}  # Positions actuelles pour interpolation
 var platform_sync_timer: float = 0.0
 const PLATFORM_SYNC_INTERVAL = 0.05  # Synchro des plateformes 20x/seconde
 var player_scores: Dictionary = {}  # player_id -> {name, score}
@@ -36,16 +39,18 @@ func _ready():
 	WebSocketClientPlatform.player_died.connect(_on_player_died)
 	WebSocketClientPlatform.coin_collected.connect(_on_coin_collected)
 	WebSocketClientPlatform.game_finish.connect(_on_player_finish)
+	WebSocketClientPlatform.platform_sync.connect(_on_platform_sync)  # Sync plateformes directe
 
 func get_synced_time() -> float:
 	"""Retourne le temps écoulé depuis le début de la partie (synchronisé)"""
-	if game_start_time == 0.0:
-		return 0.0
-	return Time.get_unix_time_from_system() - game_start_time
+	return elapsed_game_time
 
 func _process(delta: float) -> void:
 	if not is_multiplayer_active or not local_player:
 		return
+	
+	# Accumuler le temps de jeu
+	elapsed_game_time += delta
 	
 	# Vérifier que les joueurs distants sont toujours valides
 	_check_remote_players_validity()
@@ -54,9 +59,8 @@ func _process(delta: float) -> void:
 	if not platforms_initialized:
 		_init_platform_cache()
 	
-	# Les clients non-hôte appliquent les positions des plateformes reçues
-	if not WebSocketClientPlatform.is_host:
-		_apply_received_platform_positions()
+	# Synchroniser les animations par le temps Unix (même sur tous les clients)
+	_sync_platforms_by_unix_time()
 	
 	# Envoyer la position du joueur local régulièrement
 	sync_timer += delta
@@ -114,6 +118,17 @@ func stop_multiplayer():
 	all_destroyed_blocks.clear()
 	remote_players_data.clear()
 	
+	# Réinitialiser le temps de jeu
+	game_start_time = 0.0
+	elapsed_game_time = 0.0
+	
+	# Réinitialiser le cache des plateformes
+	platforms_initialized = false
+	platform_anim_players.clear()
+	platform_nodes.clear()
+	received_platform_positions.clear()
+	current_platform_positions.clear()
+	
 	# Supprimer tous les joueurs distants
 	for player_id in remote_players.keys():
 		if remote_players[player_id] and is_instance_valid(remote_players[player_id]):
@@ -166,6 +181,12 @@ func sync_platforms():
 	platforms_initialized = false
 	platform_anim_players.clear()
 	platform_nodes.clear()
+	
+	# Réinitialiser le cache immédiatement
+	_init_platform_cache()
+	
+	# Les animations seront synchronisées par le temps Unix dans _process
+	print("[Multiplayer] Plateformes resynchronisées après respawn")
 
 func _init_platform_cache():
 	"""Initialise le cache des plateformes"""
@@ -185,11 +206,12 @@ func _init_platform_cache():
 				var anim_player = child.get_node_or_null("AnimationPlayer")
 				if anim_player:
 					platform_anim_players.append(anim_player)
+					# Activer le processing pour pouvoir contrôler l'animation
+					anim_player.set_process(true)
+					anim_player.set_physics_process(true)
 	
 	platforms_initialized = true
-	print("[Multiplayer] Cache plateformes initialisé: ", platform_nodes.size(), " plateformes, isHost=", WebSocketClientPlatform.is_host)
-	
-	# Ne PAS arrêter les animations - on laisse jouer jusqu'à recevoir les positions du serveur
+	print("[Multiplayer] Cache plateformes initialisé: ", platform_nodes.size(), " plateformes - sync par temps Unix")
 
 func _send_platform_positions():
 	"""Envoie les positions des plateformes au serveur (appelé par l'hôte)"""
@@ -209,40 +231,83 @@ func _send_platform_positions():
 	if platforms_data.size() > 0:
 		WebSocketClientPlatform.send_platform_positions(platforms_data)
 
+func _disable_platform_animation(platform: Node):
+	"""Désactive complètement l'animation d'une plateforme"""
+	var anim_player = platform.get_node_or_null("AnimationPlayer")
+	if anim_player:
+		anim_player.stop()
+		anim_player.autoplay = ""
+		anim_player.set_process(false)
+		anim_player.set_physics_process(false)
+
 func _apply_received_platform_positions():
-	"""Applique les positions des plateformes reçues du serveur (clients non-hôte)"""
+	"""Applique les positions des plateformes avec interpolation fluide (clients non-hôte)"""
 	# Ne rien faire si on n'a pas encore reçu de positions
 	if received_platform_positions.is_empty():
 		return
+	
+	# Vérifier que le cache est initialisé
+	if not platforms_initialized:
+		_init_platform_cache()
+	
+	var delta = get_process_delta_time()
 	
 	for platform_name in received_platform_positions.keys():
 		if platform_nodes.has(platform_name):
 			var platform = platform_nodes[platform_name]
 			if is_instance_valid(platform):
 				var target_pos = received_platform_positions[platform_name]
-				platform.global_position = target_pos
 				
-				# Arrêter l'animation locale car on utilise les positions du serveur
-				var anim_player = platform.get_node_or_null("AnimationPlayer")
-				if anim_player and anim_player.is_playing():
-					anim_player.stop()
+				# Interpolation fluide vers la position cible
+				platform.global_position = platform.global_position.lerp(target_pos, delta * PLATFORM_LERP_SPEED)
 
 func _on_platform_positions_received(platforms: Array):
 	"""Appelé quand on reçoit les positions des plateformes de l'hôte"""
+	# Initialiser le cache si pas encore fait
+	if not platforms_initialized:
+		_init_platform_cache()
+	
 	for platform_data in platforms:
-		var platform_name = platform_data.get("name", "")
-		var x = platform_data.get("x", 0.0)
-		var y = platform_data.get("y", 0.0)
+		var platform_name = str(platform_data.get("name", ""))
+		var x = float(platform_data.get("x", 0.0))
+		var y = float(platform_data.get("y", 0.0))
 		received_platform_positions[platform_name] = Vector2(x, y)
+	
+	# Debug: afficher que les positions sont reçues (une fois de temps en temps)
+	if Engine.get_frames_drawn() % 60 == 0:
+		print("[Multiplayer] Reçu positions de ", platforms.size(), " plateformes")
 
-func _sync_platforms_continuous():
-	"""Déprécié - Gardé pour compatibilité"""
-	pass
+func _on_platform_sync(data: Dictionary):
+	"""Handler pour les messages platform_sync reçus directement"""
+	var platforms = data.get("platforms", [])
+	if platforms.size() > 0:
+		_on_platform_positions_received(platforms)
+
+func _sync_platforms_by_unix_time():
+	"""Synchronise les animations des plateformes en utilisant le temps Unix (même sur tous les clients)"""
+	if platform_anim_players.is_empty():
+		return
+	
+	# Utiliser le temps Unix qui est synchronisé entre tous les ordinateurs
+	var unix_time = Time.get_unix_time_from_system()
+	
+	for anim_player in platform_anim_players:
+		if is_instance_valid(anim_player) and anim_player.has_animation("move"):
+			var anim = anim_player.get_animation("move")
+			var anim_length = anim.length
+			if anim_length > 0:
+				# Calculer la position dans l'animation basée sur le temps Unix
+				var anim_position = fmod(unix_time, anim_length)
+				
+				# Forcer l'animation à cette position
+				if not anim_player.is_playing():
+					anim_player.play("move")
+				anim_player.seek(anim_position, true)
 
 func _sync_platform_animations():
-	"""Synchronise les animations des plateformes (appelé une fois au démarrage)"""
+	"""Appelé au démarrage - initialise les animations synchronisées"""
 	_init_platform_cache()
-	print("[Multiplayer] Synchronisation initiale des plateformes")
+	print("[Multiplayer] Animations synchronisées par temps Unix")
 
 func _find_all_animation_players(node: Node) -> Array:
 	"""Trouve tous les AnimationPlayer dans l'arbre de scène"""
@@ -271,7 +336,7 @@ func _send_local_player_update():
 			var platform = platform_nodes[platform_name]
 			if is_instance_valid(platform):
 				platforms_data.append({
-					"name": platform_name,
+					"name": str(platform_name),
 					"x": platform.global_position.x,
 					"y": platform.global_position.y
 				})
@@ -286,8 +351,13 @@ func _send_local_player_update():
 		collected_coins,
 		collected_fruits,
 		destroyed_blocks,
-		platforms_data
+		platforms_data,
+		elapsed_game_time  # Envoyer le temps de jeu pour sync
 	)
+	
+	# L'hôte envoie aussi un message séparé pour les plateformes (backup)
+	if WebSocketClientPlatform.is_host and platforms_data.size() > 0:
+		WebSocketClientPlatform.send_platform_positions(platforms_data)
 	
 	# Vider les listes après envoi
 	collected_coins.clear()
@@ -381,6 +451,13 @@ func _on_player_update(data: Dictionary):
 	# Sauvegarder les données pour recréer le joueur si nécessaire
 	remote_players_data[player_id] = data
 	
+	# Synchroniser le temps de jeu avec l'hôte (si on n'est pas l'hôte)
+	if not WebSocketClientPlatform.is_host:
+		var host_game_time = data.get("gameTime", 0.0)
+		if host_game_time > 0.0:
+			# Synchroniser notre temps avec celui de l'hôte
+			elapsed_game_time = host_game_time
+	
 	# Traiter les pièces collectées par l'autre joueur
 	var coins_collected = data.get("coinsCollected", [])
 	for coin_id in coins_collected:
@@ -399,7 +476,7 @@ func _on_player_update(data: Dictionary):
 		_remove_block_by_id(block_id)
 		all_destroyed_blocks[block_id] = true
 	
-	# Traiter les positions des plateformes (envoyées par l'hôte)
+	# Traiter les positions des plateformes (envoyées par l'hôte) - pas nécessaire avec sync temps
 	var platforms = data.get("platforms", [])
 	if platforms.size() > 0:
 		_on_platform_positions_received(platforms)

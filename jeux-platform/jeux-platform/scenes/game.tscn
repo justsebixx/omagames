@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://hgy0k2wmfk3k" path="res://scenes/slimered.tscn" id="15_ca42v"]
 [ext_resource type="PackedScene" uid="uid://b5smfvhf08cb5" path="res://scenes/boule_feu2.tscn" id="18_ssvqc"]
 [ext_resource type="PackedScene" path="res://scenes/finish_zone.tscn" id="19_finish"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="20_pause"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_p57ef"]
 texture = ExtResource("2_yqjtg")
@@ -1014,3 +1015,5 @@ autoplay = "move"
 
 [node name="FinishZone" parent="." instance=ExtResource("19_finish")]
 position = Vector2(1866, -116)
+
+[node name="PauseMenu" parent="." instance=ExtResource("20_pause")]

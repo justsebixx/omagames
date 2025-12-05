@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://byygkqur1fu87"]
+[gd_scene load_steps=3 format=3 uid="uid://byygkqur1fu87"]
 
 [ext_resource type="Script" uid="uid://b3b0wpj5itomt" path="res://scripts/lobby.gd" id="1_lobby"]
+[ext_resource type="Texture2D" uid="uid://x2uqk6bo64u2" path="res://assets/fond.jpg" id="2_fond"]
 
 [node name="Lobby" type="Control"]
 layout_mode = 3
@@ -11,16 +12,64 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_lobby")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.1, 0.1, 0.15, 1)
+texture = ExtResource("2_fond")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="MainMenu" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -150.0
+offset_right = 150.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="MainMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Jeu de Plateforme"
+horizontal_alignment = 1
+
+[node name="SoloButton" type="Button" parent="MainMenu"]
+custom_minimum_size = Vector2(300, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Jouer Solo"
+
+[node name="MultiplayerButton" type="Button" parent="MainMenu"]
+custom_minimum_size = Vector2(300, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Multijoueur"
+
+[node name="SettingsButton" type="Button" parent="MainMenu"]
+custom_minimum_size = Vector2(300, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Paramètres"
+
+[node name="QuitButton" type="Button" parent="MainMenu"]
+custom_minimum_size = Vector2(300, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Quitter"
+
+[node name="MultiplayerMenu" type="VBoxContainer" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -33,63 +82,156 @@ offset_right = 200.0
 offset_bottom = 200.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 15
 
-[node name="Title" type="Label" parent="VBoxContainer"]
+[node name="Title" type="Label" parent="MultiplayerMenu"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
-text = "Lobby Multijoueur"
+text = "Multijoueur"
 horizontal_alignment = 1
 
-[node name="PlayerNameInput" type="LineEdit" parent="VBoxContainer"]
+[node name="PlayerNameInput" type="LineEdit" parent="MultiplayerMenu"]
 layout_mode = 2
 placeholder_text = "Votre pseudo"
 
-[node name="RoomIdInput" type="LineEdit" parent="VBoxContainer"]
+[node name="RoomIdInput" type="LineEdit" parent="MultiplayerMenu"]
 layout_mode = 2
 placeholder_text = "ID de la room"
 
-[node name="ButtonsContainer" type="HBoxContainer" parent="VBoxContainer"]
+[node name="ButtonsContainer" type="HBoxContainer" parent="MultiplayerMenu"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="CreateButton" type="Button" parent="VBoxContainer/ButtonsContainer"]
+[node name="CreateButton" type="Button" parent="MultiplayerMenu/ButtonsContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Créer"
 
-[node name="JoinButton" type="Button" parent="VBoxContainer/ButtonsContainer"]
+[node name="JoinButton" type="Button" parent="MultiplayerMenu/ButtonsContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Rejoindre"
 
-[node name="ReadyButton" type="Button" parent="VBoxContainer"]
+[node name="ReadyButton" type="Button" parent="MultiplayerMenu"]
+visible = false
 layout_mode = 2
 text = "Prêt"
 
-[node name="StartButton" type="Button" parent="VBoxContainer"]
+[node name="StartButton" type="Button" parent="MultiplayerMenu"]
+visible = false
 layout_mode = 2
 text = "Démarrer la partie"
 
-[node name="StatusLabel" type="Label" parent="VBoxContainer"]
+[node name="StatusLabel" type="Label" parent="MultiplayerMenu"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "En attente..."
+text = "Entrez un nom et un ID de room"
 horizontal_alignment = 1
 
-[node name="PlayersLabel" type="Label" parent="VBoxContainer"]
+[node name="PlayersLabel" type="Label" parent="MultiplayerMenu"]
 layout_mode = 2
 text = "Joueurs dans la room:"
 
-[node name="PlayersList" type="VBoxContainer" parent="VBoxContainer"]
+[node name="PlayersList" type="VBoxContainer" parent="MultiplayerMenu"]
 layout_mode = 2
 
-[node name="BackButton" type="Button" parent="VBoxContainer"]
+[node name="BackButton" type="Button" parent="MultiplayerMenu"]
 layout_mode = 2
 text = "Retour"
 
-[connection signal="pressed" from="VBoxContainer/ButtonsContainer/CreateButton" to="." method="_on_create_button_pressed"]
-[connection signal="pressed" from="VBoxContainer/ButtonsContainer/JoinButton" to="." method="_on_join_button_pressed"]
-[connection signal="pressed" from="VBoxContainer/ReadyButton" to="." method="_on_ready_button_pressed"]
-[connection signal="pressed" from="VBoxContainer/StartButton" to="." method="_on_start_button_pressed"]
-[connection signal="pressed" from="VBoxContainer/BackButton" to="." method="_on_back_button_pressed"]
+[node name="SettingsMenu" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -150.0
+offset_right = 200.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="SettingsMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Paramètres"
+horizontal_alignment = 1
+
+[node name="MasterContainer" type="HBoxContainer" parent="SettingsMenu"]
+layout_mode = 2
+
+[node name="MasterLabel" type="Label" parent="SettingsMenu/MasterContainer"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Général"
+
+[node name="MasterSlider" type="HSlider" parent="SettingsMenu/MasterContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 100.0
+
+[node name="MasterValue" type="Label" parent="SettingsMenu/MasterContainer"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicContainer" type="HBoxContainer" parent="SettingsMenu"]
+layout_mode = 2
+
+[node name="MusicLabel" type="Label" parent="SettingsMenu/MusicContainer"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Musique"
+
+[node name="MusicSlider" type="HSlider" parent="SettingsMenu/MusicContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 100.0
+
+[node name="MusicValue" type="Label" parent="SettingsMenu/MusicContainer"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SFXContainer" type="HBoxContainer" parent="SettingsMenu"]
+layout_mode = 2
+
+[node name="SFXLabel" type="Label" parent="SettingsMenu/SFXContainer"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Effets"
+
+[node name="SFXSlider" type="HSlider" parent="SettingsMenu/SFXContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 100.0
+
+[node name="SFXValue" type="Label" parent="SettingsMenu/SFXContainer"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="BackButton" type="Button" parent="SettingsMenu"]
+layout_mode = 2
+text = "Retour"
+
+[connection signal="pressed" from="MainMenu/SoloButton" to="." method="_on_solo_button_pressed"]
+[connection signal="pressed" from="MainMenu/MultiplayerButton" to="." method="_on_multiplayer_button_pressed"]
+[connection signal="pressed" from="MainMenu/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="MainMenu/QuitButton" to="." method="_on_quit_button_pressed"]
+[connection signal="pressed" from="MultiplayerMenu/ButtonsContainer/CreateButton" to="." method="_on_create_button_pressed"]
+[connection signal="pressed" from="MultiplayerMenu/ButtonsContainer/JoinButton" to="." method="_on_join_button_pressed"]
+[connection signal="pressed" from="MultiplayerMenu/ReadyButton" to="." method="_on_ready_button_pressed"]
+[connection signal="pressed" from="MultiplayerMenu/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="MultiplayerMenu/BackButton" to="." method="_on_back_to_main_pressed"]
+[connection signal="value_changed" from="SettingsMenu/MasterContainer/MasterSlider" to="." method="_on_master_slider_changed"]
+[connection signal="value_changed" from="SettingsMenu/MusicContainer/MusicSlider" to="." method="_on_music_slider_changed"]
+[connection signal="value_changed" from="SettingsMenu/SFXContainer/SFXSlider" to="." method="_on_sfx_slider_changed"]
+[connection signal="pressed" from="SettingsMenu/BackButton" to="." method="_on_back_to_main_pressed"]
