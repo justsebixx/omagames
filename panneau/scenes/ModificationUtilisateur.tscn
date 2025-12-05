@@ -611,6 +611,7 @@ offset_left = 525.0
 offset_top = 650.0
 offset_right = 747.0
 offset_bottom = 681.0
+max_length = 10
 placeholder_text = "Code postal"
 
 [node name="OptionButtonPays" type="OptionButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
