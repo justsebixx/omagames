@@ -10,7 +10,7 @@ COPY . .
 RUN npm run build
 
 # ---- RUN STAGE ----
-FROM nginx:stable-alpine
+FROM nginx:stable-alpine AS production
 
 COPY --from=builder /app/dist /usr/share/nginx/html
 
