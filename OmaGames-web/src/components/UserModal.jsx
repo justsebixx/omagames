@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
+import PropTypes from 'prop-types';
 import { updateUser, deleteUser } from '../services/api';
 
 export default function UserModal({ user, onClose, onUserUpdated, onUserDeleted }) {
@@ -34,7 +35,6 @@ export default function UserModal({ user, onClose, onUserUpdated, onUserDeleted 
             const response = await updateUser(user.userId, editedUser);
             console.log('Utilisateur modifié avec succès:', response);
             
-            // Créer l'utilisateur mis à jour pour mettre à jour l'état local
             const updatedUserData = {
                 ...user,
                 email: editedUser.email,
@@ -45,13 +45,12 @@ export default function UserModal({ user, onClose, onUserUpdated, onUserDeleted 
             
             setIsEditing(false);
             
-            // Notifier le parent avec les nouvelles données
             if (onUserUpdated) {
                 onUserUpdated(updatedUserData);
             }
             
             alert('Utilisateur modifié avec succès !');
-            onClose(); // Fermer la modal après la sauvegarde
+            onClose();
         } catch (error) {
             console.error('Erreur lors de la modification:', error);
             alert('Erreur lors de la modification de l\'utilisateur');
@@ -65,7 +64,6 @@ export default function UserModal({ user, onClose, onUserUpdated, onUserDeleted 
             try {
                 await deleteUser(user.userId);
                 console.log('Utilisateur supprimé avec succès');
-                // Notifier le parent que l'utilisateur a été supprimé
                 if (onUserDeleted) {
                     onUserDeleted(user.userId);
                 }
@@ -85,16 +83,34 @@ export default function UserModal({ user, onClose, onUserUpdated, onUserDeleted 
         }));
     };
 
+    const handleKeyDown = (e) => {
+        if (e.key === 'Escape') {
+            onClose();
+        }
+    };
+
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="user-card-modal" onClick={(e) => e.stopPropagation()}>
+        <div 
+            className="modal-overlay" 
+            onClick={onClose}
+            onKeyDown={handleKeyDown}
+            role="button"
+            aria-label="Fermer la modale"
+            tabIndex={0}
+        >
+            <div 
+                className="user-card-modal" 
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+                role="presentation"
+            >
                 <button className="modal-close" onClick={onClose}>✕</button>
                 
                 <div className="user-card-header">
                     <div className="user-name-status">
                         <h2>{user.firstName} {user.lastName}</h2>
                         <span className={`user-status ${user.isVerified ? 'verified' : 'not-verified'}`}>
-                            {user.isVerified ? '✓ Vérifié' : '⚠ Non vérifié'}
+                            {user.isVerified ? 'Vérifié' : 'Non vérifié'}
                         </span>
                     </div>
                 </div>
@@ -105,22 +121,22 @@ export default function UserModal({ user, onClose, onUserUpdated, onUserDeleted 
                         <h3 className="section-title">Informations du compte</h3>
                         
                         <div className="user-info-group">
-                            <label>ID Utilisateur</label>
+                            <span className="info-label">ID Utilisateur</span>
                             <p className="user-id">{user.userId}</p>
                         </div>
 
                         <div className="user-info-group">
-                            <label>Date de création</label>
+                            <span className="info-label">Date de création</span>
                             <p>{new Date(user.creationDate).toLocaleDateString('fr-FR')}</p>
                         </div>
 
                         <div className="user-info-group">
-                            <label>Dernière modification</label>
+                            <span className="info-label">Dernière modification</span>
                             <p>{new Date(user.modificationDate).toLocaleDateString('fr-FR')}</p>
                         </div>
 
                         <div className="user-info-group">
-                            <label>Compte Joueur</label>
+                            <span className="info-label">Compte Joueur</span>
                             {user.userId ? (
                                 <Link 
                                     to={`/dashboard/player/${user.userId}`}
@@ -139,9 +155,10 @@ export default function UserModal({ user, onClose, onUserUpdated, onUserDeleted 
                         <h3 className="section-title">Informations personnelles</h3>
                         
                         <div className="user-info-group">
-                            <label>Email</label>
+                            <label htmlFor="user-email">Email</label>
                             {isEditing ? (
                                 <input
+                                    id="user-email"
                                     type="email"
                                     className="edit-input"
                                     value={editedUser.email}
@@ -153,9 +170,10 @@ export default function UserModal({ user, onClose, onUserUpdated, onUserDeleted 
                         </div>
 
                         <div className="user-info-group">
-                            <label>Téléphone</label>
+                            <label htmlFor="user-phone">Téléphone</label>
                             {isEditing ? (
                                 <input
+                                    id="user-phone"
                                     type="tel"
                                     className="edit-input"
                                     value={editedUser.phone}
@@ -167,9 +185,10 @@ export default function UserModal({ user, onClose, onUserUpdated, onUserDeleted 
                         </div>
 
                         <div className="user-info-group">
-                            <label>Date de naissance</label>
+                            <label htmlFor="user-birthdate">Date de naissance</label>
                             {isEditing ? (
                                 <input
+                                    id="user-birthdate"
                                     type="date"
                                     className="edit-input"
                                     value={editedUser.birthDate?.split('T')[0] || ''}
@@ -181,9 +200,10 @@ export default function UserModal({ user, onClose, onUserUpdated, onUserDeleted 
                         </div>
 
                         <div className="user-info-group">
-                            <label>Localisation</label>
+                            <label htmlFor="user-location">Localisation</label>
                             {isEditing ? (
                                 <select
+                                    id="user-location"
                                     className="edit-input"
                                     value={editedUser.location}
                                     onChange={(e) => handleChange('location', e.target.value)}
@@ -229,3 +249,22 @@ export default function UserModal({ user, onClose, onUserUpdated, onUserDeleted 
         </div>
     );
 }
+
+UserModal.propTypes = {
+    user: PropTypes.shape({
+        userId: PropTypes.number,
+        username: PropTypes.string,
+        firstName: PropTypes.string,
+        lastName: PropTypes.string,
+        email: PropTypes.string,
+        phone: PropTypes.string,
+        birthDate: PropTypes.string,
+        location: PropTypes.string,
+        creationDate: PropTypes.string,
+        modificationDate: PropTypes.string,
+        isVerified: PropTypes.bool
+    }),
+    onClose: PropTypes.func.isRequired,
+    onUserUpdated: PropTypes.func.isRequired,
+    onUserDeleted: PropTypes.func.isRequired
+};

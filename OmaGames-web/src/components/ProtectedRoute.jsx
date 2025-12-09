@@ -1,4 +1,5 @@
 import { Navigate } from "react-router-dom";
+import PropTypes from 'prop-types';
 
 /**
  * Protège les routes qui nécessitent une authentification complète (token)
@@ -20,10 +21,15 @@ export function ProtectedRoute({ children }) {
  * Redirige vers /login si accès direct sans email
  */
 export function AuthRoute({ children }) {
-    // Pour la page 2FA, on vérifie si on a un email en attente de vérification
-    // Cette vérification se fait dans le composant TwoFactorVerification lui-même
-    // car il a accès à location.state
     return children;
 }
+
+ProtectedRoute.propTypes = {
+    children: PropTypes.node.isRequired
+};
+
+AuthRoute.propTypes = {
+    children: PropTypes.node.isRequired
+};
 
 export default ProtectedRoute;

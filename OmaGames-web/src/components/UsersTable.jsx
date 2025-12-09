@@ -1,3 +1,5 @@
+import PropTypes from 'prop-types';
+
 export default function UsersTable({ users, onUserClick }) {
     return (
         <div className="users-table">
@@ -48,3 +50,14 @@ export default function UsersTable({ users, onUserClick }) {
         </div>
     );
 }
+
+UsersTable.propTypes = {
+    users: PropTypes.arrayOf(PropTypes.shape({
+        userId: PropTypes.number,
+        username: PropTypes.string,
+        email: PropTypes.string,
+        location: PropTypes.string,
+        creationDate: PropTypes.string
+    })).isRequired,
+    onUserClick: PropTypes.func.isRequired
+};

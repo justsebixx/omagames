@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { getLeaderboard } from '../services/api';
 import { Link } from 'react-router-dom';
 
-// Constante des jeux
+// Jeux disponibles
 const GAMES = [
     { id: 'snake', label: 'Snake', icon: '🐍', gameId: '1' },
     { id: 'platformer3d', label: 'PlatFormer3D', icon: '🎮', gameId: '2' },
@@ -122,7 +122,7 @@ export default function RankingContent() {
                 comparison = b.losses - a.losses || b.gamesPlayed - a.gamesPlayed;
                 break;
             case 'winRate':
-                comparison = parseFloat(b.winRate) - parseFloat(a.winRate) || b.wins - a.wins;
+                comparison = Number.parseFloat(b.winRate) - Number.parseFloat(a.winRate) || b.wins - a.wins;
                 break;
             case 'gamesPlayed':
                 comparison = b.gamesPlayed - a.gamesPlayed || b.wins - a.wins;

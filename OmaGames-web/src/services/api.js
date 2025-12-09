@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-// Configuration de base pour les appels API
+// Configuration appels API
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 const api = axios.create({
@@ -11,7 +11,7 @@ const api = axios.create({
     }
 });
 
-// Instance axios séparée pour les appels Spring Boot Actuator
+// Instance appels Spring Boot Actuator
 const SPRING_BOOT_URL = import.meta.env.VITE_SPRING_BOOT_URL || 'http://87.106.90.220:8080';
 const actuatorApi = axios.create({
     baseURL: SPRING_BOOT_URL,
@@ -69,7 +69,6 @@ function normalizePlayer(p) {
     if (!p) return null;
     const item = Array.isArray(p) ? p[0] : p;
 
-    // Sécurité si l'objet est vide
     if (!item || (!item.player_id && !item.playerId && !item.id)) return null;
 
     return {
@@ -90,20 +89,14 @@ const normalizeStat = (s) => {
     const wins = Number(s.wins ?? s.pgs_win ?? 0) || 0;
     const losses = Number(s.losses ?? s.pgs_lose ?? s.lose ?? 0) || 0;
 
-    // --- GESTION DES IDs (Basée sur vos classes Java) ---
-    // Java: private UUID playerId; -> JSON: "playerId"
-    // Java: private String gameId; -> JSON: "gameId"
-
     let gameId = s.gameId ?? s.pgs_game_id ?? s.game_id ?? '';
     let pgsPlayerId = s.playerId ?? s.player_id ?? s.pgs_player_id ?? s.userId;
 
-    // Fallback au cas où un jour vous passez en @EmbeddedId (clé composite imbriquée)
     if (s.id && typeof s.id === 'object') {
         if (!pgsPlayerId) pgsPlayerId = s.id.playerId || s.id.player_id;
         if (!gameId) gameId = s.id.gameId || s.id.game_id;
     }
 
-    // Fallback objet player imbriqué
     if (!pgsPlayerId && s.player) {
         pgsPlayerId = s.player.id || s.player.playerId;
     }
@@ -116,7 +109,6 @@ const normalizeStat = (s) => {
 
     return {
         ...s,
-        // On standardise tout ici pour le Frontend
         pgs_player_id: pgsPlayerId,
         pgs_gameplayed: gamePlayed,
         pgs_win: wins,
@@ -127,10 +119,9 @@ const normalizeStat = (s) => {
     };
 };
 
-// Récupérer un utilisateur par son userId
 export const getUserbyPlayer = async (userId) => {
     try {
-        const response = await api.get(`/players/user/${userId}`); //c'est comme ça dans l'api, donc pas de /utilisateurs
+        const response = await api.get(`/players/user/${userId}`);
         return response.data;
     } catch (error) {
         console.error('Erreur lors de la récupération de l\'utilisateur:', error);
@@ -160,7 +151,7 @@ export const deleteUser = async (userId) => {
     }
 };
 
-// --- Auth ---
+// Authentification
 export const login = async (email, password) => {
     const response = await api.post('/auth/login', { email, password });
     if (response.data.token) {
@@ -170,13 +161,13 @@ export const login = async (email, password) => {
     return response.data;
 };
 
-// Demander un code de vérification par email (2FA)
+// Code de vérification
 export const requestLoginCode = async (email, password) => {
     const response = await api.post('/auth/request-code', { email, password });
     return response.data;
 };
 
-// Vérifier le code et se connecter (2FA)
+// Vérification code et connexion
 export const verifyLoginCode = async (email, code) => {
     const response = await api.post('/auth/verify-code', { email, code });
     if (response.data.token) {
@@ -200,7 +191,7 @@ export const checkHealth = async () => {
     return response.data;
 };
 
-// --- Joueurs ---
+// Joueurs
 export const getPlayerByUsername = async (username) => {
     const response = await api.get(`/players/username/${encodeURIComponent(username)}`);
     return normalizePlayer(response.data?.data || response.data);
@@ -221,10 +212,11 @@ export const updatePlayer = async (id, data) => {
     return api.put(`/players/${id}`, data);
 };
 export const deletePlayer = async (playerId, userId) => {
-    return api.delete(`/players/${playerId}`) && api.delete(`/utilisateurs/${userId}`);
+    await api.delete(`/players/${playerId}`);
+    await api.delete(`/utilisateurs/${userId}`);
 };
 
-// Récupérer tous les joueurs
+// Récupérer les joueurs
 export const getAllPlayers = async () => {
     try {
         const response = await api.get('/players');
@@ -237,9 +229,9 @@ export const getAllPlayers = async () => {
     }
 };
 
-// ================ STATS & CLASSEMENT (CORRIGÉ) ================
+// ================ STATS & CLASSEMENT ================
 
-// Récupère les stats personnelles d'un joueur
+// Statistiques d'un joueur
 export const getPlayerGameStats = async (playerId) => {
     try {
         const response = await api.get(`/stats/player/${playerId}`);
@@ -254,25 +246,23 @@ export const getPlayerGameStats = async (playerId) => {
     }
 };
 
-// CLASSEMENT : Récupère le classement pour un jeu via la nouvelle route
+// Classement d'un jeu
 export const getLeaderboard = async (gameId) => {
     try {
-        console.log(`📊 Récupération du classement pour gameId: ${gameId}`);
+        console.log(`Récupération du classement pour gameId: ${gameId}`);
 
-        // Récupérer tous les joueurs avec size=Integer.MAX_VALUE
+        // Récupérer les joueurs
         const response = await api.get(`/stats/dashboard/leaderboard/${gameId}?size=2147483647`);
         const payload = response.data?.data || response.data;
 
-        // La nouvelle API retourne data.content
         const leaderboardArray = payload?.content || payload?.leaderboard || payload;
 
-        // Si c'est un tableau, on le retourne
         if (Array.isArray(leaderboardArray)) {
-            console.log(`✅ ${leaderboardArray.length} joueurs dans le classement pour ${gameId}`);
+            console.log(`${leaderboardArray.length} joueurs dans le classement pour ${gameId}`);
             return leaderboardArray;
         }
 
-        console.log(`✅ 0 joueurs dans le classement pour ${gameId}`);
+        console.log(`0 joueurs dans le classement pour ${gameId}`);
         return [];
     } catch (error) {
         console.error(`Erreur leaderboard pour ${gameId}:`, error);
@@ -280,7 +270,6 @@ export const getLeaderboard = async (gameId) => {
     }
 };
 
-// Fonction fallback
 export const getAllPlayerGameStats = async () => {
     return [];
 };
@@ -288,14 +277,11 @@ export const getAllPlayerGameStats = async () => {
 // ================ SERVICE MAINTENANCE ================
 
 export const maintenanceService = {
-    // Récupérer l'état complet du système via Spring Boot Actuator (via proxy Node.js)
     getSystemStatus: async () => {
         try {
-            // Appeler le proxy Node.js qui redirige vers Spring Boot (évite CORS)
             const healthResponse = await api.get('/actuator/health');
             const health = healthResponse.data;
 
-            // Construire la réponse avec les données d'Actuator
             const components = {
                 api: {
                     status: 'healthy',
@@ -335,7 +321,6 @@ export const maintenanceService = {
                 }
             };
 
-            // Enrichir avec les métriques spécifiques via proxy Node.js
             try {
                 const [jvmMemory, jvmMemoryMax, jvmThreads, uptime, systemCpu, processCpu, hikariConnections] = await Promise.all([
                     api.get('/actuator/metrics/jvm.memory.used').catch(() => null),
@@ -358,14 +343,15 @@ export const maintenanceService = {
                     components.springboot.uptime = Math.round(uptime.data.measurements[0].value);
                 }
 
-                // PostgreSQL (HikariCP)
+                // PostgreSQL
                 if (hikariConnections?.data?.measurements?.[0]) {
                     components.postgresql.activeConnections = Math.round(hikariConnections.data.measurements[0].value);
                 }
 
-                // Redis Cache - données non disponibles depuis Actuator
-                // On garde les valeurs par défaut (0) définies dans components.redis                // CPU usage
+                // Redis Cache              
                 const cpuUsage = systemCpu?.data?.measurements?.[0]?.value || processCpu?.data?.measurements?.[0]?.value || 0;
+
+                // CPU usage
                 const cpuPercent = Math.round(cpuUsage * 100);
 
                 // Memory usage

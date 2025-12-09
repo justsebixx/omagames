@@ -22,7 +22,7 @@ const DashboardHome = () => {
                 <h1>Tableau de bord</h1>
             </div>
 
-            {/* Joueurs connectés maintenant - Ligne seule */}
+            {/* Joueurs connectés maintenant*/}
             <div className="stats-row single">
                 <div className="stat-card primary large">
                     <div className="stat-content">

@@ -3,26 +3,30 @@
  * Version avec données mockées pour développement
  */
 
-/**
- * Récupère toutes les statistiques pour le dashboard
- * @route GET /api/stats/dashboard
- */
+const crypto = require('crypto');
+
+// Fonction helper pour générer un nombre aléatoire sécurisé
+const secureRandom = (min, max) => {
+    return crypto.randomInt(min, max + 1);
+};
+
+// Statistiques dashboard
 const getDashboardStats = async (req, res, next) => {
     try {
-        console.log('📊 Récupération des statistiques dashboard...');
+        console.log('Récupération des statistiques dashboard...');
 
         // Données mockées pour le développement
         const mockStats = {
-            connectedNow: Math.floor(Math.random() * 50) + 10, // Entre 10 et 60
+            connectedNow: secureRandom(10, 60),
             players: {
-                last24h: Math.floor(Math.random() * 200) + 100, // Entre 100 et 300
-                lastWeek: Math.floor(Math.random() * 800) + 400, // Entre 400 et 1200
-                last30Days: Math.floor(Math.random() * 2000) + 1000 // Entre 1000 et 3000
+                last24h: secureRandom(100, 300),
+                lastWeek: secureRandom(400, 1200),
+                last30Days: secureRandom(1000, 3000)
             },
             newRegistrations: {
-                today: Math.floor(Math.random() * 15) + 1, // Entre 1 et 16
-                lastWeek: Math.floor(Math.random() * 80) + 20, // Entre 20 et 100
-                last30Days: Math.floor(Math.random() * 200) + 100 // Entre 100 et 300
+                today: secureRandom(1, 16),
+                lastWeek: secureRandom(20, 100),
+                last30Days: secureRandom(100, 300)
             }
         };
 
@@ -31,19 +35,16 @@ const getDashboardStats = async (req, res, next) => {
             data: mockStats
         });
     } catch (error) {
-        console.error('❌ Erreur récupération stats dashboard:', error.message);
+        console.error('Erreur récupération stats dashboard:', error.message);
         next(error);
     }
 };
 
-/**
- * Récupère le nombre de joueurs connectés actuellement
- * @route GET /api/stats/connected-now
- */
+// Nombre joueurs connectés
 const getConnectedNow = async (req, res, next) => {
     try {
         const mockData = {
-            count: Math.floor(Math.random() * 50) + 10,
+            count: secureRandom(10, 60),
             timestamp: new Date().toISOString()
         };
 
@@ -52,23 +53,21 @@ const getConnectedNow = async (req, res, next) => {
             data: mockData
         });
     } catch (error) {
-        console.error('❌ Erreur récupération joueurs connectés:', error.message);
+        console.error('Erreur récupération joueurs connectés:', error.message);
         next(error);
     }
 };
 
-/**
- * Récupère les statistiques de connexion par période
- * @route GET /api/stats/connections?period=24h|week|30days
- */
+// Statistiques de connexions
+// /api/stats/connections?period=24h|week|30days
 const getConnectionStats = async (req, res, next) => {
     try {
         const { period = '24h' } = req.query;
 
         const mockCounts = {
-            '24h': Math.floor(Math.random() * 200) + 100,
-            'week': Math.floor(Math.random() * 800) + 400,
-            '30days': Math.floor(Math.random() * 2000) + 1000
+            '24h': secureRandom(100, 300),
+            'week': secureRandom(400, 1200),
+            '30days': secureRandom(1000, 3000)
         };
 
         res.json({
@@ -79,23 +78,22 @@ const getConnectionStats = async (req, res, next) => {
             }
         });
     } catch (error) {
-        console.error('❌ Erreur récupération stats connexions:', error.message);
+        console.error('Erreur récupération stats connexions:', error.message);
         next(error);
     }
 };
 
-/**
- * Récupère les statistiques d'inscriptions
- * @route GET /api/stats/registrations?period=today|week|30days
- */
+// Statistiques inscriptions
+// /api/stats/registrations?period=today|week|30days
+
 const getRegistrationStats = async (req, res, next) => {
     try {
         const { period = 'today' } = req.query;
 
         const mockCounts = {
-            'today': Math.floor(Math.random() * 15) + 1,
-            'week': Math.floor(Math.random() * 80) + 20,
-            '30days': Math.floor(Math.random() * 200) + 100
+            'today': secureRandom(1, 16),
+            'week': secureRandom(20, 100),
+            '30days': secureRandom(100, 300)
         };
 
         res.json({
@@ -106,7 +104,7 @@ const getRegistrationStats = async (req, res, next) => {
             }
         });
     } catch (error) {
-        console.error('❌ Erreur récupération stats inscriptions:', error.message);
+        console.error('Erreur récupération stats inscriptions:', error.message);
         next(error);
     }
 };

@@ -1,20 +1,12 @@
-/* Organisation modulaire des styles CSS */
-/* Importer les fichiers CSS dans l'ordre suivant : */
-
-/* 1. Variables CSS globales */
 @import './styles/variables.css';
 
-/* 2. Styles de base */
 @import './styles/base.css';
 
-/* 3. Layout global */
 @import './styles/layout.css';
 
-/* 4. Composants communs */
 @import './styles/Header.css';
 @import './styles/Footer.css';
 
-/* 5. Pages spécifiques */
 @import './styles/Login.css';
 @import './styles/TwoFactorVerification.css';
 @import './styles/Dashboard.css';
@@ -23,5 +15,4 @@
 @import './styles/Player.css';
 @import './styles/Ranking.css';
 
-/* 6. Utilitaires */
 @import './styles/utilities.css';

@@ -30,7 +30,7 @@ export default function MaintenanceContent() {
 
         const interval = setInterval(() => {
             fetchSystemStatus();
-        }, 30000); // Rafraîchir toutes les 30 secondes
+        }, 30000);
 
         return () => clearInterval(interval);
     }, [autoRefresh]);
@@ -140,7 +140,6 @@ export default function MaintenanceContent() {
             <section className="maintenance-section">
                 <h2 className="section-title">État des Composants</h2>
                 <div className="components-grid">
-                    {/* API Node.js */}
                     <div className="component-card">
                         <div className="component-header">
                             <h3>API Node.js</h3>
@@ -401,7 +400,7 @@ export default function MaintenanceContent() {
                         {systemStatus.alerts.map((alert, index) => (
                             <div key={index} className={`alert-item alert-${alert.severity}`}>
                                 <div className="alert-icon">
-                                    {alert.severity === 'critical' ? '🔴' : alert.severity === 'warning' ? '⚠️' : 'ℹ️'}
+                                    {alert.severity === 'critical' ? 'critique' : alert.severity === 'warning' ? 'problème' : 'information'}
                                 </div>
                                 <div className="alert-content">
                                     <div className="alert-title">{alert.title}</div>

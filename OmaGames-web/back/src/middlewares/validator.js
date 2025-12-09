@@ -1,6 +1,4 @@
-/**
- * Middleware de validation des données
- */
+// Middlewares de validation des données
 
 const { AppError } = require('./errorHandler');
 
@@ -29,6 +27,7 @@ const validateRequired = (fields) => {
 // Validation d'email
 const validateEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (email.length > 254) return false;
     return emailRegex.test(email);
 };
 
@@ -38,11 +37,11 @@ const validatePhone = (phone) => {
     return phoneRegex.test(phone);
 };
 
-// Validation d'ID PostgreSQL (integer)
+// Validation d'ID PostgreSQL
 const validateId = (req, res, next) => {
-    const id = parseInt(req.params.id);
+    const id = Number.parseInt(req.params.id);
 
-    if (isNaN(id) || id <= 0) {
+    if (Number.isNaN(id) || id <= 0) {
         return next(new AppError('ID invalide', 400));
     }
 
@@ -50,7 +49,6 @@ const validateId = (req, res, next) => {
     next();
 };
 
-// Sanitization des données
 const sanitizeInput = (input) => {
     if (typeof input === 'string') {
         return input.trim();

@@ -10,11 +10,8 @@ import MaintenanceContent from '../components/MaintenanceContent';
 export default function Dashboard() {
     const location = useLocation();
 
-    // Supprimer le token quand on quitte le dashboard (déconnexion automatique)
     useEffect(() => {
         return () => {
-            // Ce code s'exécute quand le composant est démonté (on quitte le dashboard)
-            // Vérifier si on navigue vers une page hors dashboard
             if (!window.location.pathname.startsWith('/dashboard')) {
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
@@ -22,7 +19,6 @@ export default function Dashboard() {
         };
     }, []);
 
-    // Déterminer quelle section afficher selon l'URL
     const getActiveSection = () => {
         if (location.pathname === '/dashboard/users') return 'users';
         if (location.pathname === '/dashboard/games') return 'games';
@@ -34,7 +30,6 @@ export default function Dashboard() {
 
     const activeSection = getActiveSection();
 
-    // Rendu du contenu selon la section active
     const renderContent = () => {
         switch (activeSection) {
             case 'users':

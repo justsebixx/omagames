@@ -1,4 +1,5 @@
 import { useLocation } from "react-router-dom";
+import PropTypes from 'prop-types';
 import Header from "./Header";
 import Footer from "./Footer";
 import fond from "../assets/fond.jpg";
@@ -17,3 +18,7 @@ export default function Layout({ children }) {
         </div>
     );
 }
+
+Layout.propTypes = {
+    children: PropTypes.node.isRequired
+};

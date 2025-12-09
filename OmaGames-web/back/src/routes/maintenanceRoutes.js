@@ -8,21 +8,18 @@ const {
 } = require('../controllers/maintenanceController');
 const { authenticateToken, requireAdmin } = require('../middlewares/authMiddleware');
 
-/**
- * Routes pour la maintenance et le monitoring du système
- * Toutes les routes nécessitent une authentification admin
- */
+// --- Monitoring & Maintenance ---
 
-// GET /api/maintenance/status - État complet du système
+// État global du système
 router.get('/status', authenticateToken, requireAdmin, getSystemStatus);
 
-// GET /api/maintenance/components - État des composants
+// Santé des composants
 router.get('/components', authenticateToken, requireAdmin, getComponentsHealth);
 
-// GET /api/maintenance/metrics/requests - Métriques des requêtes
+// Statistiques des requêtes
 router.get('/metrics/requests', authenticateToken, requireAdmin, getRequestMetrics);
 
-// GET /api/maintenance/metrics/performance - Métriques de performance
+// Performances
 router.get('/metrics/performance', authenticateToken, requireAdmin, getPerformanceMetrics);
 
 module.exports = router;

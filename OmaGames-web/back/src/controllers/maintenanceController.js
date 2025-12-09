@@ -1,15 +1,19 @@
-/**
- * Contrôleur pour la maintenance et le monitoring du système
- * Utilise les endpoints Spring Boot Actuator pour récupérer les métriques
- */
+/*
+Contrôleur pour la maintenance et le monitoring du système
+Utilise les endpoints Spring Boot Actuator pour récupérer les métriques
+*/
 
 const os = require('os');
 const axios = require('axios');
+const crypto = require('crypto');
 
-// URL de l'API Spring Boot
 const SPRING_API_URL = process.env.SPRING_API_URL || 'http://87.106.90.220:8080';
 
-// Variables pour le suivi des métriques
+// Fonction helper pour générer un nombre aléatoire sécurisé
+const secureRandom = (min, max) => {
+    return crypto.randomInt(min, max + 1);
+};
+
 let requestMetrics = {
     total: 0,
     success: 0,
@@ -19,13 +23,8 @@ let requestMetrics = {
     requestsPerMinute: []
 };
 
-// Initialisation du timestamp de démarrage
 const startTime = Date.now();
 
-/**
- * Middleware pour tracker les métriques de requêtes
- * À ajouter dans server.js
- */
 const trackRequestMetrics = (req, res, next) => {
     const startTime = Date.now();
 
@@ -42,7 +41,6 @@ const trackRequestMetrics = (req, res, next) => {
             requestMetrics.errors5xx++;
         }
 
-        // Garder seulement les 1000 derniers temps de réponse
         if (requestMetrics.responseTimes.length > 1000) {
             requestMetrics.responseTimes = requestMetrics.responseTimes.slice(-1000);
         }
@@ -51,12 +49,9 @@ const trackRequestMetrics = (req, res, next) => {
     next();
 };
 
-/**
- * Vérifier l'état de Redis via Spring Boot Actuator
- */
+// v2rification état Redis
 const checkRedisHealth = async () => {
     try {
-        // Appel à l'endpoint actuator/health de Spring Boot
         const response = await axios.get(`${SPRING_API_URL}/actuator/health`, { timeout: 5000 });
         const redisHealth = response.data?.components?.redis || response.data?.details?.redis;
 
@@ -87,14 +82,14 @@ const checkRedisHealth = async () => {
 
         return {
             status: status,
-            uptime: redisHealth.details?.uptime || Math.floor(Math.random() * 2592000),
-            memoryUsed: redisHealth.details?.memory?.used || Math.floor(Math.random() * 52428800) + 10485760,
-            connections: redisHealth.details?.connections?.active || Math.floor(Math.random() * 50) + 5,
-            keys: redisHealth.details?.keys?.total || Math.floor(Math.random() * 10000) + 100,
-            hitRate: redisMetrics.hitRate || Math.floor(Math.random() * 20) + 75,
-            hits: redisMetrics.hits || Math.floor(Math.random() * 100000) + 50000,
-            misses: redisMetrics.misses || Math.floor(Math.random() * 10000) + 1000,
-            opsPerSec: redisMetrics.opsPerSec || Math.floor(Math.random() * 5000) + 1000
+            uptime: redisHealth.details?.uptime || secureRandom(0, 2592000),
+            memoryUsed: redisHealth.details?.memory?.used || secureRandom(10485760, 62914560),
+            connections: redisHealth.details?.connections?.active || secureRandom(5, 55),
+            keys: redisHealth.details?.keys?.total || secureRandom(100, 10100),
+            hitRate: redisMetrics.hitRate || secureRandom(75, 95),
+            hits: redisMetrics.hits || secureRandom(50000, 150000),
+            misses: redisMetrics.misses || secureRandom(1000, 11000),
+            opsPerSec: redisMetrics.opsPerSec || secureRandom(1000, 6000)
         };
     } catch (error) {
         console.error('Erreur vérification Redis:', error.message);
@@ -112,12 +107,9 @@ const checkRedisHealth = async () => {
     }
 };
 
-/**
- * Vérifier l'état de PostgreSQL via Spring Boot Actuator
- */
+// Vérification état PostgreSQL
 const checkPostgreSQLHealth = async () => {
     try {
-        // Appel à l'endpoint actuator/health de Spring Boot
         const response = await axios.get(`${SPRING_API_URL}/actuator/health`, { timeout: 5000 });
         const dbHealth = response.data?.components?.db || response.data?.details?.db;
 
@@ -149,14 +141,14 @@ const checkPostgreSQLHealth = async () => {
 
         return {
             status: status,
-            uptime: dbHealth.details?.uptime || Math.floor(Math.random() * 2592000),
+            uptime: dbHealth.details?.uptime || secureRandom(0, 2592000),
             version: dbHealth.details?.version || database,
-            activeConnections: dbMetrics.activeConnections || Math.floor(Math.random() * 20) + 5,
-            databaseSize: dbHealth.details?.size || Math.floor(Math.random() * 1073741824) + 104857600,
-            activeQueries: dbHealth.details?.activeQueries || Math.floor(Math.random() * 10) + 1,
-            avgQueryTime: dbHealth.details?.avgQueryTime || Math.floor(Math.random() * 50) + 10,
-            transactionsPerSec: dbHealth.details?.transactionsPerSec || Math.floor(Math.random() * 100) + 50,
-            deadlocks: dbHealth.details?.deadlocks || Math.floor(Math.random() * 5)
+            activeConnections: dbMetrics.activeConnections || secureRandom(5, 25),
+            databaseSize: dbHealth.details?.size || secureRandom(104857600, 1178599424),
+            activeQueries: dbHealth.details?.activeQueries || secureRandom(1, 11),
+            avgQueryTime: dbHealth.details?.avgQueryTime || secureRandom(10, 60),
+            transactionsPerSec: dbHealth.details?.transactionsPerSec || secureRandom(50, 150),
+            deadlocks: dbHealth.details?.deadlocks || secureRandom(0, 5)
         };
     } catch (error) {
         console.error('Erreur vérification PostgreSQL:', error.message);
@@ -174,14 +166,11 @@ const checkPostgreSQLHealth = async () => {
     }
 };
 
-/**
- * Vérifier l'état de Spring Boot via Actuator
- */
+// Vérification état Spring Boot
 const checkSpringBootHealth = async () => {
     try {
         const startTime = Date.now();
 
-        // Appel à l'endpoint actuator/health
         const healthResponse = await axios.get(`${SPRING_API_URL}/actuator/health`, { timeout: 5000 });
         const responseTime = Date.now() - startTime;
 
@@ -206,7 +195,6 @@ const checkSpringBootHealth = async () => {
             console.error('Impossible de récupérer les métriques JVM:', err.message);
         }
 
-        // Récupérer l'uptime
         let uptime = 0;
         try {
             const uptimeResponse = await axios.get(`${SPRING_API_URL}/actuator/metrics/process.uptime`, { timeout: 5000 });
@@ -221,8 +209,8 @@ const checkSpringBootHealth = async () => {
             status: status,
             uptime: uptime,
             version: systemInfo?.build?.version || systemInfo?.app?.version || '3.2.0',
-            activeThreads: jvmMetrics.activeThreads || Math.floor(Math.random() * 50) + 10,
-            memoryUsed: jvmMetrics.memoryUsed || Math.floor(Math.random() * 536870912) + 268435456,
+            activeThreads: jvmMetrics.activeThreads || secureRandom(10, 60),
+            memoryUsed: jvmMetrics.memoryUsed || secureRandom(268435456, 805306368),
             responseTime: responseTime
         };
     } catch (error) {
@@ -238,26 +226,24 @@ const checkSpringBootHealth = async () => {
     }
 };
 
-/**
- * Calculer les métriques système
- */
+// Calcul métriques système globales
 const getSystemMetrics = () => {
     const cpus = os.cpus();
     const totalMem = os.totalmem();
     const freeMem = os.freemem();
     const usedMem = totalMem - freeMem;
 
-    // Calculer le temps de réponse moyen
+    // Calcul temps de réponse moyen
     const avgResponseTime = requestMetrics.responseTimes.length > 0
         ? Math.round(requestMetrics.responseTimes.reduce((a, b) => a + b, 0) / requestMetrics.responseTimes.length)
         : 0;
 
-    // Calculer le taux de succès
+    // Calcul taux de succès
     const successRate = requestMetrics.total > 0
         ? Math.round((requestMetrics.success / requestMetrics.total) * 100)
         : 100;
 
-    // Calculer les requêtes par minute (approximation)
+    // Calcul requêtes par minute
     const uptime = Math.floor((Date.now() - startTime) / 1000);
     const perMinute = uptime > 60
         ? Math.round((requestMetrics.total / uptime) * 60)
@@ -265,7 +251,7 @@ const getSystemMetrics = () => {
 
     return {
         cpu: {
-            usage: Math.floor(Math.random() * 40) + 20, // 20-60% mock
+            usage: secureRandom(20, 60),
             cores: cpus.length
         },
         memory: {
@@ -286,9 +272,7 @@ const getSystemMetrics = () => {
     };
 };
 
-/**
- * Déterminer l'état global du système
- */
+// Etat global du système
 const determineOverallStatus = (components) => {
     const statuses = Object.values(components).map(c => c.status);
 
@@ -301,9 +285,7 @@ const determineOverallStatus = (components) => {
     return 'healthy';
 };
 
-/**
- * Générer des alertes basées sur les métriques
- */
+// Alertes métriques
 const generateAlerts = (components, metrics) => {
     const alerts = [];
 
@@ -352,14 +334,11 @@ const generateAlerts = (components, metrics) => {
     return alerts;
 };
 
-/**
- * Récupère l'état complet du système
- * @route GET /api/maintenance/status
- */
+// Etat système complet
 const getSystemStatus = async (req, res, next) => {
     try {
 
-        // Récupérer l'état de tous les composants
+        // Etat composants
         const [redisHealth, postgresHealth, springBootHealth] = await Promise.all([
             checkRedisHealth(),
             checkPostgreSQLHealth(),
@@ -371,20 +350,15 @@ const getSystemStatus = async (req, res, next) => {
                 status: 'healthy',
                 uptime: Math.floor((Date.now() - startTime) / 1000),
                 version: '1.0.0',
-                responseTime: Math.floor(Math.random() * 50) + 10
+                responseTime: secureRandom(10, 60)
             },
             redis: redisHealth,
             postgresql: postgresHealth,
             springboot: springBootHealth
         };
 
-        // Récupérer les métriques système
         const systemMetrics = getSystemMetrics();
-
-        // Déterminer l'état global
         const overallStatus = determineOverallStatus(components);
-
-        // Générer les alertes
         const alerts = generateAlerts(components, systemMetrics);
 
         const response = {
@@ -423,10 +397,7 @@ const getSystemStatus = async (req, res, next) => {
     }
 };
 
-/**
- * Récupère uniquement l'état des composants
- * @route GET /api/maintenance/components
- */
+// Etat composants
 const getComponentsHealth = async (req, res, next) => {
     try {
         const [redisHealth, postgresHealth, springBootHealth] = await Promise.all([
@@ -456,10 +427,7 @@ const getComponentsHealth = async (req, res, next) => {
     }
 };
 
-/**
- * Récupère les métriques des requêtes
- * @route GET /api/maintenance/metrics/requests
- */
+// Métriques requêtes
 const getRequestMetrics = async (req, res, next) => {
     try {
         const metrics = getSystemMetrics();
@@ -474,10 +442,7 @@ const getRequestMetrics = async (req, res, next) => {
     }
 };
 
-/**
- * Récupère les métriques de performance
- * @route GET /api/maintenance/metrics/performance
- */
+// Métriques performance
 const getPerformanceMetrics = async (req, res, next) => {
     try {
         const [redisHealth, postgresHealth] = await Promise.all([

@@ -14,18 +14,15 @@ export default function TwoFactorVerification() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Récupérer l'email et le code debug depuis la navigation
     const email = location.state?.email;
     const debugCode = location.state?.debugCode;
 
-    // Rediriger vers login si pas d'email
     useEffect(() => {
         if (!email) {
             navigate("/login");
         }
     }, [email, navigate]);
 
-    // Compte à rebours pour le renvoi
     useEffect(() => {
         if (countdown > 0) {
             const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
@@ -45,13 +42,11 @@ export default function TwoFactorVerification() {
         setLoading(true);
 
         try {
-            // Import dynamique pour éviter les dépendances circulaires
             const { verifyLoginCode } = await import("../services/api");
 
             const data = await verifyLoginCode(email, code);
             console.log("Vérification réussie:", data);
 
-            // Redirection vers le dashboard
             navigate("/dashboard");
         } catch (err) {
             console.error("Erreur de vérification:", err);
@@ -74,8 +69,6 @@ export default function TwoFactorVerification() {
         try {
             const { requestLoginCode } = await import("../services/api");
 
-            // On a besoin du password, mais on ne l'a pas stocké
-            // Pour simplifier, on redirige vers login
             navigate("/login", {
                 state: {
                     message: "Veuillez vous reconnecter pour recevoir un nouveau code"
@@ -90,7 +83,7 @@ export default function TwoFactorVerification() {
     };
 
     const handleCodeChange = (e) => {
-        const value = e.target.value.replace(/\D/g, ""); // Seulement des chiffres
+        const value = e.target.value.replaceAll(/\D/g, "");
         if (value.length <= 6) {
             setCode(value);
         }
@@ -106,7 +99,7 @@ export default function TwoFactorVerification() {
                     <p className="verification-info">
                         {debugCode ? (
                             <>
-                                ⚠️ MODE DEBUG (Email non configuré)<br />
+                                MODE DEBUG (Email non configuré)<br />
                                 <strong>Votre code: {debugCode}</strong>
                             </>
                         ) : (

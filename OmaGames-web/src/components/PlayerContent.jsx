@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams, useNavigate, Link } from "react-router-dom";
+import PropTypes from 'prop-types';
 import {
     getUserbyPlayer,
     getPlayerByUsername,
@@ -390,6 +391,12 @@ function SummaryItem({ label, value, color = '#333' }) {
     );
 }
 
+SummaryItem.propTypes = {
+    label: PropTypes.string.isRequired,
+    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    color: PropTypes.string
+};
+
 function InfoRow({ label, value, small }) {
     return (
         <div className="info-row">
@@ -399,6 +406,12 @@ function InfoRow({ label, value, small }) {
     );
 }
 
+InfoRow.propTypes = {
+    label: PropTypes.string.isRequired,
+    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    small: PropTypes.bool
+};
+
 function EditInput({ label, value, onChange }) {
     return (
         <div className="edit-input-group">
@@ -407,3 +420,9 @@ function EditInput({ label, value, onChange }) {
         </div>
     );
 }
+
+EditInput.propTypes = {
+    label: PropTypes.string.isRequired,
+    value: PropTypes.string,
+    onChange: PropTypes.func.isRequired
+};

@@ -11,6 +11,9 @@ dotenv.config({ path: path.join(__dirname, '../../.env') });
 // Création application Express
 const app = express();
 
+// Désactiver la divulgation de version Express
+app.disable('x-powered-by');
+
 // Configuration du port
 const PORT = process.env.PORT || 5000;
 
@@ -58,7 +61,6 @@ app.get('/api/health', async (req, res) => {
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const productRoutes = require('./routes/productRoutes');
-const orderRoutes = require('./routes/orderRoutes');
 const playerRoutes = require('./routes/playerRoutes');
 const statsRoutes = require('./routes/statsRoutes');
 
@@ -66,7 +68,6 @@ const statsRoutes = require('./routes/statsRoutes');
 app.use('/api/auth', authRoutes);
 app.use('/api/utilisateurs', userRoutes);
 app.use('/api/products', productRoutes);
-app.use('/api/orders', orderRoutes);
 app.use('/api/players', playerRoutes);
 app.use('/api/stats', statsRoutes);
 
@@ -134,12 +135,10 @@ const startServer = async () => {
         }
 
         app.listen(PORT, () => {
-            console.log('\n===================================');
             console.log(`Serveur démarré sur le port ${PORT}`);
             console.log(`Environnement: ${process.env.NODE_ENV || 'development'}`);
             console.log(`URL: http://localhost:${PORT}`);
-            console.log(`API externe: ${apiConnected ? 'Connectée' : 'Déconnectée'}`);
-            console.log('===================================\n');
+            console.log(`API externe: ${apiConnected ? 'Connectée' : 'Déconnectée'}\n`);
         });
     } catch (error) {
         console.error('Erreur lors du démarrage du serveur:', error);

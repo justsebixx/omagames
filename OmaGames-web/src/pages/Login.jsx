@@ -13,7 +13,6 @@ export default function Login() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Afficher un message si redirigé depuis la vérification
     useEffect(() => {
         if (location.state?.message) {
             setError(location.state.message);
@@ -26,17 +25,14 @@ export default function Login() {
         setLoading(true);
 
         try {
-            // Appel à l'API pour demander un code de vérification
             const data = await requestLoginCode(email, password);
 
             console.log("Code envoyé:", data);
 
-            // Si le code est en mode debug (email non configuré), l'afficher
             if (data.debug?.code) {
                 alert(`MODE DEBUG: Votre code est ${data.debug.code}\n\nConfigurer EMAIL_USER et EMAIL_PASS dans le fichier .env pour recevoir les codes par email.`);
             }
 
-            // Redirection vers la page de vérification 2FA
             navigate("/verify-2fa", { state: { email, debugCode: data.debug?.code } });
         } catch (err) {
             console.error("Erreur de connexion:", err);
@@ -59,7 +55,7 @@ export default function Login() {
                 <div className="login-card">
                     <h1 className="login-title">Connexion</h1>
                     <p className="login-security-info">
-                        🔒 Connexion sécurisée avec code par email
+                        Connexion sécurisée avec code par email
                     </p>
 
                     {error && (

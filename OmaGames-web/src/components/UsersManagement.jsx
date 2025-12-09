@@ -13,7 +13,7 @@ export default function UsersManagement() {
     const [selectedUser, setSelectedUser] = useState(null);
     const [showModal, setShowModal] = useState(false);
 
-    // Récupération des utilisateurs via API
+    // Récupération utilisateurs
     useEffect(() => {
         const fetchUsers = async () => {
             try {
@@ -21,7 +21,6 @@ export default function UsersManagement() {
                 const response = await getAllUsers();
                 console.log('Réponse complète API:', response);
                 
-                // L'API retourne {success, data, message}
                 const usersData = response.data || response;
                 console.log('usersData final:', usersData);
                 setUsers(Array.isArray(usersData) ? usersData : []);
@@ -36,7 +35,7 @@ export default function UsersManagement() {
         fetchUsers();
     }, []);
 
-    // Filtrer les utilisateurs selon la recherche
+    // Filtre utilisateurs
     const filteredUsers = users.filter(user => {
         const searchLower = searchTerm.toLowerCase();
         return (
@@ -47,38 +46,35 @@ export default function UsersManagement() {
         );
     });
 
-    // Limiter l'affichage aux 10 premiers résultats
+    // Limiter l'affichage
     const displayedUsers = filteredUsers.slice(0, 10);
 
-    // Ouvrir la modal avec les détails de l'utilisateur
     const handleUserClick = (user) => {
         setSelectedUser(user);
         setShowModal(true);
     };
 
-    // Fermer la modal
     const closeModal = () => {
         setShowModal(false);
         setSelectedUser(null);
     };
 
-    // Mettre à jour l'utilisateur localement après modification
+    // Mettre à jour l'utilisateur
     const handleUserUpdated = (updatedUser) => {
         setUsers(users.map(u => 
             u.userId === updatedUser.userId ? updatedUser : u
         ));
-        // Mettre à jour aussi l'utilisateur sélectionné si la modal reste ouverte
         if (selectedUser?.userId === updatedUser.userId) {
             setSelectedUser(updatedUser);
         }
     };
 
-    // Supprimer l'utilisateur de la liste
+    // Supprimer l'utilisateur
     const handleUserDeleted = (userId) => {
         setUsers(users.filter(u => u.userId !== userId));
     };
 
-    // Statistiques pour les cartes
+    // Statistiques
     const stats = [
         { title: "Total Utilisateurs", value: users.length },
         { title: "Résultats Recherche", value: filteredUsers.length }

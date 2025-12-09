@@ -1,3 +1,5 @@
+import PropTypes from 'prop-types';
+
 export default function StatsCards({ stats }) {
     return (
         <div className="users-stats">
@@ -10,3 +12,10 @@ export default function StatsCards({ stats }) {
         </div>
     );
 }
+
+StatsCards.propTypes = {
+    stats: PropTypes.arrayOf(PropTypes.shape({
+        title: PropTypes.string.isRequired,
+        value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired
+    })).isRequired
+};

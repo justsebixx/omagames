@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import recherche from "../assets/recherche.png";
 
 export default function SearchBar({ value, onChange, placeholder = "Rechercher..." }) {
@@ -14,3 +15,9 @@ export default function SearchBar({ value, onChange, placeholder = "Rechercher..
         </div>
     );
 }
+
+SearchBar.propTypes = {
+    value: PropTypes.string.isRequired,
+    onChange: PropTypes.func.isRequired,
+    placeholder: PropTypes.string
+};

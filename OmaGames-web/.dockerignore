@@ -5,7 +5,7 @@ npm-debug.log
 .env.example
 .git
 .gitignore
-*.md
+.md
 .DS_Store
 dist
 coverage

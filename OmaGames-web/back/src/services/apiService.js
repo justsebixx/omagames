@@ -13,15 +13,15 @@ console.log('Configuration réseau:', {
     apiBaseUrl: API_BASE_URL
 });
 
-// Configuration axios pour l'API externe avec support du proxy système
+// Configuration axios pour l'API
 const apiClient = axios.create({
     baseURL: API_BASE_URL,
-    timeout: 30000, // Augmenté à 30 secondes
+    timeout: 30000,
     headers: {
         'Content-Type': 'application/json'
     },
     httpAgent: httpAgent,
-    proxy: false // Utiliser httpAgent au lieu de la config proxy d'axios
+    proxy: false
 });
 
 // Intercepteur pour logger les requêtes
@@ -31,7 +31,7 @@ apiClient.interceptors.request.use(
         return config;
     },
     (error) => {
-        console.error('❌ Erreur requête API:', error);
+        console.error('Erreur requête API:', error);
         return Promise.reject(error);
     }
 );
@@ -43,7 +43,7 @@ apiClient.interceptors.response.use(
         return response;
     },
     (error) => {
-        console.error('❌ Erreur réponse API:', error.response?.status, error.message);
+        console.error('Erreur réponse API:', error.response?.status, error.message);
         return Promise.reject(error);
     }
 );
@@ -55,10 +55,10 @@ const testConnection = async () => {
             timeout: 15000,
             proxy: false
         });
-        console.log('🔗 Connexion API établie:', response.data);
+        console.log('Connexion API établie:', response.data);
         return true;
     } catch (error) {
-        console.error('❌ Erreur de connexion API:', error.message);
+        console.error('Erreur de connexion API:', error.message);
         if (error.code === 'ECONNREFUSED') {
             console.error('   → L\'API refuse la connexion');
         } else if (error.code === 'ETIMEDOUT' || error.code === 'ECONNABORTED') {
@@ -68,7 +68,7 @@ const testConnection = async () => {
     }
 };
 
-// --- DONNÉES DE SECOURS LOCALES (si l'API externe est indisponible)
+// --- DONNÉES DE SECOURS LOCALES
 const MOCK_PLAYERS = [
     {
         playerId: "45212d3a-4076-4270-bdbd-348d1687d668",
@@ -84,7 +84,7 @@ const MOCK_PLAYERS = [
 // Helper pour retourner la réponse ou le fallback
 function unwrapOrMock(promiseFn, mockValue) {
     return promiseFn().catch((err) => {
-        console.warn('⚠️ Requête vers API externe échouée, utilisation du mock local', err.message);
+        console.warn('Requête vers API externe échouée, utilisation du mock local', err.message);
         return mockValue;
     });
 }

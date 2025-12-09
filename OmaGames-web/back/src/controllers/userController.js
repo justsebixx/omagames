@@ -1,17 +1,12 @@
 const { getAllUtilisateurs, getUtilisateurById, updateUtilisateur, deleteUtilisateur } = require('../services/apiService');
 const { AppError, asyncHandler } = require('../middlewares/errorHandler');
 
-/**
- * Récupérer tous les utilisateurs
- */
+// Utilisateurs
 const getAllUsers = asyncHandler(async (req, res) => {
     const { search = '' } = req.query;
-
-    // Récupérer tous les utilisateurs depuis l'API
     const response = await getAllUtilisateurs();
     let users = Array.isArray(response) ? response : (response.data || []);
 
-    // Recherche par username ou email
     if (search) {
         users = users.filter(user =>
             user.username?.toLowerCase().includes(search.toLowerCase()) ||
@@ -19,7 +14,6 @@ const getAllUsers = asyncHandler(async (req, res) => {
         );
     }
 
-    // Retourner tous les utilisateurs (pagination côté frontend)
     res.json({
         success: true,
         data: users,
@@ -27,9 +21,7 @@ const getAllUsers = asyncHandler(async (req, res) => {
     });
 });
 
-/**
- * Récupérer un utilisateur par ID
- */
+// Récupérer un utilisateur par ID
 const getUserById = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
@@ -45,9 +37,7 @@ const getUserById = asyncHandler(async (req, res) => {
     });
 });
 
-/**
- * Récupérer le profil de l'utilisateur connecté
- */
+// Profil de l'utilisateur connecté
 const getProfile = asyncHandler(async (req, res) => {
     const userId = req.user.id;
 
@@ -63,9 +53,7 @@ const getProfile = asyncHandler(async (req, res) => {
     });
 });
 
-/**
- * Mettre à jour le profil
- */
+// Mettre à jour le profil de l'utilisateur connecté
 const updateProfile = asyncHandler(async (req, res) => {
     const userId = req.user.id;
     const { username, email } = req.body;
@@ -83,9 +71,7 @@ const updateProfile = asyncHandler(async (req, res) => {
     });
 });
 
-/**
- * Mettre à jour un utilisateur par ID (pour admin)
- */
+// Mettre à jour un utilisateur par ID
 const updateUser = asyncHandler(async (req, res) => {
     const { id } = req.params;
     const { email, phone, birthDate, location } = req.body;
@@ -109,9 +95,7 @@ const updateUser = asyncHandler(async (req, res) => {
     });
 });
 
-/**
- * Supprimer un utilisateur
- */
+// Supprimer un utilisateur par ID
 const deleteUser = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
@@ -123,9 +107,7 @@ const deleteUser = asyncHandler(async (req, res) => {
     });
 });
 
-/**
- * Statistiques des utilisateurs
- */
+// Statistiques utilisateur
 const getUserStats = asyncHandler(async (req, res) => {
     const users = await getAllUtilisateurs();
 

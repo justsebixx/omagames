@@ -9,7 +9,10 @@ const {
     getRegistrationStats
 } = require('../controllers/statsController');
 
-// GET /api/stats - Récupérer toutes les stats
+/** 
+ * Statistiques globales
+ * GET /api/stats
+ */
 router.get('/', async (req, res) => {
     try {
         const stats = await getAllPlayerGameStats();
@@ -20,7 +23,10 @@ router.get('/', async (req, res) => {
     }
 });
 
-// GET /api/stats/:id - Récupérer une stat par ID
+/** 
+ * Statistiques par ID
+ * GET /api/stats/:id
+ */
 router.get('/:id', async (req, res) => {
     try {
         const stat = await getPlayerGameStatById(req.params.id);
@@ -44,15 +50,18 @@ router.get('/player/:playerId', async (req, res) => {
     }
 });
 
-// GET /api/stats/game/:gameId - Récupérer les stats par jeu (pour leaderboard)
+/** 
+ * Statistiques par jeu
+ * GET /api/stats/game/:gameId
+ */
 router.get('/game/:gameId', async (req, res) => {
     try {
-        console.log('🎮 Requête leaderboard pour gameId:', req.params.gameId);
+        console.log('Requête leaderboard pour gameId:', req.params.gameId);
         const stats = await apiClient.get(`/stats/game/${req.params.gameId}`);
-        console.log('✅ Leaderboard récupéré:', stats.data);
+        console.log('Leaderboard récupéré:', stats.data);
         res.json(stats.data);
     } catch (error) {
-        console.error('❌ Erreur leaderboard:', error.message);
+        console.error('Erreur leaderboard:', error.message);
         res.status(error.response?.status || 500).json({
             error: error.message,
             details: error.response?.data
@@ -60,19 +69,21 @@ router.get('/game/:gameId', async (req, res) => {
     }
 });
 
-// GET /api/dashboard/leaderboard/:gameId - Nouvelle route pour le classement optimisé
+/**
+ * Classement
+ * GET /api/dashboard/leaderboard/:gameId
+ */
 router.get('/dashboard/leaderboard/:gameId', async (req, res) => {
     try {
-        console.log('🏆 Requête dashboard leaderboard pour gameId:', req.params.gameId);
+        console.log('Requête dashboard leaderboard pour gameId:', req.params.gameId);
 
-        // Transmettre le paramètre size à l'API externe si fourni
         const queryParams = req.query.size ? `?size=${req.query.size}` : '';
         const leaderboard = await apiClient.get(`/dashboard/leaderboard/${req.params.gameId}${queryParams}`);
 
-        console.log('✅ Dashboard leaderboard récupéré:', leaderboard.data);
+        console.log('Dashboard leaderboard récupéré:', leaderboard.data);
         res.json(leaderboard.data);
     } catch (error) {
-        console.error('❌ Erreur dashboard leaderboard:', error.message);
+        console.error('Erreur dashboard leaderboard:', error.message);
         res.status(error.response?.status || 500).json({
             error: error.message,
             details: error.response?.data
@@ -83,8 +94,8 @@ router.get('/dashboard/leaderboard/:gameId', async (req, res) => {
 // ==================== ROUTES STATISTIQUES DASHBOARD (MOCKÉES) ====================
 
 /**
- * GET /api/stats/dashboard
  * Récupère toutes les statistiques du dashboard en une seule requête
+ * GET /api/stats/dashboard
  */
 router.get('/dashboard', getDashboardStats);
 

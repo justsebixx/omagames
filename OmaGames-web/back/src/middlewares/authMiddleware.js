@@ -2,7 +2,7 @@ const jwt = require('jsonwebtoken');
 
 const authMiddleware = (req, res, next) => {
     try {
-        // Récupérer le token depuis les headers
+        // Récupérer le token
         const authHeader = req.headers.authorization;
 
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -32,7 +32,7 @@ const authMiddleware = (req, res, next) => {
     }
 };
 
-// Middleware pour vérifier le rôle admin
+// Vérification rôle admin
 const requireAdmin = (req, res, next) => {
     try {
         if (!req.user) {

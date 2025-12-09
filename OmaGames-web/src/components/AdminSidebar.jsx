@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import PropTypes from 'prop-types';
 import logo from "../assets/Logo.png";
 
 export default function AdminSidebar({ activeItem = "" }) {
@@ -43,3 +44,7 @@ export default function AdminSidebar({ activeItem = "" }) {
         </aside>
     );
 }
+
+AdminSidebar.propTypes = {
+    activeItem: PropTypes.string
+};
