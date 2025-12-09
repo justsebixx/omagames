@@ -1,0 +1,234 @@
+[gd_scene load_steps=16 format=3 uid="uid://di0eiln0b8v85"]
+
+[ext_resource type="Script" path="res://scripts/FriendCard.gd" id="1_64dvj"]
+[ext_resource type="Texture2D" path="res://assets/points.png" id="1_yohry"]
+[ext_resource type="Texture2D" path="res://assets/deny.png" id="3_70qbv"]
+[ext_resource type="Texture2D" path="res://assets/accept.png" id="3_424st"]
+[ext_resource type="Texture2D" path="res://assets/retour.png" id="3_yoddf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_64dvj"]
+bg_color = Color(0.06666667, 0.06666667, 0.06666667, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yoddf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_424st"]
+bg_color = Color(0.18039216, 0.8, 0.44313726, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oyrkl"]
+bg_color = Color(0.99999994, 0.34891313, 0.21875829, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1xoyv"]
+bg_color = Color(0.5038102, 0.6674516, 1.92523e-07, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yohry"]
+bg_color = Color(0.14509805, 0.14509805, 0.14509805, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yohry"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yoddf"]
+bg_color = Color(0.2, 0.2, 0.2, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_70qbv"]
+bg_color = Color(0.22745098, 0.1254902, 0.1254902, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.73333335, 0.1254902, 0.1254902, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dkrq4"]
+bg_color = Color(0.22745098, 0.1254902, 0.1254902, 1)
+border_color = Color(0.73333335, 0.1254902, 0.1254902, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="FriendCard" type="PanelContainer"]
+custom_minimum_size = Vector2(280, 280)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_64dvj")
+script = ExtResource("1_64dvj")
+
+[node name="BaseContent" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BaseContent"]
+layout_mode = 2
+
+[node name="TopLayout" type="Control" parent="BaseContent/VBoxContainer"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+
+[node name="Avatar" type="TextureRect" parent="BaseContent/VBoxContainer/TopLayout"]
+material = SubResource("ShaderMaterial_yoddf")
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatusIndicator" type="Panel" parent="BaseContent/VBoxContainer/TopLayout/Avatar"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 100.0
+offset_bottom = 100.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_424st")
+
+[node name="BtnMenu" type="Button" parent="BaseContent/VBoxContainer/TopLayout"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -98.0
+offset_bottom = 98.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+icon = ExtResource("1_yohry")
+flat = true
+
+[node name="Username" type="Label" parent="BaseContent/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="BaseContent/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.53333336, 0.53333336, 0.53333336, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+
+[node name="RequestActions" type="HBoxContainer" parent="BaseContent/VBoxContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="BtnRefuse" type="Button" parent="BaseContent/VBoxContainer/RequestActions"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_oyrkl")
+icon = ExtResource("3_70qbv")
+flat = true
+expand_icon = true
+
+[node name="BtnAccept" type="Button" parent="BaseContent/VBoxContainer/RequestActions"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_1xoyv")
+icon = ExtResource("3_424st")
+flat = true
+expand_icon = true
+
+[node name="MenuOverlay" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_yohry")
+
+[node name="MarginContainer" type="MarginContainer" parent="MenuOverlay"]
+layout_mode = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 15
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MenuOverlay/MarginContainer"]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="MenuOverlay/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="MenuOverlay/MarginContainer/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 10
+theme_override_font_sizes/font_size = 18
+text = "Gérer"
+
+[node name="BtnRetour" type="Button" parent="MenuOverlay/MarginContainer/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 8
+icon = ExtResource("3_yoddf")
+flat = true
+
+[node name="Spacer1" type="Control" parent="MenuOverlay/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BtnProfil" type="Button" parent="MenuOverlay/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_yohry")
+theme_override_styles/hover = SubResource("StyleBoxFlat_yoddf")
+text = "Profil"
+alignment = 0
+
+[node name="BtnInfos" type="Button" parent="MenuOverlay/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Informations
+"
+alignment = 0
+
+[node name="Spacer2" type="Control" parent="MenuOverlay/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BtnSupprimer" type="Button" parent="MenuOverlay/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.26666668, 0.26666668, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_70qbv")
+theme_override_styles/hover = SubResource("StyleBoxFlat_dkrq4")
+text = "Supprimer"

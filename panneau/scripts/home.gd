@@ -20,10 +20,14 @@ var btn_profils: TextureButton = $ScrollContainer/MarginContainer/VBoxContainer/
 @onready
 var btn_boutique: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonBoutique
 @onready var btn_amis: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAmis
-@onready
-var btn_profiljoueur: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonProfilJoueur
-@onready
-var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonParamètres
+@onready var btn_profiljoueur: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonProfilJoueur
+@onready var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonParamètres
+@onready var zone_contenu = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu
+
+@onready var label_bienvenue = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/LabelBienvenue
+@onready var texte_actu = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/CarteActualite/VBoxContainer/TexteActu
+@onready var nom_jeu1 = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1/VBoxContainer/NomJeu1
+@onready var nom_jeu2 = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu2/VBoxContainer/NomJeu2
 
 
 func _ready() -> void:
@@ -48,9 +52,9 @@ func _ready() -> void:
 	btn_parametres.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_accueil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_actualite.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	
 
 
-# Fonction appelée quand on clique sur le bouton profil
 func _on_actualite_pressed() -> void:
 	var err = get_tree().change_scene_to_file(ACTUALITE)
 	if err != OK:
@@ -103,9 +107,7 @@ func _on_profiljoueur_pressed() -> void:
 	var err = get_tree().change_scene_to_file(PROFIL_JOUEUR_SCENE)
 	if err != OK:
 		push_error("Erreur lors du changement de scène: %s" % err)
-
-
-# Fonctions pour les effets visuels des boutons
+		
 func _on_any_button_pressed(button: Button) -> void:
 	button.modulate = Color(0.8, 0.8, 0.8)
 	print("Bouton pressé :", button.name)
