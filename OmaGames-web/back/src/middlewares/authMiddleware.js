@@ -32,5 +32,32 @@ const authMiddleware = (req, res, next) => {
     }
 };
 
+// Middleware pour vérifier le rôle admin
+const requireAdmin = (req, res, next) => {
+    try {
+        if (!req.user) {
+            return res.status(401).json({
+                success: false,
+                error: 'Non authentifié'
+            });
+        }
+
+        if (req.user.role !== 'ADMIN') {
+            return res.status(403).json({
+                success: false,
+                error: 'Accès refusé. Droits administrateur requis.'
+            });
+        }
+
+        next();
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            error: 'Erreur de vérification des droits'
+        });
+    }
+};
+
 module.exports = authMiddleware;
 module.exports.authenticateToken = authMiddleware;
+module.exports.requireAdmin = requireAdmin;

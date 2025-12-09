@@ -5,6 +5,7 @@ import DashboardHome from '../components/DashboardHome';
 import UsersManagement from '../components/UsersManagement';
 import PlayerContent from '../components/PlayerContent';
 import RankingContent from '../components/RankingContent';
+import MaintenanceContent from '../components/MaintenanceContent';
 
 export default function Dashboard() {
     const location = useLocation();
@@ -43,7 +44,7 @@ export default function Dashboard() {
             case 'games':
                 return <div className="dashboard-content"><h1>Jeux / Parties</h1><p>À venir...</p></div>;
             case 'maintenance':
-                return <div className="dashboard-content"><h1>Maintenance</h1><p>À venir...</p></div>;
+                return <MaintenanceContent />;
             case 'ranking':
                 return <RankingContent />;
             default:

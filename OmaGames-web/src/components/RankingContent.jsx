@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { getLeaderboard } from '../services/api';
 import { Link } from 'react-router-dom';
 
-// Constante des jeux en dehors du composant pour éviter les re-créations
+// Constante des jeux
 const GAMES = [
     { id: 'snake', label: 'Snake', icon: '🐍', gameId: '1' },
     { id: 'platformer3d', label: 'PlatFormer3D', icon: '🎮', gameId: '2' },
@@ -16,30 +16,26 @@ export default function RankingContent() {
 
     const [selectedGame, setSelectedGame] = useState(gameParam || 'snake');
     const [rankings, setRankings] = useState([]);
-    const [allRankings, setAllRankings] = useState({}); // Classements pour tous les jeux
+    const [allRankings, setAllRankings] = useState({});
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
-    const [sortBy, setSortBy] = useState('wins'); // Critère de tri par défaut
-    const [sortOrder, setSortOrder] = useState('desc'); // Ordre de tri : 'asc' ou 'desc'
+    const [sortBy, setSortBy] = useState('wins');
+    const [sortOrder, setSortOrder] = useState('desc');
 
-    // Mettre à jour le jeu sélectionné si le paramètre change
     useEffect(() => {
         if (gameParam && gameParam !== selectedGame) {
             setSelectedGame(gameParam);
         }
     }, [gameParam]);
 
-    // Charger tous les classements au montage
     useEffect(() => {
         loadAllRankings();
     }, []);
 
-    // Charger le classement quand le jeu sélectionné change
     useEffect(() => {
         loadRankings();
     }, [selectedGame]);
 
-    // Fonction pour charger tous les classements (pour calculer les rangs)
     const loadAllRankings = async () => {
         try {
             const allRankingsData = {};
@@ -59,7 +55,6 @@ export default function RankingContent() {
         setLoading(true);
         setError(null);
         try {
-            // Trouver le gameId correspondant au jeu sélectionné
             const game = GAMES.find(g => g.id === selectedGame);
             const gameId = game ? game.gameId : '1';
 
@@ -67,23 +62,18 @@ export default function RankingContent() {
             const leaderboard = await getLeaderboard(gameId);
             console.log('Classement reçu:', leaderboard);
 
-            // Formater TOUS les joueurs reçus (pas de slice ici)
             const formattedRankings = leaderboard.map((entry, index) => {
-                // Debug: voir la structure complète
                 if (index === 0) {
-                    console.log('📊 Premier entry complet:', entry);
-                    console.log('🔑 Toutes les clés:', Object.keys(entry || {}));
+                    console.log('Premier entry complet:', entry);
+                    console.log('Toutes les clés:', Object.keys(entry || {}));
                 }
 
-                // Nouvelle structure API : playerId, username, usertag directement dans entry
                 const playerId = entry.playerId || entry.player_id || entry.pgs_player_id;
                 const username = entry.username || entry.player?.p_username || 'Joueur inconnu';
                 const usertag = entry.usertag || entry.player?.p_usertag || '';
 
-                // Pour userId, on doit utiliser player.user_id si disponible, sinon null
                 const userId = entry.userId || entry.user_id || entry.player?.user_id || null;
 
-                // Calculer les rangs pour chaque jeu
                 const gameRanks = {};
                 GAMES.forEach(game => {
                     const gameLeaderboard = allRankings[game.gameId] || [];
@@ -108,7 +98,7 @@ export default function RankingContent() {
                         ? ((entry.pgs_win / entry.pgs_gameplayed) * 100).toFixed(1)
                         : 0),
                     timePlayed: entry.timePlayed || entry.pgs_timeplayed_seconds || 0,
-                    gameRanks: gameRanks // Rangs pour tous les jeux
+                    gameRanks: gameRanks
                 };
             });
 
@@ -121,7 +111,6 @@ export default function RankingContent() {
         }
     };
 
-    // Trier les rankings en fonction du critère sélectionné et prendre les 100 premiers
     const sortedRankings = [...rankings].sort((a, b) => {
         let comparison = 0;
 
@@ -145,11 +134,10 @@ export default function RankingContent() {
                 comparison = b.wins - a.wins;
         }
 
-        // Inverser le tri si l'ordre est ascendant
         return sortOrder === 'asc' ? -comparison : comparison;
     }).slice(0, 100).map((player, index) => ({
         ...player,
-        rank: index + 1 // Recalculer le rang après tri pour le top 100
+        rank: index + 1
     }));
 
     const formatTime = (seconds) => {
@@ -174,11 +162,9 @@ export default function RankingContent() {
     };
 
     const handleSort = (column) => {
-        // Si on clique sur la même colonne, inverser l'ordre
         if (sortBy === column) {
             setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc');
         } else {
-            // Nouvelle colonne, réinitialiser en ordre descendant
             setSortBy(column);
             setSortOrder('desc');
         }

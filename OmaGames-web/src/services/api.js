@@ -11,7 +11,27 @@ const api = axios.create({
     }
 });
 
-// Intercepteur Token
+// Instance axios séparée pour les appels Spring Boot Actuator
+const SPRING_BOOT_URL = import.meta.env.VITE_SPRING_BOOT_URL || 'http://87.106.90.220:8080';
+const actuatorApi = axios.create({
+    baseURL: SPRING_BOOT_URL,
+    timeout: 10000,
+    headers: {
+        'Content-Type': 'application/json'
+    }
+});
+
+// Intercepteur Token pour actuatorApi
+actuatorApi.interceptors.request.use(
+    (config) => {
+        const token = localStorage.getItem('token');
+        if (token) config.headers.Authorization = `Bearer ${token}`;
+        return config;
+    },
+    (error) => Promise.reject(error)
+);
+
+// Intercepteur Token pour api
 api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('token');
@@ -263,6 +283,213 @@ export const getLeaderboard = async (gameId) => {
 // Fonction fallback
 export const getAllPlayerGameStats = async () => {
     return [];
+};
+
+// ================ SERVICE MAINTENANCE ================
+
+export const maintenanceService = {
+    // Récupérer l'état complet du système via Spring Boot Actuator (via proxy Node.js)
+    getSystemStatus: async () => {
+        try {
+            // Appeler le proxy Node.js qui redirige vers Spring Boot (évite CORS)
+            const healthResponse = await api.get('/actuator/health');
+            const health = healthResponse.data;
+
+            // Construire la réponse avec les données d'Actuator
+            const components = {
+                api: {
+                    status: 'healthy',
+                    uptime: 0,
+                    version: '1.0.0',
+                    responseTime: 0
+                },
+                redis: {
+                    status: health?.components?.redis?.status === 'UP' ? 'healthy' : 'down',
+                    uptime: health?.components?.redis?.details?.uptime || 0,
+                    memoryUsed: health?.components?.redis?.details?.memory?.used || 0,
+                    connections: health?.components?.redis?.details?.connections?.active || 0,
+                    keys: health?.components?.redis?.details?.keys?.total || 0,
+                    hitRate: 0,
+                    hits: 0,
+                    misses: 0,
+                    opsPerSec: 0
+                },
+                postgresql: {
+                    status: health?.components?.db?.status === 'UP' ? 'healthy' : 'down',
+                    uptime: health?.components?.db?.details?.uptime || 0,
+                    version: health?.components?.db?.details?.database || health?.components?.db?.details?.version || 'PostgreSQL',
+                    activeConnections: 0,
+                    databaseSize: health?.components?.db?.details?.size || 0,
+                    activeQueries: 0,
+                    avgQueryTime: 0,
+                    transactionsPerSec: 0,
+                    deadlocks: 0
+                },
+                springboot: {
+                    status: health?.status === 'UP' ? 'healthy' : 'down',
+                    uptime: 0,
+                    version: '3.2.0',
+                    activeThreads: 0,
+                    memoryUsed: 0,
+                    responseTime: 0
+                }
+            };
+
+            // Enrichir avec les métriques spécifiques via proxy Node.js
+            try {
+                const [jvmMemory, jvmMemoryMax, jvmThreads, uptime, systemCpu, processCpu, hikariConnections] = await Promise.all([
+                    api.get('/actuator/metrics/jvm.memory.used').catch(() => null),
+                    api.get('/actuator/metrics/jvm.memory.max').catch(() => null),
+                    api.get('/actuator/metrics/jvm.threads.live').catch(() => null),
+                    api.get('/actuator/metrics/process.uptime').catch(() => null),
+                    api.get('/actuator/metrics/system.cpu.usage').catch(() => null),
+                    api.get('/actuator/metrics/process.cpu.usage').catch(() => null),
+                    api.get('/actuator/metrics/hikaricp.connections.active').catch(() => null)
+                ]);
+
+                // Spring Boot
+                if (jvmMemory?.data?.measurements?.[0]) {
+                    components.springboot.memoryUsed = jvmMemory.data.measurements[0].value;
+                }
+                if (jvmThreads?.data?.measurements?.[0]) {
+                    components.springboot.activeThreads = Math.round(jvmThreads.data.measurements[0].value);
+                }
+                if (uptime?.data?.measurements?.[0]) {
+                    components.springboot.uptime = Math.round(uptime.data.measurements[0].value);
+                }
+
+                // PostgreSQL (HikariCP)
+                if (hikariConnections?.data?.measurements?.[0]) {
+                    components.postgresql.activeConnections = Math.round(hikariConnections.data.measurements[0].value);
+                }
+
+                // Redis Cache - données non disponibles depuis Actuator
+                // On garde les valeurs par défaut (0) définies dans components.redis                // CPU usage
+                const cpuUsage = systemCpu?.data?.measurements?.[0]?.value || processCpu?.data?.measurements?.[0]?.value || 0;
+                const cpuPercent = Math.round(cpuUsage * 100);
+
+                // Memory usage
+                const memUsed = jvmMemory?.data?.measurements?.[0]?.value || 0;
+                const memMax = jvmMemoryMax?.data?.measurements?.[0]?.value || 0;
+                const memPercent = memMax > 0 ? Math.round((memUsed / memMax) * 100) : 0;
+
+                const metrics = {
+                    cpu: {
+                        usage: cpuPercent,
+                        cores: navigator.hardwareConcurrency || 0
+                    },
+                    memory: {
+                        total: memMax,
+                        used: memUsed,
+                        free: memMax - memUsed,
+                        usagePercent: memPercent
+                    },
+                    uptime: components.springboot.uptime,
+                    requests: {
+                        total: 0,
+                        perMinute: 0,
+                        successRate: 100,
+                        avgResponseTime: 0,
+                        errors4xx: 0,
+                        errors5xx: 0
+                    }
+                };
+
+                const performance = {
+                    cpu: metrics.cpu,
+                    memory: metrics.memory,
+                    redis: {
+                        hitRate: components.redis.hitRate,
+                        hits: components.redis.hits,
+                        misses: components.redis.misses,
+                        opsPerSec: 0
+                    },
+                    postgresql: {
+                        activeQueries: 0,
+                        avgQueryTime: 0,
+                        transactionsPerSec: 0,
+                        deadlocks: 0
+                    }
+                };
+
+                // Déterminer l'état global
+                const allStatuses = Object.values(components).map(c => c.status);
+                const overallStatus = allStatuses.some(s => s === 'down' || s === 'error')
+                    ? 'error'
+                    : 'healthy';
+
+                // Générer des alertes
+                const alerts = [];
+                if (cpuPercent > 80) {
+                    alerts.push({
+                        severity: 'warning',
+                        title: 'Utilisation CPU élevée',
+                        message: `L'utilisation du CPU est de ${cpuPercent}%`,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                if (memPercent > 85) {
+                    alerts.push({
+                        severity: 'warning',
+                        title: 'Utilisation mémoire élevée',
+                        message: `La mémoire utilisée est de ${memPercent}%`,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+
+                return {
+                    overall: {
+                        status: overallStatus,
+                        timestamp: new Date().toISOString()
+                    },
+                    components,
+                    metrics,
+                    performance,
+                    alerts
+                };
+
+            } catch (err) {
+                console.error('Impossible de récupérer certaines métriques:', err);
+
+                // Retour par défaut en cas d'erreur
+                const allStatuses = Object.values(components).map(c => c.status);
+                const overallStatus = allStatuses.some(s => s === 'down' || s === 'error')
+                    ? 'error'
+                    : 'healthy';
+
+                return {
+                    overall: {
+                        status: overallStatus,
+                        timestamp: new Date().toISOString()
+                    },
+                    components,
+                    metrics: {
+                        cpu: { usage: 0, cores: 0 },
+                        memory: { total: 0, used: 0, free: 0, usagePercent: 0 },
+                        uptime: 0,
+                        requests: {
+                            total: 0,
+                            perMinute: 0,
+                            successRate: 100,
+                            avgResponseTime: 0,
+                            errors4xx: 0,
+                            errors5xx: 0
+                        }
+                    },
+                    performance: {
+                        cpu: { usage: 0, cores: 0 },
+                        memory: { total: 0, used: 0, free: 0, usagePercent: 0 },
+                        redis: { hitRate: 0, hits: 0, misses: 0, opsPerSec: 0 },
+                        postgresql: { activeQueries: 0, avgQueryTime: 0, transactionsPerSec: 0, deadlocks: 0 }
+                    },
+                    alerts: []
+                };
+            }
+        } catch (error) {
+            console.error('Erreur lors de la récupération du status système:', error);
+            throw error;
+        }
+    }
 };
 
 export default api;

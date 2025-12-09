@@ -46,7 +46,7 @@ const sendVerificationCode = async (email, code) => {
         console.log(`Code:  ${code}`);
         console.log(`Expire dans: 10 minutes`);
         if (mode === 'email' && !hasEmailConfig) {
-            console.log(`⚠️  Mode email activé mais configuration SMTP manquante!`);
+            console.warn('Mode email activé mais configuration SMTP manquante!');
             console.log(`   Configurez EMAIL_USER et EMAIL_PASS dans .env`);
         }
         console.log(`${'='.repeat(60)}\n`);
@@ -162,7 +162,7 @@ Si vous n'avez pas demandé ce code, ignorez cet email et vérifiez la sécurit�
         };
 
         const info = await transporter.sendMail(mailOptions);
-        console.log(`✅ Email envoyé avec succès à ${email}`);
+        console.log(`Email envoyé avec succès à ${email}`);
         console.log(`   Message ID: ${info.messageId}`);
         return info;
     } catch (error) {
@@ -179,7 +179,7 @@ const verifyEmailConfig = async () => {
     try {
         const transporter = createTransporter();
         await transporter.verify();
-        console.log('✅ Configuration email valide');
+        console.log('Configuration email valide');
         return true;
     } catch (error) {
         console.error('❌ Configuration email invalide:', error.message);

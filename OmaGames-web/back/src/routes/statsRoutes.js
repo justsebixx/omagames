@@ -31,15 +31,12 @@ router.get('/:id', async (req, res) => {
     }
 });
 
-// GET /api/stats/player/:playerId - Récupérer les stats d'un joueur
 router.get('/player/:playerId', async (req, res) => {
     try {
-        console.log('📊 Requête stats pour playerId:', req.params.playerId);
         const stats = await apiClient.get(`/stats/player/${req.params.playerId}`);
-        console.log('✅ Stats récupérées:', stats.data);
         res.json(stats.data);
     } catch (error) {
-        console.error('❌ Erreur stats:', error.message);
+        console.error('Erreur stats:', error.message);
         res.status(error.response?.status || 500).json({
             error: error.message,
             details: error.response?.data

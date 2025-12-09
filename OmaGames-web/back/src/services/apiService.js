@@ -8,7 +8,7 @@ const API_BASE_URL = 'http://87.106.90.220:8080/api';
 const proxyUrl = process.env.HTTP_PROXY || process.env.http_proxy;
 const httpAgent = proxyUrl ? new HttpProxyAgent(proxyUrl) : undefined;
 
-console.log('🔧 Configuration réseau:', {
+console.log('Configuration réseau:', {
     proxy: proxyUrl || 'Aucun proxy détecté',
     apiBaseUrl: API_BASE_URL
 });
@@ -27,7 +27,7 @@ const apiClient = axios.create({
 // Intercepteur pour logger les requêtes
 apiClient.interceptors.request.use(
     (config) => {
-        console.log(`🔄 API Request: ${config.method.toUpperCase()} ${config.url}`);
+        console.log(`API Request: ${config.method.toUpperCase()} ${config.url}`);
         return config;
     },
     (error) => {
@@ -39,7 +39,7 @@ apiClient.interceptors.request.use(
 // Intercepteur pour logger les réponses
 apiClient.interceptors.response.use(
     (response) => {
-        console.log(`✅ API Response: ${response.config.url} - Status: ${response.status}`);
+        console.log(`API Response: ${response.config.url} - Status: ${response.status}`);
         return response;
     },
     (error) => {
