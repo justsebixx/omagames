@@ -1,18 +1,18 @@
-[gd_scene load_steps=49 format=3 uid="uid://vj10416vmusb"]
+[gd_scene load_steps=49 format=3 uid="uid://crv8o452pvire"]
 
-[ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="1_fpaqa"]
-[ext_resource type="Script" uid="uid://buir617626qia" path="res://scripts/actualite.gd" id="1_wfc14"]
-[ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="2_wfc14"]
-[ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="3_beq4g"]
-[ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="4_ta5og"]
-[ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="5_5ifp6"]
-[ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="6_yxyp6"]
-[ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="7_17bky"]
-[ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="8_ot46a"]
-[ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="9_ps4k3"]
-[ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/LogoAccueilHover.png" id="10_2wr4r"]
-[ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="11_ivmd6"]
-[ext_resource type="Texture2D" uid="uid://bgap02r2dqkfo" path="res://assets/shoppingcart.png" id="12_uiy0s"]
+[ext_resource type="Script" uid="uid://buir617626qia" path="res://scripts/actualite.gd" id="1_gulsk"]
+[ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="2_x278y"]
+[ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="3_0an73"]
+[ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="4_gxtd8"]
+[ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="5_pcpjy"]
+[ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="6_4ww5x"]
+[ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="7_ijej1"]
+[ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="8_y5mtg"]
+[ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="9_5p8x7"]
+[ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="10_dsojo"]
+[ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/LogoAccueilHover.png" id="11_0ga3q"]
+[ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="12_b3xg2"]
+[ext_resource type="Texture2D" uid="uid://bgap02r2dqkfo" path="res://assets/shoppingcart.png" id="13_jeof4"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qm35r"]
 bg_color = Color(0, 0, 0, 1)
@@ -361,7 +361,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_wfc14")
+script = ExtResource("1_gulsk")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="."]
 layout_mode = 1
@@ -388,7 +388,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_yb7p5")
 [node name="Logo" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(70, 110)
 scale = Vector2(0.19166993, 0.18458983)
-texture = ExtResource("1_fpaqa")
+texture = ExtResource("2_x278y")
 
 [node name="LabelActualites" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -403,7 +403,7 @@ text = "Actualités"
 position = Vector2(178.99997, 592.0324)
 rotation = 3.1415927
 scale = Vector2(0.5390646, -1.1389403)
-texture = ExtResource("2_wfc14")
+texture = ExtResource("3_0an73")
 
 [node name="LineEditRechercher" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -474,27 +474,27 @@ text = "Actualités"
 [node name="LogoAccueil" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(19.000002, 276)
 scale = Vector2(0.8, 0.807)
-texture = ExtResource("3_beq4g")
+texture = ExtResource("4_gxtd8")
 
 [node name="LogoBoutique" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(20.000004, 334)
 scale = Vector2(0.8, 0.8)
-texture = ExtResource("4_ta5og")
+texture = ExtResource("5_pcpjy")
 
 [node name="LogoJeux" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(20.000002, 391.40002)
 scale = Vector2(0.7999999, 0.77036947)
-texture = ExtResource("5_5ifp6")
+texture = ExtResource("6_4ww5x")
 
 [node name="LogoOffresdujour" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(18.6, 447.8)
 scale = Vector2(0.73333323, 0.74146223)
-texture = ExtResource("6_yxyp6")
+texture = ExtResource("7_ijej1")
 
 [node name="LogoActualités" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(21.000002, 504.00003)
 scale = Vector2(0.8, 0.8)
-texture = ExtResource("7_17bky")
+texture = ExtResource("8_y5mtg")
 
 [node name="ButtonParamètres" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -509,7 +509,7 @@ text = "Paramètres"
 
 [node name="LogoParamètres" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(21, 606)
-texture = ExtResource("8_ot46a")
+texture = ExtResource("9_5p8x7")
 
 [node name="TextureButtonProfil" type="TextureButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -518,8 +518,8 @@ offset_top = 32.000004
 offset_right = 1114.5001
 offset_bottom = 170.0
 scale = Vector2(0.8, 0.8)
-texture_normal = ExtResource("9_ps4k3")
-texture_hover = ExtResource("10_2wr4r")
+texture_normal = ExtResource("10_dsojo")
+texture_hover = ExtResource("11_0ga3q")
 script = SubResource("GDScript_b2r2y")
 
 [node name="ButtonAmis" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
@@ -537,7 +537,7 @@ text = "          Amis"
 
 [node name="LogoAmis" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(872, 90)
-texture = ExtResource("11_ivmd6")
+texture = ExtResource("12_b3xg2")
 
 [node name="ButtonPanier" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -555,4 +555,4 @@ text = "          Panier"
 [node name="Shoppingcart" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(732, 91)
 scale = Vector2(0.079724476, 0.08685446)
-texture = ExtResource("12_uiy0s")
+texture = ExtResource("13_jeof4")

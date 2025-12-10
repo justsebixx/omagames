@@ -125,11 +125,22 @@ func _on_inscription_reponse(succes: bool, data) -> void:
 		
 		ApiClient.set_auth_token(Global.auth_token)
 		
-		Global.clear_inscription_data()
-		
-		afficher_succes("Compte créé ! Bienvenue " + Global.username)
-		await get_tree().create_timer(1.0).timeout
-		get_tree().change_scene_to_file(HOME_SCENE)
+		# Créer le joueur avec le pseudo de la page 2
+		var pseudo = Global.inscription_pseudo if Global.inscription_pseudo != "" else Global.username
+		print("📝 Création du joueur avec pseudo: ", pseudo)
+		ApiClient.creer_joueur(pseudo, Global.user_id, func(player_succes, player_data):
+			if player_succes:
+				print("✅ Joueur créé avec succès")
+				ApiClient.joueur_actuel = player_data
+			else:
+				print("❌ Erreur lors de la création du joueur: ", player_data)
+			
+			Global.clear_inscription_data()
+			
+			afficher_succes("Compte créé ! Bienvenue " + Global.username)
+			await get_tree().create_timer(1.0).timeout
+			get_tree().change_scene_to_file(HOME_SCENE)
+		)
 	elif succes:
 		Global.clear_inscription_data()
 		afficher_succes("Compte créé ! Connectez-vous maintenant")
