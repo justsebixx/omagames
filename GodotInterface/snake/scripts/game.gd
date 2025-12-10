@@ -2,17 +2,14 @@ extends Node2D
 
 const TAILLE_CELLULE = 40
 
-# Tailles de base pour le mode solo
 const COLONNES_BASE = 20
 const LIGNES_BASE = 15
 
-# Variables dynamiques pour la grille
 var colonnes: int = COLONNES_BASE
 var lignes: int = LIGNES_BASE
 var largeur_jeu: int = colonnes * TAILLE_CELLULE
 var hauteur_jeu: int = lignes * TAILLE_CELLULE
 
-# Offset pour centrer la map
 var offset_x: float = 0.0
 var offset_y: float = 0.0
 
@@ -49,7 +46,7 @@ var item_manager: Node
 var round_manager: Node
 var multiplayer_manager: Node
 
-# Taille de la fenêtre (à ajuster selon votre projet)
+# traille de la fenêtre
 const FENETRE_LARGEUR = 1152
 const FENETRE_HAUTEUR = 648
 
@@ -80,48 +77,39 @@ func _ready():
 	initialiser_jeu()
 
 func calculer_taille_map():
-	# Calculer le nombre de joueurs
 	var nb_joueurs = 1
 	
 	if Global.mode_jeu == "multi":
 		nb_joueurs = 2
 	elif Global.mode_jeu == "en_ligne":
-		# En mode en ligne, on compte les autres joueurs + soi-même
 		nb_joueurs = 1 + multiplayer_manager.autres_joueurs.size()
-		# Minimum 2 joueurs pour le multijoueur
 		nb_joueurs = max(2, nb_joueurs)
 	
-	# Ajuster la taille en fonction du nombre de joueurs
 	match nb_joueurs:
 		1:
-			colonnes = COLONNES_BASE  # 20
-			lignes = LIGNES_BASE  # 15
+			colonnes = COLONNES_BASE 
+			lignes = LIGNES_BASE 
 		2:
-			colonnes = COLONNES_BASE + 5  # 25
-			lignes = LIGNES_BASE + 3  # 18
+			colonnes = COLONNES_BASE + 5  
+			lignes = LIGNES_BASE + 3 
 		3:
-			colonnes = COLONNES_BASE + 10  # 30
-			lignes = LIGNES_BASE + 5  # 20
+			colonnes = COLONNES_BASE + 10  
+			lignes = LIGNES_BASE + 5  
 		_:
-			# 4 joueurs ou plus
-			colonnes = COLONNES_BASE + 15  # 35
-			lignes = LIGNES_BASE + 7  # 22
+			colonnes = COLONNES_BASE + 15  
+			lignes = LIGNES_BASE + 7  
 	
-	# Mettre à jour les dimensions calculées
 	largeur_jeu = colonnes * TAILLE_CELLULE
 	hauteur_jeu = lignes * TAILLE_CELLULE
 
 func calculer_offset_centrage():
-	# Obtenir la taille de la fenêtre
 	var taille_fenetre = get_viewport().get_visible_rect().size
 	if taille_fenetre.x <= 0 or taille_fenetre.y <= 0:
 		taille_fenetre = Vector2(FENETRE_LARGEUR, FENETRE_HAUTEUR)
 	
-	# Calculer l'offset pour centrer la map
 	offset_x = (taille_fenetre.x - largeur_jeu) / 2.0
 	offset_y = (taille_fenetre.y - hauteur_jeu) / 2.0
 	
-	# S'assurer que les offsets ne sont pas négatifs
 	offset_x = max(0, offset_x)
 	offset_y = max(0, offset_y)
 
@@ -187,19 +175,11 @@ func initialiser_jeu():
 	score = 0
 	score2 = 0
 	
-	# Calculer la taille de la map en fonction du mode de jeu
 	calculer_taille_map()
-	
-	# Calculer l'offset pour centrer la map
 	calculer_offset_centrage()
-	
-	# Mettre à jour les dimensions dans item_manager
 	item_manager.set_dimensions(colonnes, lignes)
-	
-	# Mettre à jour les dimensions dans snake_renderer
 	snake_renderer.set_offset(offset_x, offset_y)
 	
-	# Positionner les serpents en fonction de la taille de la map
 	var centre_y = int(lignes / 2)
 	serpent = [Vector2(6, centre_y), Vector2(5, centre_y), Vector2(4, centre_y)]
 	direction = Vector2.RIGHT
@@ -409,7 +389,6 @@ func afficher_ecran_fin_partie():
 	round_manager.masquer_labels()
 
 func _draw():
-	# Dessiner la grille avec l'offset de centrage
 	for x in range(colonnes):
 		for y in range(lignes):
 			var couleur = COULEUR_CLAIRE if (x + y) % 2 == 0 else COULEUR_FONCEE
