@@ -12,6 +12,9 @@ var session_id: String = ""
 var player_id: String = ""
 var player_name: String = ""
 var is_host: bool = false
+var ping_timer: Timer = null
+var last_ping_time: float = 0.0
+const PING_INTERVAL: float = 15.0  # Envoyer un ping toutes les 15 secondes
 
 # Signaux pour communiquer avec le jeu
 signal ws_connected()
@@ -36,6 +39,11 @@ signal game_finish(data: Dictionary)
 
 func _ready():
 	set_process(false)
+	# Créer un timer pour les pings réguliers
+	ping_timer = Timer.new()
+	ping_timer.wait_time = PING_INTERVAL
+	ping_timer.timeout.connect(_send_ping)
+	add_child(ping_timer)
 
 func _process(_delta):
 	if socket:
@@ -77,6 +85,8 @@ func connect_to_server():
 	
 	if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		connected = true
+		ping_timer.start()  # Démarrer le timer de ping
+		last_ping_time = Time.get_ticks_msec() / 1000.0
 		print("[WebSocket] Connecte!")
 		emit_signal("ws_connected")
 		return true
@@ -89,6 +99,8 @@ func disconnect_from_server():
 		socket.close()
 		connected = false
 		set_process(false)
+	if ping_timer:
+		ping_timer.stop()
 	print("[WebSocket] Deconnecte")
 
 func _on_message_received(message: String):
@@ -157,6 +169,15 @@ func _on_message_received(message: String):
 		_:
 			print("[WebSocket] Type de message inconnu: ", msg_type)
 
+func _send_ping():
+	# Envoyer un message léger pour maintenir la connexion active
+	if connected and socket and socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		var current_time = Time.get_ticks_msec() / 1000.0
+		if current_time - last_ping_time >= PING_INTERVAL:
+			_send_message("/app/ping", {"timestamp": Time.get_ticks_msec()})
+			last_ping_time = current_time
+			print("[WebSocket] Ping envoye")
+
 func _send_message(destination: String, payload: Dictionary):
 	if not connected or not socket:
 		print("[WebSocket] Non connecte, impossible d envoyer")
@@ -168,7 +189,9 @@ func _send_message(destination: String, payload: Dictionary):
 	}
 	var json_str = JSON.stringify(message)
 	socket.send_text(json_str)
-	print("[WebSocket] Envoye: ", json_str)
+	# Ne pas logger les pings pour éviter le spam
+	if not destination.contains("/ping"):
+		print("[WebSocket] Envoye: ", json_str)
 
 # ==================== ACTIONS ROOM ====================
 
