@@ -288,7 +288,7 @@ const deleteCart = async (id) => {
 // ==================== Connection Admin ====================
 
 const adminLogin = async (email, password) => {
-    const response = await apiClient.post(`/admin/login?email=${email}&password=${password}`, { email, password });
+    const response = await apiClient.post(`/admin/login`, { email, password });
     return response.data;
 }
 

@@ -63,11 +63,15 @@ const register = async (req, res, next) => {
 const requestLoginCode = async (req, res, next) => {
     try {
         const { email, password } = req.body;
+        
+        console.log('Tentative de connexion:', { email, passwordLength: password?.length });
 
         let user;
         try {
             user = await adminLogin(email, password);
+            console.log('Réponse API:', user);
         } catch (loginError) {
+            console.error('Erreur API:', loginError.response?.data || loginError.message);
             throw new AppError('Email ou mot de passe incorrect', 401);
         }
 
