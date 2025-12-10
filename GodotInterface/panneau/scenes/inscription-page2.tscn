@@ -1,0 +1,212 @@
+[gd_scene load_steps=15 format=3 uid="uid://byjcpteyy8w1m"]
+
+[ext_resource type="Script" path="res://scripts/inscription_page_2.gd" id="1_17dwv"]
+[ext_resource type="Texture2D" uid="uid://chpuqf3dwsooy" path="res://assets/fond1.jpg" id="2_17dwv"]
+[ext_resource type="Texture2D" uid="uid://duudy5ru8xxpp" path="res://assets/logo2.png" id="3_js0u4"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_js0u4"]
+bg_color = Color(0.08235294, 0.08235294, 0.12156863, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.43137255, 0.7529412, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.62352943)
+shadow_size = 1
+shadow_offset = Vector2(0.5, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_js0u4"]
+font_size = 30
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_brddc"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0isl6"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_color = Color(0.8, 0.8, 0.8, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ttm1b"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2ebv2"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_okfj3"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_color = Color(0.8, 0.8, 0.8, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0dvjx"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5lgpp"]
+bg_color = Color(0.2, 0.20392157, 0.21960784, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d7n1w"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gx887"]
+content_margin_left = 16.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="InscriptionPage2" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_17dwv")
+
+[node name="Fond" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_17dwv")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="connexionFrame" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -368.0
+offset_top = 164.0
+offset_right = 361.0
+offset_bottom = 552.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_js0u4")
+
+[node name="LabelInscription" type="Label" parent="connexionFrame"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -94.0
+offset_top = 47.0
+offset_right = 94.0
+offset_bottom = 89.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 25
+text = "INSCRIPTION"
+label_settings = SubResource("LabelSettings_js0u4")
+
+[node name="LabelPseudo" type="Label" parent="connexionFrame"]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 152.0
+offset_right = 185.0
+offset_bottom = 175.0
+text = "Pseudo"
+
+[node name="ButtonSuivant" type="Button" parent="connexionFrame"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 395.0
+offset_top = -69.0
+offset_right = 669.0
+offset_bottom = -33.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_brddc")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_0isl6")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ttm1b")
+theme_override_styles/focus = SubResource("StyleBoxFlat_2ebv2")
+text = "Suivant"
+
+[node name="ButtonRetour" type="Button" parent="connexionFrame"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = -69.0
+offset_right = 334.0
+offset_bottom = -33.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_brddc")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_okfj3")
+theme_override_styles/hover = SubResource("StyleBoxFlat_0dvjx")
+theme_override_styles/focus = SubResource("StyleBoxFlat_5lgpp")
+text = "Retour"
+
+[node name="LineEditPseudo" type="LineEdit" parent="connexionFrame"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 176.0
+offset_right = 334.0
+offset_bottom = 212.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_placeholder_color = Color(0, 0, 0, 0.6)
+theme_override_colors/caret_color = Color(0, 0, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_d7n1w")
+theme_override_styles/focus = SubResource("StyleBoxFlat_gx887")
+placeholder_text = "Guest0123456789"
+caret_blink = true
+
+[node name="LabelErreur" type="Label" parent="connexionFrame"]
+layout_mode = 0
+offset_left = 398.0
+offset_top = 293.0
+offset_right = 666.0
+offset_bottom = 316.0
+
+[node name="Logo2" type="Sprite2D" parent="."]
+position = Vector2(564, 96.5)
+scale = Vector2(0.2304688, 0.21777342)
+texture = ExtResource("3_js0u4")

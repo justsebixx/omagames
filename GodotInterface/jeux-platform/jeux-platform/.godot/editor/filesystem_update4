@@ -1,0 +1,4 @@
+res://scripts/multiplayer_manager.gd
+res://scripts/remote_player.gd
+res://scripts/websocket_client_platform.gd
+res://scripts/finish_zone.gd

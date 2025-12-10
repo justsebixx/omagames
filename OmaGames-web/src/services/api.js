@@ -161,6 +161,30 @@ export const login = async (email, password) => {
     return response.data;
 };
 
+// Authentification Admin
+export const loginAdmin = async (email, password) => {
+    const response = await api.post('/auth/admin/login', { email, password });
+    if (response.data?.data?.token) {
+        localStorage.setItem('token', response.data.data.token);
+        localStorage.setItem('user', JSON.stringify(response.data.data));
+        localStorage.setItem('userRole', response.data.data.role); // "ADMIN"
+        localStorage.setItem('adminRole', response.data.data.adminRole); // "SUPER_ADMIN", etc.
+    }
+    return response.data;
+};
+
+// Vérifier si l'utilisateur est admin
+export const isAdmin = () => {
+    return localStorage.getItem('userRole') === 'ADMIN';
+};
+
+// Vérifier si l'utilisateur a un rôle admin spécifique
+export const hasAdminRole = (requiredRole) => {
+    const adminRole = localStorage.getItem('adminRole');
+    if (adminRole === 'SUPER_ADMIN') return true; // SUPER_ADMIN a tous les droits
+    return adminRole === requiredRole;
+};
+
 // Code de vérification
 export const requestLoginCode = async (email, password) => {
     const response = await api.post('/auth/request-code', { email, password });
