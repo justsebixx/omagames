@@ -74,19 +74,33 @@ public class RawWebSocketHandler extends TextWebSocketHandler {
     }
 
     private void routeMessage(WebSocketSession session, String destination, Map<String, Object> payload) {
-        if (destination.contains(roomPath)) {
-            try {
-                routeRoomMessage(session, destination, payload);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+        try {
+            if (destination.contains("/ping")) {
+                // Répondre au ping pour maintenir la connexion active
+                if (session.isOpen()) {
+                    Map<String, Object> pong = new HashMap<>();
+                    pong.put("type", "pong");
+                    pong.put("timestamp", System.currentTimeMillis());
+                    session.sendMessage(new TextMessage(objectMapper.writeValueAsString(pong)));
+                }
+                return;
             }
-        } else if (destination.contains(gamePath)) {
-            routeGameMessage(destination, payload);
-        } else {
-            try {
+            
+            if (destination.contains(roomPath)) {
+                routeRoomMessage(session, destination, payload);
+            } else if (destination.contains(gamePath)) {
+                routeGameMessage(destination, payload);
+            } else {
                 sendError(session, "Destination inconnue: " + destination);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+            }
+        } catch (Exception e) {
+            logger.error("Erreur lors du routage du message: {}", e.getMessage(), e);
+            try {
+                if (session.isOpen()) {
+                    sendError(session, "Erreur serveur: " + e.getMessage());
+                }
+            } catch (IOException ex) {
+                logger.error("Impossible d'envoyer l'erreur au client: {}", ex.getMessage());
             }
         }
     }
@@ -277,13 +291,28 @@ public class RawWebSocketHandler extends TextWebSocketHandler {
             return;
         }
 
-        for (WebSocketSession s : sessions) {
+        // Créer une copie pour éviter ConcurrentModificationException
+        List<WebSocketSession> sessionsList = new ArrayList<>(sessions);
+        
+        for (WebSocketSession s : sessionsList) {
             if (s.isOpen()) {
                 try {
-                    s.sendMessage(new TextMessage(jsonMessage));
+                    synchronized (s) {
+                        s.sendMessage(new TextMessage(jsonMessage));
+                    }
                 } catch (IOException e) {
-                    logger.error("Erreur envoi: {}", e.getMessage());
+                    logger.error("Erreur envoi au client {}: {}", s.getId(), e.getMessage());
+                    // Retirer la session problématique
+                    sessions.remove(s);
+                    try {
+                        s.close();
+                    } catch (IOException ex) {
+                        logger.error("Erreur fermeture session: {}", ex.getMessage());
+                    }
                 }
+            } else {
+                // Nettoyer les sessions fermées
+                sessions.remove(s);
             }
         }
     }

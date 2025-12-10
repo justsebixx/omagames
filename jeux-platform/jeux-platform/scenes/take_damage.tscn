@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3 uid="uid://bo5unulae4so0"]
+
+[ext_resource type="Script" uid="uid://c0ndlpqqrvnas" path="res://scripts/take_damage.gd" id="1_dfump"]
+
+[node name="TakeDamage" type="Area2D"]
+collision_mask = 2
+script = ExtResource("1_dfump")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 3.0
+one_shot = true
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

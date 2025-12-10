@@ -1,0 +1,124 @@
+[gd_scene load_steps=7 format=3 uid="uid://hgy0k2wmfk3k"]
+
+[ext_resource type="Texture2D" uid="uid://d26el3lbt5r3v" path="res://assets/sprites/slime_purple.png" id="1_6dwl2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m0u7j"]
+atlas = ExtResource("1_6dwl2")
+region = Rect2(0, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_55a6m"]
+atlas = ExtResource("1_6dwl2")
+region = Rect2(24, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_57r2d"]
+atlas = ExtResource("1_6dwl2")
+region = Rect2(48, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wapxn"]
+atlas = ExtResource("1_6dwl2")
+region = Rect2(72, 24, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_i6khk"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_57r2d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_57r2d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wapxn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_55a6m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0u7j")
+}],
+"loop": true,
+"name": &"default",
+"speed": 10.0
+}]
+
+[node name="slimered" type="Node2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_i6khk")
+autoplay = "default"
+frame_progress = 0.060988154

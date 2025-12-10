@@ -5,7 +5,7 @@ import Layout from "./layouts/Layout";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import LearnMore from "./pages/LearnMore";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
+import PrivacyPolicy from "./pages/PrivacyPage";
 import LegalNotice from "./pages/LegalNotice";
 import Shop from "./pages/Shop";
 import Login from "./pages/Login";

@@ -1,12 +1,13 @@
-const express = require('express');
-const cors = require('cors');
+// IMPORTANT: Charger dotenv EN PREMIER avant tous les autres imports
 const dotenv = require('dotenv');
 const path = require('path');
+dotenv.config({ path: path.join(__dirname, '../../.env') });
+
+// Maintenant on peut importer les autres modules qui utilisent process.env
+const express = require('express');
+const cors = require('cors');
 const axios = require('axios');
 const { testConnection } = require('./services/apiService');
-
-// Chargelement variables d'environnement
-dotenv.config({ path: path.join(__dirname, '../../.env') });
 
 // Création application Express
 const app = express();
