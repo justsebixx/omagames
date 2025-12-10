@@ -248,9 +248,9 @@
     text-decoration: none;
     font-size: 15px;
     font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    display: block;
+    text-align: center;
+    padding: 8px 12px;
     transition: all var(--transition-fast);
 }
 

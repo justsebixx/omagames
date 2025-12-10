@@ -273,7 +273,6 @@ export const getPlayerGameStats = async (playerId) => {
 // Classement d'un jeu
 export const getLeaderboard = async (gameId) => {
     try {
-        console.log(`Récupération du classement pour gameId: ${gameId}`);
 
         // Récupérer les joueurs
         const response = await api.get(`/stats/dashboard/leaderboard/${gameId}?size=2147483647`);
@@ -282,11 +281,9 @@ export const getLeaderboard = async (gameId) => {
         const leaderboardArray = payload?.content || payload?.leaderboard || payload;
 
         if (Array.isArray(leaderboardArray)) {
-            console.log(`${leaderboardArray.length} joueurs dans le classement pour ${gameId}`);
             return leaderboardArray;
         }
 
-        console.log(`0 joueurs dans le classement pour ${gameId}`);
         return [];
     } catch (error) {
         console.error(`Erreur leaderboard pour ${gameId}:`, error);

@@ -57,17 +57,9 @@ export default function RankingContent() {
         try {
             const game = GAMES.find(g => g.id === selectedGame);
             const gameId = game ? game.gameId : '1';
-
-            console.log('Chargement du classement pour:', selectedGame, 'gameId:', gameId);
             const leaderboard = await getLeaderboard(gameId);
-            console.log('Classement reçu:', leaderboard);
 
             const formattedRankings = leaderboard.map((entry, index) => {
-                if (index === 0) {
-                    console.log('Premier entry complet:', entry);
-                    console.log('Toutes les clés:', Object.keys(entry || {}));
-                }
-
                 const playerId = entry.playerId || entry.player_id || entry.pgs_player_id;
                 const username = entry.username || entry.player?.p_username || 'Joueur inconnu';
                 const usertag = entry.usertag || entry.player?.p_usertag || '';

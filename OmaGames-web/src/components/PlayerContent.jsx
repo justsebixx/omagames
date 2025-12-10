@@ -46,14 +46,12 @@ export default function PlayerContent() {
             const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(paramValue);
 
             if (isUUID) {
-                console.log('UserId détecté dans le path:', paramValue);
                 const fetchPlayer = async () => {
                     try {
                         setLoading(true);
                         setError(null);
 
                         const userPlayerResponse = await getUserbyPlayer(paramValue);
-                        console.log('Réponse getUserbyPlayer:', userPlayerResponse);
 
                         const playerData = userPlayerResponse?.data || userPlayerResponse;
 
@@ -64,7 +62,6 @@ export default function PlayerContent() {
                         }
 
                         if (playerData?.p_username) {
-                            console.log('Username trouvé:', playerData.p_username);
                             setSearchQuery(playerData.p_username);
                         } else {
                             console.error('Pas de username dans playerData');
@@ -78,7 +75,6 @@ export default function PlayerContent() {
                 };
                 fetchPlayer();
             } else {
-                console.log('Username détecté dans le path:', paramValue);
                 setLoading(true);
                 setSearchQuery(decodeURIComponent(paramValue));
             }
@@ -113,10 +109,8 @@ export default function PlayerContent() {
                 if (playerData) {
                     setPlayer(playerData);
                     setEditedPlayer(playerData);
-                    console.log('Player chargé:', playerData);
                     try {
                         const statsData = await getPlayerGameStats(playerData.player_id);
-                        console.log('Stats reçues de l\'API:', statsData);
                         setStats(statsData);
                     } catch (errStats) {
                         console.error('Erreur lors du chargement des stats:', errStats);

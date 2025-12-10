@@ -26,11 +26,8 @@ const apiClient = axios.create({
 
 const API_ADMIN_TOKEN = process.env.API_ADMIN_TOKEN;
 
-if (API_ADMIN_TOKEN) {
-    console.log('Token admin chargé (longueur:', API_ADMIN_TOKEN.length, 'caractères)');
-} else {
+if (!API_ADMIN_TOKEN)
     console.warn('API_ADMIN_TOKEN non défini - les appels API authentifiés échoueront');
-}
 
 apiClient.interceptors.request.use(
     (config) => {
