@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
 	if not is_ready:
 		return
 	
-	# Ignorer les positions invalides (0, 0)
+	# Ne pas bouger si on n'a pas encore reçu de position valide
 	if target_position == Vector2.ZERO:
 		return
 	
@@ -60,13 +60,10 @@ func setup(p_player_id: String, p_player_name: String):
 		name_label.text = p_player_name
 
 func update_state(pos: Vector2, vel: Vector2, anim: String, flip_h: bool):
-	# Ignorer les positions invalides
-	if pos == Vector2.ZERO:
-		return
-	
 	# Première mise à jour : téléporter directement
 	if target_position == Vector2.ZERO:
 		position = pos
+		print("[RemotePlayer] Première position reçue pour ", remote_player_name, ": ", pos)
 	
 	target_position = pos
 	target_velocity = vel

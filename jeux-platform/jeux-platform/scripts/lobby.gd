@@ -310,7 +310,6 @@ func _verifier_tous_prets():
 	if tous_prets and nb_joueurs >= 2:
 		game_starting = true
 		status_label.text = "Tous les joueurs sont prêts! Lancement dans 1.5s..."
-		MultiplayerManager.game_start_time = Time.get_unix_time_from_system() + 1.5
 		_lancer_partie()
 	else:
 		status_label.text = str(ready_count) + "/" + str(nb_joueurs) + " joueur(s) prêt(s). En attente..."
