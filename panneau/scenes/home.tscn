@@ -1,4 +1,4 @@
-[gd_scene load_steps=53 format=3 uid="uid://vj10416vmusb"]
+[gd_scene load_steps=54 format=3 uid="uid://vj10416vmusb"]
 
 [ext_resource type="Script" uid="uid://c3p83yi0a6te1" path="res://scripts/home.gd" id="1_gi00y"]
 [ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="2_gi00y"]
@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="12_jdxxw"]
 [ext_resource type="Texture2D" uid="uid://bgap02r2dqkfo" path="res://assets/shoppingcart.png" id="14_gi00y"]
 [ext_resource type="Texture2D" uid="uid://bukfkmsxvfu2t" path="res://assets/snaketeaser.jpg" id="14_rpgsi"]
+[ext_resource type="Texture2D" uid="uid://chpuqf3dwsooy" path="res://assets/fond1.jpg" id="15_fond"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qm35r"]
 bg_color = Color(0, 0, 0, 1)
