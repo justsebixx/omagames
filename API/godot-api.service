@@ -1,0 +1,22 @@
+[Unit]
+Description=Godot API Spring Boot Application
+After=syslog.target network.target postgresql.service
+
+[Service]
+User=godot-api
+Group=godot-api
+
+SuccessExitStatus=143
+
+WorkingDirectory=/opt/godot-api
+ExecStart=/usr/bin/java -jar /opt/godot-api/api-springboot-1.0.0.jar
+
+Restart=always
+RestartSec=10
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=godot-api
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+# Environment files with sensitive data
+API/.env.example
+API/.env
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
