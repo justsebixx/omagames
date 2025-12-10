@@ -1,16 +1,12 @@
 const { getAllGames, getGameById, createGame, updateGame, deleteGame } = require('../services/apiService');
 const { AppError, asyncHandler } = require('../middlewares/errorHandler');
 
-/**
- * Récupérer tous les jeux
- */
+// Récupérer tous les jeux
 const getAllProducts = asyncHandler(async (req, res) => {
     const { page = 1, limit = 10, search = '' } = req.query;
 
-    // Récupérer tous les jeux depuis l'API
     let games = await getAllGames();
 
-    // Recherche par nom
     if (search) {
         games = games.filter(game =>
             game.name?.toLowerCase().includes(search.toLowerCase()) ||
@@ -18,27 +14,24 @@ const getAllProducts = asyncHandler(async (req, res) => {
         );
     }
 
-    // Pagination
     const total = games.length;
     const startIndex = (page - 1) * limit;
-    const endIndex = startIndex + parseInt(limit);
+    const endIndex = startIndex + Number.parseInt(limit);
     const paginatedGames = games.slice(startIndex, endIndex);
 
     res.json({
         success: true,
         data: paginatedGames,
         pagination: {
-            page: parseInt(page),
-            limit: parseInt(limit),
+            page: Number.parseInt(page),
+            limit: Number.parseInt(limit),
             total,
             pages: Math.ceil(total / limit)
         }
     });
 });
 
-/**
- * Récupérer un jeu par ID
- */
+// Jeu par ID
 const getProductById = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
@@ -54,9 +47,7 @@ const getProductById = asyncHandler(async (req, res) => {
     });
 });
 
-/**
- * Créer un nouveau jeu
- */
+// Créer un nouveau jeu
 const createProduct = asyncHandler(async (req, res) => {
     const { name, description } = req.body;
 
@@ -73,9 +64,7 @@ const createProduct = asyncHandler(async (req, res) => {
     });
 });
 
-/**
- * Mettre à jour un jeu
- */
+// Mettre à jour un jeu
 const updateProduct = asyncHandler(async (req, res) => {
     const { id } = req.params;
     const { name, description } = req.body;
@@ -93,9 +82,7 @@ const updateProduct = asyncHandler(async (req, res) => {
     });
 });
 
-/**
- * Supprimer un jeu
- */
+// Supprimer un jeu
 const deleteProduct = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
@@ -107,13 +94,9 @@ const deleteProduct = asyncHandler(async (req, res) => {
     });
 });
 
-/**
- * Récupérer les catégories de jeux
- */
+// Catégories de jeux
 const getCategories = asyncHandler(async (req, res) => {
     const games = await getAllGames();
-
-    // Extraire les catégories uniques (si disponibles dans l'API)
     const categories = [...new Set(games.map(g => g.category).filter(Boolean))];
 
     res.json({
@@ -122,12 +105,9 @@ const getCategories = asyncHandler(async (req, res) => {
     });
 });
 
-/**
- * Statistiques des jeux
- */
+// Statistiques des jeux
 const getProductStats = asyncHandler(async (req, res) => {
     const games = await getAllGames();
-
     const stats = {
         total_games: games.length
     };

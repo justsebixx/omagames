@@ -1,6 +1,4 @@
-/**
- * Middleware de gestion des erreurs centralisé
- */
+// Middleware de gestion des erreurs centralisé
 
 class AppError extends Error {
     constructor(message, statusCode) {
@@ -14,9 +12,7 @@ class AppError extends Error {
 const errorHandler = (err, req, res, next) => {
     let error = { ...err };
     error.message = err.message;
-
-    // Log de l'erreur
-    console.error('❌ Erreur:', err);
+    console.error('Erreur:', err);
 
     // Erreur de validation PostgreSQL
     if (err.code === '23505') {

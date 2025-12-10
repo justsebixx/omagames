@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import logo from "../assets/Logo.png";
 import fondConnexion from "../assets/fond.jpg";
 import { Link } from "react-router-dom";
-import { login } from "../services/api";
+import { requestLoginCode } from "../services/api";
 
 export default function Login() {
     const [email, setEmail] = useState("");
@@ -11,6 +11,13 @@ export default function Login() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
+
+    useEffect(() => {
+        if (location.state?.message) {
+            setError(location.state.message);
+        }
+    }, [location.state]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -18,16 +25,22 @@ export default function Login() {
         setLoading(true);
 
         try {
-            // Appel à l'API de connexion
-            const data = await login(email, password);
+            const data = await requestLoginCode(email, password);
 
-            console.log("Connexion réussie:", data);
+            console.log("Code envoyé:", data);
 
-            // Redirection vers le dashboard
-            navigate("/dashboard");
+            if (data.debug?.code) {
+                alert(`MODE DEBUG: Votre code est ${data.debug.code}\n\nConfigurer EMAIL_USER et EMAIL_PASS dans le fichier .env pour recevoir les codes par email.`);
+            }
+
+            navigate("/verify-2fa", { state: { email, debugCode: data.debug?.code } });
         } catch (err) {
             console.error("Erreur de connexion:", err);
-            setError(err.response?.data?.error || "Identifiant ou mot de passe incorrect");
+            setError(
+                err.response?.data?.error ||
+                err.response?.data?.message ||
+                "Identifiant ou mot de passe incorrect"
+            );
         } finally {
             setLoading(false);
         }
@@ -38,20 +51,15 @@ export default function Login() {
             <img className="login-background" src={fondConnexion} alt="" />
 
             <div className="login-content">
-                <img className="login-logo" src={logo} alt="OmaGames" />
 
                 <div className="login-card">
                     <h1 className="login-title">Connexion</h1>
+                    <p className="login-security-info">
+                        Connexion sécurisée avec code par email
+                    </p>
 
                     {error && (
-                        <div style={{
-                            padding: '10px',
-                            marginBottom: '15px',
-                            backgroundColor: '#ff000020',
-                            border: '1px solid #ff0000',
-                            borderRadius: '5px',
-                            color: '#ff0000'
-                        }}>
+                        <div className="login-error">
                             {error}
                         </div>
                     )}
@@ -90,7 +98,7 @@ export default function Login() {
                                 className="btn-primary"
                                 disabled={loading}
                             >
-                                {loading ? "Connexion..." : "Se connecter"}
+                                {loading ? "Envoi du code..." : "Envoyer le code"}
                             </button>
                         </div>
                     </form>

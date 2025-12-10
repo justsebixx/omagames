@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      context: ./back
+      dockerfile: Dockerfile
+    container_name: omagames-backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - omagames-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: omagames-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - omagames-network
+
+networks:
+  omagames-network:
+    driver: bridge

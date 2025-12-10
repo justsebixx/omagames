@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-// Configuration de l'API
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://87.106.90.220:8080/api';
+// Configuration appels API
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 const api = axios.create({
     baseURL: API_BASE_URL,
@@ -11,7 +11,27 @@ const api = axios.create({
     }
 });
 
-// Intercepteur Token
+// Instance appels Spring Boot Actuator
+const SPRING_BOOT_URL = import.meta.env.VITE_SPRING_BOOT_URL || 'http://87.106.90.220:8080';
+const actuatorApi = axios.create({
+    baseURL: SPRING_BOOT_URL,
+    timeout: 10000,
+    headers: {
+        'Content-Type': 'application/json'
+    }
+});
+
+// Intercepteur Token pour actuatorApi
+actuatorApi.interceptors.request.use(
+    (config) => {
+        const token = localStorage.getItem('token');
+        if (token) config.headers.Authorization = `Bearer ${token}`;
+        return config;
+    },
+    (error) => Promise.reject(error)
+);
+
+// Intercepteur Token pour api
 api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('token');
@@ -32,17 +52,28 @@ api.interceptors.response.use(
     }
 );
 
+// Récupérer tous les utilisateurs
+export const getAllUsers = async (page = 1, limit = 10) => {
+    try {
+        const response = await api.get(`/utilisateurs`);
+        return response.data;
+    } catch (error) {
+        console.error('Erreur lors de la récupération des utilisateurs:', error);
+        throw error;
+    }
+};
+
 // ================ NORMALISATION DES DONNÉES JAVA ================
 
 function normalizePlayer(p) {
     if (!p) return null;
     const item = Array.isArray(p) ? p[0] : p;
-    
-    // Sécurité si l'objet est vide
+
     if (!item || (!item.player_id && !item.playerId && !item.id)) return null;
 
     return {
         player_id: item.player_id || item.playerId || item.id,
+        user_id: item.user_id || item.userId,
         p_username: item.p_username || item.username || item.login || item.name,
         p_usertag: item.p_usertag || item.userTag || item.usertag,
         p_creationdate: item.p_creationdate || item.creationDate,
@@ -53,25 +84,19 @@ function normalizePlayer(p) {
 
 const normalizeStat = (s) => {
     if (!s) return null;
-    
+
     const gamePlayed = Number(s.gamePlayed ?? s.gameplayed ?? s.pgs_gameplayed ?? s.gamesPlayed ?? 0) || 0;
     const wins = Number(s.wins ?? s.pgs_win ?? 0) || 0;
     const losses = Number(s.losses ?? s.pgs_lose ?? s.lose ?? 0) || 0;
-    
-    // --- GESTION DES IDs (Basée sur vos classes Java) ---
-    // Java: private UUID playerId; -> JSON: "playerId"
-    // Java: private String gameId; -> JSON: "gameId"
-    
+
     let gameId = s.gameId ?? s.pgs_game_id ?? s.game_id ?? '';
     let pgsPlayerId = s.playerId ?? s.player_id ?? s.pgs_player_id ?? s.userId;
 
-    // Fallback au cas où un jour vous passez en @EmbeddedId (clé composite imbriquée)
     if (s.id && typeof s.id === 'object') {
         if (!pgsPlayerId) pgsPlayerId = s.id.playerId || s.id.player_id;
         if (!gameId) gameId = s.id.gameId || s.id.game_id;
     }
-    
-    // Fallback objet player imbriqué
+
     if (!pgsPlayerId && s.player) {
         pgsPlayerId = s.player.id || s.player.playerId;
     }
@@ -81,10 +106,9 @@ const normalizeStat = (s) => {
     if (typeof s.timePlayed === 'number') timePlayedSec = s.timePlayed;
     else if (typeof s.pgs_timeplayed === 'number') timePlayedSec = s.pgs_timeplayed;
     else if (typeof s.pgs_timeplayed_seconds === 'number') timePlayedSec = s.pgs_timeplayed_seconds;
-    
+
     return {
         ...s,
-        // On standardise tout ici pour le Frontend
         pgs_player_id: pgsPlayerId,
         pgs_gameplayed: gamePlayed,
         pgs_win: wins,
@@ -95,36 +119,39 @@ const normalizeStat = (s) => {
     };
 };
 
-// ================ APPELS API ================
-
-// --- Produits ---
-export const getAllProducts = async (page = 1, limit = 10) => {
-    const response = await api.get(`/products?page=${page}&limit=${limit}`);
-    return response.data;
-};
-export const getProductById = async (id) => {
-    const response = await api.get(`/products/${id}`);
-    return response.data;
-};
-export const searchProducts = async (searchTerm, filters = {}) => {
-    const params = new URLSearchParams({ search: searchTerm, ...filters });
-    const response = await api.get(`/products/search?${params}`);
-    return response.data;
-};
-export const createProduct = async (productData) => {
-    const response = await api.post('/products', productData);
-    return response.data;
-};
-export const updateProduct = async (id, productData) => {
-    const response = await api.put(`/products/${id}`, productData);
-    return response.data;
-};
-export const deleteProduct = async (id) => {
-    const response = await api.delete(`/products/${id}`);
-    return response.data;
+export const getUserbyPlayer = async (userId) => {
+    try {
+        const response = await api.get(`/players/user/${userId}`);
+        return response.data;
+    } catch (error) {
+        console.error('Erreur lors de la récupération de l\'utilisateur:', error);
+        throw error;
+    }
 };
 
-// --- Auth ---
+// Modifier un utilisateur
+export const updateUser = async (userId, userData) => {
+    try {
+        const response = await api.put(`/utilisateurs/${userId}`, userData);
+        return response.data;
+    } catch (error) {
+        console.error('Erreur lors de la modification de l\'utilisateur:', error);
+        throw error;
+    }
+};
+
+// Supprimer un utilisateur
+export const deleteUser = async (userId) => {
+    try {
+        const response = await api.delete(`/utilisateurs/${userId}`);
+        return response.data;
+    } catch (error) {
+        console.error('Erreur lors de la suppression de l\'utilisateur:', error);
+        throw error;
+    }
+};
+
+// Authentification
 export const login = async (email, password) => {
     const response = await api.post('/auth/login', { email, password });
     if (response.data.token) {
@@ -133,6 +160,23 @@ export const login = async (email, password) => {
     }
     return response.data;
 };
+
+// Code de vérification
+export const requestLoginCode = async (email, password) => {
+    const response = await api.post('/auth/request-code', { email, password });
+    return response.data;
+};
+
+// Vérification code et connexion
+export const verifyLoginCode = async (email, code) => {
+    const response = await api.post('/auth/verify-code', { email, code });
+    if (response.data.token) {
+        localStorage.setItem('token', response.data.token);
+        localStorage.setItem('user', JSON.stringify(response.data.user));
+    }
+    return response.data;
+};
+
 export const register = async (userData) => {
     const response = await api.post('/auth/register', userData);
     return response.data;
@@ -147,65 +191,291 @@ export const checkHealth = async () => {
     return response.data;
 };
 
-// --- Joueurs ---
+// Joueurs
 export const getPlayerByUsername = async (username) => {
     const response = await api.get(`/players/username/${encodeURIComponent(username)}`);
+    return normalizePlayer(response.data?.data || response.data);
+};
+export const getPlayerById = async (playerId) => {
+    const response = await api.get(`/players/${encodeURIComponent(playerId)}`);
+    if (!response.data) {
+        console.warn('Aucune donnée reçue pour playerId:', playerId);
+        return null;
+    }
     return normalizePlayer(response.data.data || response.data);
 };
 export const getPlayerByUsertag = async (usertag) => {
     const response = await api.get(`/players/usertag/${encodeURIComponent(usertag)}`);
-    return normalizePlayer(response.data.data || response.data);
+    return normalizePlayer(response.data?.data || response.data);
 };
 export const updatePlayer = async (id, data) => {
     return api.put(`/players/${id}`, data);
 };
-export const deletePlayer = async (id) => {
-    return api.delete(`/players/${id}`);
+export const deletePlayer = async (playerId, userId) => {
+    await api.delete(`/players/${playerId}`);
+    await api.delete(`/utilisateurs/${userId}`);
 };
 
-// ================ STATS & CLASSEMENT (CORRIGÉ) ================
+// Récupérer les joueurs
+export const getAllPlayers = async () => {
+    try {
+        const response = await api.get('/players');
+        const payload = response.data;
+        const list = Array.isArray(payload) ? payload : (payload ? [payload] : []);
+        return list.map(normalizePlayer).filter(p => p !== null);
+    } catch (error) {
+        console.error('Erreur lors de la récupération de tous les joueurs:', error);
+        return [];
+    }
+};
 
-// Récupère les stats personnelles d'un joueur
+// ================ STATS & CLASSEMENT ================
+
+// Statistiques d'un joueur
 export const getPlayerGameStats = async (playerId) => {
     try {
         const response = await api.get(`/stats/player/${playerId}`);
         const payload = response.data && response.data.data ? response.data.data : response.data;
         const list = Array.isArray(payload) ? payload : (payload ? [payload] : []);
-        return list.map(normalizeStat).filter(s => s !== null);
+        const normalized = list.map(normalizeStat).filter(s => s !== null);
+
+        return normalized;
     } catch (error) {
+        console.error('Erreur lors de la récupération des stats:', error);
         return [];
     }
 };
 
-// CLASSEMENT : On utilise la route standard et on trie en JS
-// car la route /leaderboard du serveur renvoie 500
+// Classement d'un jeu
 export const getLeaderboard = async (gameId) => {
     try {
-        // Appel à /stats/game/{gameId} (List<PlayerGameStats>)
-        const response = await api.get(`/stats/game/${encodeURIComponent(gameId)}`);
-        
-        const payload = response.data && response.data.data ? response.data.data : response.data;
-        const list = Array.isArray(payload) ? payload : [];
-        
-        // Normalisation
-        const normalizedList = list.map(normalizeStat).filter(s => s !== null);
+        console.log(`Récupération du classement pour gameId: ${gameId}`);
 
-        // TRI MANUEL : Victoires décroissantes, puis parties jouées
-        normalizedList.sort((a, b) => {
-            if (b.pgs_win !== a.pgs_win) return b.pgs_win - a.pgs_win;
-            return b.pgs_gameplayed - a.pgs_gameplayed;
-        });
+        // Récupérer les joueurs
+        const response = await api.get(`/stats/dashboard/leaderboard/${gameId}?size=2147483647`);
+        const payload = response.data?.data || response.data;
 
-        return normalizedList;
+        const leaderboardArray = payload?.content || payload?.leaderboard || payload;
+
+        if (Array.isArray(leaderboardArray)) {
+            console.log(`${leaderboardArray.length} joueurs dans le classement pour ${gameId}`);
+            return leaderboardArray;
+        }
+
+        console.log(`0 joueurs dans le classement pour ${gameId}`);
+        return [];
     } catch (error) {
-        console.warn(`Erreur leaderboard pour ${gameId}:`, error);
+        console.error(`Erreur leaderboard pour ${gameId}:`, error);
         return [];
     }
 };
 
-// Fonction fallback
 export const getAllPlayerGameStats = async () => {
-    return []; 
+    return [];
+};
+
+// ================ SERVICE MAINTENANCE ================
+
+export const maintenanceService = {
+    getSystemStatus: async () => {
+        try {
+            const healthResponse = await api.get('/actuator/health');
+            const health = healthResponse.data;
+
+            const components = {
+                api: {
+                    status: 'healthy',
+                    uptime: 0,
+                    version: '1.0.0',
+                    responseTime: 0
+                },
+                redis: {
+                    status: health?.components?.redis?.status === 'UP' ? 'healthy' : 'down',
+                    uptime: health?.components?.redis?.details?.uptime || 0,
+                    memoryUsed: health?.components?.redis?.details?.memory?.used || 0,
+                    connections: health?.components?.redis?.details?.connections?.active || 0,
+                    keys: health?.components?.redis?.details?.keys?.total || 0,
+                    hitRate: 0,
+                    hits: 0,
+                    misses: 0,
+                    opsPerSec: 0
+                },
+                postgresql: {
+                    status: health?.components?.db?.status === 'UP' ? 'healthy' : 'down',
+                    uptime: health?.components?.db?.details?.uptime || 0,
+                    version: health?.components?.db?.details?.database || health?.components?.db?.details?.version || 'PostgreSQL',
+                    activeConnections: 0,
+                    databaseSize: health?.components?.db?.details?.size || 0,
+                    activeQueries: 0,
+                    avgQueryTime: 0,
+                    transactionsPerSec: 0,
+                    deadlocks: 0
+                },
+                springboot: {
+                    status: health?.status === 'UP' ? 'healthy' : 'down',
+                    uptime: 0,
+                    version: '3.2.0',
+                    activeThreads: 0,
+                    memoryUsed: 0,
+                    responseTime: 0
+                }
+            };
+
+            try {
+                const [jvmMemory, jvmMemoryMax, jvmThreads, uptime, systemCpu, processCpu, hikariConnections] = await Promise.all([
+                    api.get('/actuator/metrics/jvm.memory.used').catch(() => null),
+                    api.get('/actuator/metrics/jvm.memory.max').catch(() => null),
+                    api.get('/actuator/metrics/jvm.threads.live').catch(() => null),
+                    api.get('/actuator/metrics/process.uptime').catch(() => null),
+                    api.get('/actuator/metrics/system.cpu.usage').catch(() => null),
+                    api.get('/actuator/metrics/process.cpu.usage').catch(() => null),
+                    api.get('/actuator/metrics/hikaricp.connections.active').catch(() => null)
+                ]);
+
+                // Spring Boot
+                if (jvmMemory?.data?.measurements?.[0]) {
+                    components.springboot.memoryUsed = jvmMemory.data.measurements[0].value;
+                }
+                if (jvmThreads?.data?.measurements?.[0]) {
+                    components.springboot.activeThreads = Math.round(jvmThreads.data.measurements[0].value);
+                }
+                if (uptime?.data?.measurements?.[0]) {
+                    components.springboot.uptime = Math.round(uptime.data.measurements[0].value);
+                }
+
+                // PostgreSQL
+                if (hikariConnections?.data?.measurements?.[0]) {
+                    components.postgresql.activeConnections = Math.round(hikariConnections.data.measurements[0].value);
+                }
+
+                // Redis Cache              
+                const cpuUsage = systemCpu?.data?.measurements?.[0]?.value || processCpu?.data?.measurements?.[0]?.value || 0;
+
+                // CPU usage
+                const cpuPercent = Math.round(cpuUsage * 100);
+
+                // Memory usage
+                const memUsed = jvmMemory?.data?.measurements?.[0]?.value || 0;
+                const memMax = jvmMemoryMax?.data?.measurements?.[0]?.value || 0;
+                const memPercent = memMax > 0 ? Math.round((memUsed / memMax) * 100) : 0;
+
+                const metrics = {
+                    cpu: {
+                        usage: cpuPercent,
+                        cores: navigator.hardwareConcurrency || 0
+                    },
+                    memory: {
+                        total: memMax,
+                        used: memUsed,
+                        free: memMax - memUsed,
+                        usagePercent: memPercent
+                    },
+                    uptime: components.springboot.uptime,
+                    requests: {
+                        total: 0,
+                        perMinute: 0,
+                        successRate: 100,
+                        avgResponseTime: 0,
+                        errors4xx: 0,
+                        errors5xx: 0
+                    }
+                };
+
+                const performance = {
+                    cpu: metrics.cpu,
+                    memory: metrics.memory,
+                    redis: {
+                        hitRate: components.redis.hitRate,
+                        hits: components.redis.hits,
+                        misses: components.redis.misses,
+                        opsPerSec: 0
+                    },
+                    postgresql: {
+                        activeQueries: 0,
+                        avgQueryTime: 0,
+                        transactionsPerSec: 0,
+                        deadlocks: 0
+                    }
+                };
+
+                // Déterminer l'état global
+                const allStatuses = Object.values(components).map(c => c.status);
+                const overallStatus = allStatuses.some(s => s === 'down' || s === 'error')
+                    ? 'error'
+                    : 'healthy';
+
+                // Générer des alertes
+                const alerts = [];
+                if (cpuPercent > 80) {
+                    alerts.push({
+                        severity: 'warning',
+                        title: 'Utilisation CPU élevée',
+                        message: `L'utilisation du CPU est de ${cpuPercent}%`,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                if (memPercent > 85) {
+                    alerts.push({
+                        severity: 'warning',
+                        title: 'Utilisation mémoire élevée',
+                        message: `La mémoire utilisée est de ${memPercent}%`,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+
+                return {
+                    overall: {
+                        status: overallStatus,
+                        timestamp: new Date().toISOString()
+                    },
+                    components,
+                    metrics,
+                    performance,
+                    alerts
+                };
+
+            } catch (err) {
+                console.error('Impossible de récupérer certaines métriques:', err);
+
+                // Retour par défaut en cas d'erreur
+                const allStatuses = Object.values(components).map(c => c.status);
+                const overallStatus = allStatuses.some(s => s === 'down' || s === 'error')
+                    ? 'error'
+                    : 'healthy';
+
+                return {
+                    overall: {
+                        status: overallStatus,
+                        timestamp: new Date().toISOString()
+                    },
+                    components,
+                    metrics: {
+                        cpu: { usage: 0, cores: 0 },
+                        memory: { total: 0, used: 0, free: 0, usagePercent: 0 },
+                        uptime: 0,
+                        requests: {
+                            total: 0,
+                            perMinute: 0,
+                            successRate: 100,
+                            avgResponseTime: 0,
+                            errors4xx: 0,
+                            errors5xx: 0
+                        }
+                    },
+                    performance: {
+                        cpu: { usage: 0, cores: 0 },
+                        memory: { total: 0, used: 0, free: 0, usagePercent: 0 },
+                        redis: { hitRate: 0, hits: 0, misses: 0, opsPerSec: 0 },
+                        postgresql: { activeQueries: 0, avgQueryTime: 0, transactionsPerSec: 0, deadlocks: 0 }
+                    },
+                    alerts: []
+                };
+            }
+        } catch (error) {
+            console.error('Erreur lors de la récupération du status système:', error);
+            throw error;
+        }
+    }
 };
 
 export default api;

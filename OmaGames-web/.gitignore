@@ -3,12 +3,12 @@ node_modules/
 package-lock.json
 
 # Environment Variables (SENSIBLE)
-.env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
-.env.example
+.env
+# .env.example doit être committé (sans secrets)
 
 # Logs
 logs/
@@ -50,3 +50,7 @@ desktop.ini
 .pnp.*
 .yarn-integrity
 coverage/
+
+sonar-project.properties
+.sonar_lock
+report-task.txt
