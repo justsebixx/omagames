@@ -1,0 +1,273 @@
+/* Ranking Content Styles */
+
+.ranking-content {
+    padding: 20px;
+}
+
+.ranking-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.ranking-header h2 {
+    color: #333;
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.game-selector {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.game-button {
+    padding: 12px 24px;
+    border: 2px solid #e0e0e0;
+    border-radius: var(--radius-md);
+    background: white;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    transition: all var(--transition-normal) ease;
+    color: var(--color-dashboard-dark);
+}
+
+.game-button:hover {
+    border-color: var(--color-info);
+    background: #f5f5f5;
+    transform: translateY(-2px);
+}
+
+.game-button.active {
+    border-color: var(--color-dashboard-dark);
+    background: #e3f2fd;
+    font-weight: 600;
+    box-shadow: 0 0 10px rgba(66, 153, 225, 0.5);
+}
+
+.ranking-table th.sortable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.ranking-table th.sortable:hover {
+    background: #ececec;
+}
+
+.game-icon {
+    font-size: 20px;
+}
+
+.ranking-table-container {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow-x: auto;
+}
+
+.ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+}
+
+.ranking-table thead {
+    background: #f5f5f5;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.ranking-table th {
+    padding: 15px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #555;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.ranking-table tbody tr {
+    border-bottom: 1px solid #f0f0f0;
+    transition: background var(--transition-fast) ease;
+}
+
+.ranking-table tbody tr:hover {
+    background: #fafafa;
+}
+
+.ranking-table td {
+    padding: 15px 12px;
+    color: #333;
+}
+
+.rank-cell {
+    font-weight: 600;
+    font-size: 18px;
+    width: 80px;
+}
+
+.rank-badge {
+    display: inline-block;
+    min-width: 40px;
+    text-align: center;
+}
+
+.rank-gold {
+    color: #FFD700;
+    font-size: 24px;
+}
+
+.rank-silver {
+    color: #C0C0C0;
+    font-size: 22px;
+}
+
+.rank-bronze {
+    color: #CD7F32;
+    font-size: 20px;
+}
+
+.player-cell {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.player-name {
+    font-weight: 500;
+    color: #333;
+}
+
+.player-tag {
+    color: #666;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+.wins-cell {
+    color: var(--color-success);
+    font-weight: 600;
+}
+
+.losses-cell {
+    color: var(--color-error);
+    font-weight: 600;
+}
+
+.winrate-cell {
+    min-width: 150px;
+}
+
+.winrate-bar-small {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.winrate-fill-small {
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: var(--radius-sm);
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+}
+
+.winrate-fill-small::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-success), #8BC34A);
+    border-radius: var(--radius-sm);
+    width: var(--winrate);
+}
+
+.winrate-text {
+    font-weight: 600;
+    font-size: 14px;
+    min-width: 45px;
+    color: #666;
+}
+
+.btn-view {
+    padding: 8px 16px;
+    background: var(--color-info);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-block;
+    transition: background var(--transition-fast) ease;
+}
+
+.btn-view:hover {
+    background: #1976D2;
+    transform: translateY(-1px);
+}
+
+.ranking-loading,
+.ranking-error,
+.ranking-empty {
+    text-align: center;
+    padding: 40px;
+    font-size: 18px;
+}
+
+.ranking-loading {
+    color: var(--color-info);
+}
+
+.ranking-error {
+    color: var(--color-error);
+}
+
+.ranking-empty {
+    color: #999;
+    font-size: 16px;
+}
+
+@media (max-width: 768px) {
+    .game-selector {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .game-button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .ranking-table-container {
+        padding: 10px;
+    }
+
+    .ranking-table {
+        font-size: 14px;
+    }
+
+    .ranking-table th,
+    .ranking-table td {
+        padding: 10px 8px;
+    }
+
+    .player-avatar-small {
+        width: 32px;
+        height: 32px;
+    }
+
+    .rank-cell {
+        font-size: 16px;
+    }
+}

@@ -1,0 +1,318 @@
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { getLeaderboard } from '../services/api';
+import { Link } from 'react-router-dom';
+
+// Jeux disponibles
+const GAMES = [
+    { id: 'snake', label: 'Snake', icon: '🐍', gameId: '1' },
+    { id: 'platformer3d', label: 'PlatFormer3D', icon: '🎮', gameId: '2' },
+    { id: 'playasatransformers', label: 'PlayAsATransformers', icon: '🤖', gameId: '3' }
+];
+
+export default function RankingContent() {
+    const [searchParams] = useSearchParams();
+    const gameParam = searchParams.get('game');
+
+    const [selectedGame, setSelectedGame] = useState(gameParam || 'snake');
+    const [rankings, setRankings] = useState([]);
+    const [allRankings, setAllRankings] = useState({});
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
+    const [sortBy, setSortBy] = useState('wins');
+    const [sortOrder, setSortOrder] = useState('desc');
+
+    useEffect(() => {
+        if (gameParam && gameParam !== selectedGame) {
+            setSelectedGame(gameParam);
+        }
+    }, [gameParam]);
+
+    useEffect(() => {
+        loadAllRankings();
+    }, []);
+
+    useEffect(() => {
+        loadRankings();
+    }, [selectedGame]);
+
+    const loadAllRankings = async () => {
+        try {
+            const allRankingsData = {};
+
+            for (const game of GAMES) {
+                const leaderboard = await getLeaderboard(game.gameId);
+                allRankingsData[game.gameId] = leaderboard;
+            }
+
+            setAllRankings(allRankingsData);
+        } catch (err) {
+            console.error('Erreur chargement de tous les classements:', err);
+        }
+    };
+
+    const loadRankings = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const game = GAMES.find(g => g.id === selectedGame);
+            const gameId = game ? game.gameId : '1';
+
+            console.log('Chargement du classement pour:', selectedGame, 'gameId:', gameId);
+            const leaderboard = await getLeaderboard(gameId);
+            console.log('Classement reçu:', leaderboard);
+
+            const formattedRankings = leaderboard.map((entry, index) => {
+                if (index === 0) {
+                    console.log('Premier entry complet:', entry);
+                    console.log('Toutes les clés:', Object.keys(entry || {}));
+                }
+
+                const playerId = entry.playerId || entry.player_id || entry.pgs_player_id;
+                const username = entry.username || entry.player?.p_username || 'Joueur inconnu';
+                const usertag = entry.usertag || entry.player?.p_usertag || '';
+
+                const userId = entry.userId || entry.user_id || entry.player?.user_id || null;
+
+                const gameRanks = {};
+                GAMES.forEach(game => {
+                    const gameLeaderboard = allRankings[game.gameId] || [];
+                    const rankIndex = gameLeaderboard.findIndex(e =>
+                        String(e.playerId || e.player_id || e.pgs_player_id) === String(playerId)
+                    );
+                    if (rankIndex !== -1) {
+                        gameRanks[game.id] = rankIndex + 1;
+                    }
+                });
+
+                return {
+                    rank: entry.rankPosition || index + 1,
+                    playerId: playerId,
+                    userId: userId,
+                    username: username,
+                    usertag: usertag,
+                    gamesPlayed: entry.gamesPlayed || entry.pgs_gameplayed || 0,
+                    wins: entry.wins || entry.pgs_win || 0,
+                    losses: entry.losses || entry.pgs_lose || 0,
+                    winRate: entry.winRate || (entry.pgs_gameplayed > 0
+                        ? ((entry.pgs_win / entry.pgs_gameplayed) * 100).toFixed(1)
+                        : 0),
+                    timePlayed: entry.timePlayed || entry.pgs_timeplayed_seconds || 0,
+                    gameRanks: gameRanks
+                };
+            });
+
+            setRankings(formattedRankings);
+        } catch (err) {
+            console.error('Erreur chargement classement:', err);
+            setError('Impossible de charger le classement');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const sortedRankings = [...rankings].sort((a, b) => {
+        let comparison = 0;
+
+        switch (sortBy) {
+            case 'wins':
+                comparison = b.wins - a.wins || b.gamesPlayed - a.gamesPlayed;
+                break;
+            case 'losses':
+                comparison = b.losses - a.losses || b.gamesPlayed - a.gamesPlayed;
+                break;
+            case 'winRate':
+                comparison = Number.parseFloat(b.winRate) - Number.parseFloat(a.winRate) || b.wins - a.wins;
+                break;
+            case 'gamesPlayed':
+                comparison = b.gamesPlayed - a.gamesPlayed || b.wins - a.wins;
+                break;
+            case 'timePlayed':
+                comparison = b.timePlayed - a.timePlayed || b.wins - a.wins;
+                break;
+            default:
+                comparison = b.wins - a.wins;
+        }
+
+        return sortOrder === 'asc' ? -comparison : comparison;
+    }).slice(0, 100).map((player, index) => ({
+        ...player,
+        rank: index + 1
+    }));
+
+    const formatTime = (seconds) => {
+        if (!seconds) return "0h 0m";
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        return `${h}h ${m}m`;
+    };
+
+    const getRankMedal = (rank) => {
+        if (rank === 1) return '🥇';
+        if (rank === 2) return '🥈';
+        if (rank === 3) return '🥉';
+        return `#${rank}`;
+    };
+
+    const getRankClass = (rank) => {
+        if (rank === 1) return 'rank-gold';
+        if (rank === 2) return 'rank-silver';
+        if (rank === 3) return 'rank-bronze';
+        return '';
+    };
+
+    const handleSort = (column) => {
+        if (sortBy === column) {
+            setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc');
+        } else {
+            setSortBy(column);
+            setSortOrder('desc');
+        }
+    };
+
+    return (
+        <div className="dashboard-content">
+            <div className="content-wrapper">
+                <header className="content-header">
+                    <div>
+                        <h1>Classement général</h1>
+                        <p>Top 100 des meilleurs joueurs par jeu</p>
+                    </div>
+                </header>
+
+                {/* Sélecteur de jeu */}
+                <div className="game-selector">
+                    {GAMES.map(game => {
+                        const isActive = selectedGame === game.id;
+                        return (
+                            <button
+                                key={game.id}
+                                onClick={() => setSelectedGame(game.id)}
+                                className={`game-button ${isActive ? 'active' : ''}`}
+                            >
+                                <span className="game-icon">{game.icon}</span>
+                                <span>{game.label}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {/* Contenu */}
+                {loading && (
+                    <div className="content-placeholder">
+                        <div className="placeholder-center">
+                            <p className="loading-message">Chargement du classement...</p>
+                        </div>
+                    </div>
+                )}
+
+                {error && !loading && (
+                    <div className="content-placeholder">
+                        <div className="placeholder-center">
+                            <p className="error-message">{error}</p>
+                        </div>
+                    </div>
+                )}
+
+                {!loading && !error && rankings.length === 0 && (
+                    <div className="content-placeholder">
+                        <div className="placeholder-center">
+                            <p className="placeholder-text">Aucun joueur dans ce classement</p>
+                        </div>
+                    </div>
+                )}
+
+                {!loading && !error && rankings.length > 0 && (
+                    <div className="ranking-table-container">
+                        <table className="ranking-table">
+                            <thead>
+                                <tr>
+                                    <th>Rang</th>
+                                    <th>Joueur</th>
+                                    <th
+                                        className={`sortable ${sortBy === 'gamesPlayed' ? 'active' : ''}`}
+                                        onClick={() => handleSort('gamesPlayed')}
+                                    >
+                                        Parties {sortBy === 'gamesPlayed' && (sortOrder === 'desc' ? '↑' : '↓')}
+                                    </th>
+                                    <th
+                                        className={`sortable ${sortBy === 'wins' ? 'active' : ''}`}
+                                        onClick={() => handleSort('wins')}
+                                    >
+                                        Victoires {sortBy === 'wins' && (sortOrder === 'desc' ? '↑' : '↓')}
+                                    </th>
+                                    <th
+                                        className={`sortable ${sortBy === 'losses' ? 'active' : ''}`}
+                                        onClick={() => handleSort('losses')}
+                                    >
+                                        Défaites {sortBy === 'losses' && (sortOrder === 'desc' ? '↓' : '↑')}
+                                    </th>
+                                    <th
+                                        className={`sortable ${sortBy === 'winRate' ? 'active' : ''}`}
+                                        onClick={() => handleSort('winRate')}
+                                    >
+                                        Win Rate {sortBy === 'winRate' && (sortOrder === 'desc' ? '↑' : '↓')}
+                                    </th>
+                                    <th
+                                        className={`sortable ${sortBy === 'timePlayed' ? 'active' : ''}`}
+                                        onClick={() => handleSort('timePlayed')}
+                                    >
+                                        Temps de jeu {sortBy === 'timePlayed' && (sortOrder === 'desc' ? '↑' : '↓')}
+                                    </th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {sortedRankings.map((player) => (
+                                    <tr key={player.playerId} className={getRankClass(player.rank)}>
+                                        <td className="rank-cell">
+                                            <span className="rank-badge">{getRankMedal(player.rank)}</span>
+                                        </td>
+                                        <td className="player-cell">
+                                            <div className="player-info">
+                                                <div className="player-avatar-small">
+                                                    {player.username.charAt(0).toUpperCase()}
+                                                </div>
+                                                <div>
+                                                    <div className="player-name">{player.username}</div>
+                                                    <div className="player-tag">{player.usertag}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{player.gamesPlayed}</td>
+                                        <td className="wins-cell">{player.wins}</td>
+                                        <td className="losses-cell">{player.losses}</td>
+                                        <td>
+                                            <div className="winrate-cell">
+                                                <span className="winrate-text">{player.winRate}%</span>
+                                            </div>
+                                        </td>
+                                        <td>{formatTime(player.timePlayed)}</td>
+                                        <td>
+                                            {player.username && player.username !== 'Joueur inconnu' ? (
+                                                <Link
+                                                    key={`link-${player.playerId}`}
+                                                    to={`/dashboard/player/${encodeURIComponent(player.username)}`}
+                                                    className="player-link"
+                                                    reloadDocument
+                                                >
+                                                    Voir le profil joueur →
+                                                </Link>
+                                            ) : (
+                                                <p>Non renseigné</p>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+
+                <div className="content-actions">
+                    <button className="btn-primary" onClick={loadRankings}>Actualiser</button>
+                </div>
+            </div>
+        </div>
+    );
+}

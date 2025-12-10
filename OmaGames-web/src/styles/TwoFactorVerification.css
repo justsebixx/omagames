@@ -1,0 +1,92 @@
+/* Two Factor Verification Styles */
+
+.verification-info {
+    text-align: center;
+    color: #4a5568;
+    margin-bottom: 20px;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.verification-info strong {
+    color: #2d3748;
+    font-weight: 600;
+}
+
+.verification-error {
+    padding: 10px;
+    margin-bottom: 15px;
+    background-color: #ff000020;
+    color: #c53030;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.verification-code-input {
+    text-align: center;
+    font-size: 24px;
+    letter-spacing: 8px;
+    font-family: monospace;
+}
+
+.btn-submit {
+    transition: opacity var(--transition-fast), cursor var(--transition-fast);
+}
+
+.btn-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.verification-resend {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.verification-resend-text {
+    color: #718096;
+    margin-bottom: 10px;
+}
+
+.verification-countdown {
+    color: #a0aec0;
+}
+
+.btn-resend {
+    background: none;
+    border: none;
+    color: #4299e1;
+    cursor: pointer;
+    text-decoration: underline;
+    font-size: 14px;
+    transition: opacity var(--transition-fast);
+}
+
+.btn-resend:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.btn-resend:hover:not(:disabled) {
+    color: #2b6cb0;
+}
+
+.verification-back {
+    margin-top: 30px;
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.verification-back-link {
+    color: #4299e1;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color var(--transition-fast);
+}
+
+.verification-back-link:hover {
+    color: #2b6cb0;
+}

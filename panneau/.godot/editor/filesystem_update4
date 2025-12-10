@@ -1,0 +1,13 @@
+res://scripts/actualite.gd
+res://scripts/amis.gd
+res://scripts/boutique.gd
+res://scripts/connexion.gd
+res://scripts/home.gd
+res://scripts/inscription.gd
+res://scripts/inscription_page_2.gd
+res://scripts/inscription_page_3.gd
+res://scripts/liste_jeux.gd
+res://scripts/modification_utilisateur.gd
+res://scripts/panier.gd
+res://scripts/parametres.gd
+res://scripts/profil_joueur.gd

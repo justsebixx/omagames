@@ -1,0 +1,153 @@
+[gd_scene load_steps=9 format=3 uid="uid://menu"]
+
+[ext_resource type="Script" uid="uid://brbk8sg051xvr" path="res://scripts/menu.gd" id="1_menu"]
+[ext_resource type="FontFile" uid="uid://bgc12ubcx1svu" path="res://fonts/Crushed.ttf" id="2_con2f"]
+[ext_resource type="Texture2D" uid="uid://2ljlgnf7ul7w" path="res://assets/MenuSnake.png" id="3_mhnvy"]
+[ext_resource type="Texture2D" uid="uid://bt03hirl1mdb8" path="res://assets/etiquette_snake.png" id="4_mhnvy"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4ytvr"]
+bg_color = Color(0.51279217, 0.6652081, 7.70092e-07, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_g3eks"]
+font = ExtResource("2_con2f")
+font_size = 110
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mhnvy"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4ytvr"]
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 43.0
+offset_right = 1924.0
+offset_bottom = 1123.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_4ytvr")
+
+[node name="LabelJeuSnake" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 694.0
+offset_top = 61.0
+offset_right = 1286.0
+offset_bottom = 254.0
+text = "SNAKE"
+label_settings = SubResource("LabelSettings_g3eks")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MenuSnake" type="Sprite2D" parent="Panel"]
+position = Vector2(413, 98)
+scale = Vector2(1.0449102, 1)
+texture = ExtResource("3_mhnvy")
+
+[node name="MenuSnake2" type="Sprite2D" parent="Panel"]
+position = Vector2(1556, 99)
+texture = ExtResource("3_mhnvy")
+flip_h = true
+
+[node name="ButtonJouer" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 654.0
+offset_top = 437.0
+offset_right = 1329.0
+offset_bottom = 520.0
+text = "JOUER"
+
+[node name="ButtonParamètres" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 655.0
+offset_top = 578.0
+offset_right = 1330.0
+offset_bottom = 661.0
+text = "PARAMETRES"
+
+[node name="ButtonQuitter" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 654.0
+offset_top = 714.0
+offset_right = 1329.0
+offset_bottom = 797.0
+text = "QUITTER"
+
+[node name="EtiquetteSnake" type="Sprite2D" parent="."]
+position = Vector2(991.00006, 360.00003)
+scale = Vector2(1.0373693, 0.6635389)
+texture = ExtResource("4_mhnvy")
+
+[node name="PanelModes" type="Panel" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 1922.0
+offset_bottom = 1128.0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_mhnvy")
+
+[node name="ButtonSolo" type="Button" parent="PanelModes"]
+layout_mode = 0
+offset_left = 658.0
+offset_top = 481.0
+offset_right = 1333.0
+offset_bottom = 562.0
+text = "SOLO"
+
+[node name="ButtonMultilocal" type="Button" parent="PanelModes"]
+layout_mode = 0
+offset_left = 660.0
+offset_top = 622.0
+offset_right = 1335.0
+offset_bottom = 705.0
+text = "MULTIJOUEUR LOCAL"
+
+[node name="ButtonEnLigne" type="Button" parent="PanelModes"]
+layout_mode = 0
+offset_left = 659.0
+offset_top = 758.0
+offset_right = 1338.0
+offset_bottom = 841.0
+text = "MUTLIJOUEUR EN LIGNE"
+
+[node name="ButtonRetour" type="Button" parent="PanelModes"]
+layout_mode = 0
+offset_left = 665.0
+offset_top = 890.0
+offset_right = 1340.0
+offset_bottom = 971.0
+text = "RETOUR"
+
+[node name="PanelParametres" type="Panel" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_4ytvr")
+
+[node name="HSlider" type="HSlider" parent="PanelParametres"]
+layout_mode = 0
+offset_left = 694.0
+offset_top = 532.0
+offset_right = 1291.0
+offset_bottom = 789.0
+
+[node name="LabelSon" type="Label" parent="PanelParametres"]
+layout_mode = 0
+offset_left = 695.0
+offset_top = 621.0
+offset_right = 726.0
+offset_bottom = 645.0
+text = "Son"
+
+[node name="ButtonRetourParam" type="Button" parent="PanelParametres"]
+layout_mode = 0
+offset_left = 665.0
+offset_top = 890.0
+offset_right = 1340.0
+offset_bottom = 971.0
+text = "RETOUR"
