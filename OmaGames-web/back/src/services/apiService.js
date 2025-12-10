@@ -24,10 +24,23 @@ const apiClient = axios.create({
     proxy: false
 });
 
-// Intercepteur pour logger les requêtes
+const API_ADMIN_TOKEN = process.env.API_ADMIN_TOKEN;
+
+if (API_ADMIN_TOKEN) {
+    console.log('Token admin chargé (longueur:', API_ADMIN_TOKEN.length, 'caractères)');
+} else {
+    console.warn('API_ADMIN_TOKEN non défini - les appels API authentifiés échoueront');
+}
+
 apiClient.interceptors.request.use(
     (config) => {
         console.log(`API Request: ${config.method.toUpperCase()} ${config.url}`);
+        
+        if (API_ADMIN_TOKEN && !config.url.includes('/auth') && !config.url.includes('/actuator')) {
+            config.headers.Authorization = `Bearer ${API_ADMIN_TOKEN}`;
+            console.log('  → Token JWT ajouté');
+        }
+        
         return config;
     },
     (error) => {

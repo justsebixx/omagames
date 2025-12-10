@@ -38,6 +38,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                     "/api/auth/**",
+                    "/api/admin/login",
                     "/api/public/**",
                     "/api/sessions/**",
                     "/api/leaderboard/**",

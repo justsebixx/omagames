@@ -9,7 +9,6 @@ signal poison2_effect_ended
 
 const TAILLE_CELLULE = 40
 
-# Dimensions dynamiques (mises à jour par game.gd)
 var colonnes: int = 20
 var lignes: int = 15
 
