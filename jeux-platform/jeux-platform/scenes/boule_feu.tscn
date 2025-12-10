@@ -1,0 +1,58 @@
+[gd_scene load_steps=9 format=3 uid="uid://dr53nogqi6sqp"]
+
+[ext_resource type="Texture2D" uid="uid://ddd8efparv2us" path="res://assets/sprites/boulefeu-rem.png" id="1_crlh0"]
+[ext_resource type="PackedScene" uid="uid://bo5unulae4so0" path="res://scenes/take_damage.tscn" id="2_it60v"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vrwog"]
+atlas = ExtResource("1_crlh0")
+region = Rect2(0, 0, 249, 250)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_67u0c"]
+atlas = ExtResource("1_crlh0")
+region = Rect2(249, 0, 249, 250)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cppjq"]
+atlas = ExtResource("1_crlh0")
+region = Rect2(0, 250, 249, 250)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mrlw6"]
+atlas = ExtResource("1_crlh0")
+region = Rect2(249, 250, 249, 250)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hqa07"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vrwog")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_67u0c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cppjq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mrlw6")
+}],
+"loop": true,
+"name": &"default",
+"speed": 10.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_mgw6s"]
+radius = 2.0
+
+[node name="BouleFeu" type="Node2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(7.062501, 7.125)
+scale = Vector2(0.055722885, 0.047000002)
+sprite_frames = SubResource("SpriteFrames_hqa07")
+frame_progress = 0.4870762
+
+[node name="TakeDamage" parent="." instance=ExtResource("2_it60v")]
+position = Vector2(-64, -8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TakeDamage"]
+position = Vector2(67, 15)
+shape = SubResource("CircleShape2D_mgw6s")
