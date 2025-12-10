@@ -259,7 +259,7 @@ func send_player_update_full(position: Vector2, velocity: Vector2, animation: St
 		})
 
 # Envoie la position avec pièces, fruits, blocs ET plateformes (utilisé par l'hôte)
-func send_player_update_with_platforms(position: Vector2, velocity: Vector2, animation: String, flip_h: bool, is_on_floor: bool, coins_collected: Array, fruits_collected: Array, blocks_destroyed: Array, platforms: Array, game_time: float = 0.0):
+func send_player_update_with_platforms(position: Vector2, velocity: Vector2, animation: String, flip_h: bool, is_on_floor: bool, coins_collected: Array, fruits_collected: Array, blocks_destroyed: Array, platforms: Array):
 	if current_room_id != "":
 		var payload = {
 			"playerId": player_id,
@@ -276,9 +276,6 @@ func send_player_update_with_platforms(position: Vector2, velocity: Vector2, ani
 		# Ajouter les plateformes seulement si non vide
 		if platforms.size() > 0:
 			payload["platforms"] = platforms
-		# Ajouter le temps de jeu si on est l'hôte
-		if is_host and game_time > 0.0:
-			payload["gameTime"] = game_time
 		_send_message("/app/game/" + current_room_id + "/move", payload)
 
 # Signale que le joueur a pris des dégâts

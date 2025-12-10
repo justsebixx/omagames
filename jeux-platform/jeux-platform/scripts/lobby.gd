@@ -1,14 +1,14 @@
 extends Control
 
-# Script du lobby avec menu principal
-# Solo, Multijoueur, Paramètres
+# Script du lobby multijoueur
+# Approche décentralisée : chaque client vérifie si tous sont prêts et lance localement
 
 # Menus
 @onready var main_menu: VBoxContainer = $MainMenu
 @onready var multiplayer_menu: VBoxContainer = $MultiplayerMenu
 @onready var settings_menu: VBoxContainer = $SettingsMenu
 
-# Menu Multijoueur
+# Éléments du menu multijoueur
 @onready var room_id_input: LineEdit = $MultiplayerMenu/RoomIdInput
 @onready var player_name_input: LineEdit = $MultiplayerMenu/PlayerNameInput
 @onready var join_button: Button = $MultiplayerMenu/ButtonsContainer/JoinButton
@@ -18,19 +18,19 @@ extends Control
 @onready var status_label: Label = $MultiplayerMenu/StatusLabel
 @onready var players_list: VBoxContainer = $MultiplayerMenu/PlayersList
 
-# Menu Paramètres
+# Sliders paramètres
+@onready var master_slider: HSlider = $SettingsMenu/MasterContainer/MasterSlider
+@onready var master_value: Label = $SettingsMenu/MasterContainer/MasterValue
 @onready var music_slider: HSlider = $SettingsMenu/MusicContainer/MusicSlider
 @onready var music_value: Label = $SettingsMenu/MusicContainer/MusicValue
 @onready var sfx_slider: HSlider = $SettingsMenu/SFXContainer/SFXSlider
 @onready var sfx_value: Label = $SettingsMenu/SFXContainer/SFXValue
-@onready var master_slider: HSlider = $SettingsMenu/MasterContainer/MasterSlider
-@onready var master_value: Label = $SettingsMenu/MasterContainer/MasterValue
 
 var is_ready: bool = false
-var is_host: bool = false
+var is_host: bool = false  # True si c'est le créateur de la room
 var ready_count: int = 0
-var players_in_room: Array = []
-var game_starting: bool = false
+var players_in_room: Array = []  # Stocker les joueurs localement
+var game_starting: bool = false  # Empêche le lancement multiple
 
 func _ready():
 	# Connecter les signaux WebSocket
@@ -42,19 +42,60 @@ func _ready():
 	WebSocketClientPlatform.player_ready.connect(_on_player_ready)
 	WebSocketClientPlatform.players_list.connect(_on_players_list)
 	
-	# Afficher le menu principal
+	# Afficher le menu principal au démarrage
 	_show_main_menu()
 	
-	# Initialiser les sliders avec les valeurs actuelles
+	# Initialiser les paramètres audio
 	_init_audio_settings()
 
+# ==================== NAVIGATION ENTRE LES MENUS ====================
+
+func _show_main_menu():
+	main_menu.visible = true
+	multiplayer_menu.visible = false
+	settings_menu.visible = false
+
+func _show_multiplayer_menu():
+	main_menu.visible = false
+	multiplayer_menu.visible = true
+	settings_menu.visible = false
+	ready_button.visible = false
+	start_button.visible = false
+	status_label.text = "Entrez un nom et un ID de room"
+
+func _show_settings_menu():
+	main_menu.visible = false
+	multiplayer_menu.visible = false
+	settings_menu.visible = true
+	_init_audio_settings()
+
+# ==================== BOUTONS MENU PRINCIPAL ====================
+
+func _on_solo_button_pressed():
+	get_tree().change_scene_to_file("res://scenes/game.tscn")
+
+func _on_multiplayer_button_pressed():
+	_show_multiplayer_menu()
+
+func _on_settings_button_pressed():
+	_show_settings_menu()
+
+func _on_quit_button_pressed():
+	get_tree().quit()
+
+func _on_back_to_main_pressed():
+	if WebSocketClientPlatform.is_ws_connected():
+		WebSocketClientPlatform.leave_room()
+		WebSocketClientPlatform.disconnect_from_server()
+	_show_main_menu()
+
+# ==================== PARAMÈTRES AUDIO ====================
+
 func _init_audio_settings():
-	# Récupérer les index des bus audio
 	var master_idx = AudioServer.get_bus_index("Master")
 	var music_idx = AudioServer.get_bus_index("Music")
 	var sfx_idx = AudioServer.get_bus_index("SFX")
 	
-	# Initialiser avec les valeurs actuelles ou 100%
 	if master_idx >= 0:
 		master_slider.value = db_to_linear(AudioServer.get_bus_volume_db(master_idx)) * 100
 	else:
@@ -76,58 +117,6 @@ func _update_volume_labels():
 	master_value.text = str(int(master_slider.value)) + "%"
 	music_value.text = str(int(music_slider.value)) + "%"
 	sfx_value.text = str(int(sfx_slider.value)) + "%"
-
-# ==================== NAVIGATION MENUS ====================
-
-func _show_main_menu():
-	main_menu.visible = true
-	multiplayer_menu.visible = false
-	settings_menu.visible = false
-
-func _show_multiplayer_menu():
-	main_menu.visible = false
-	multiplayer_menu.visible = true
-	settings_menu.visible = false
-	
-	# Réinitialiser l'état du menu multijoueur
-	ready_button.visible = false
-	start_button.visible = false
-	join_button.disabled = false
-	create_button.disabled = false
-	status_label.text = "Entrez un nom et un ID de room"
-	is_ready = false
-	game_starting = false
-	players_in_room.clear()
-	_update_players_display()
-
-func _show_settings_menu():
-	main_menu.visible = false
-	multiplayer_menu.visible = false
-	settings_menu.visible = true
-
-# ==================== BOUTONS MENU PRINCIPAL ====================
-
-func _on_solo_button_pressed():
-	# Lancer le jeu en solo
-	get_tree().change_scene_to_file("res://scenes/game.tscn")
-
-func _on_multiplayer_button_pressed():
-	_show_multiplayer_menu()
-
-func _on_settings_button_pressed():
-	_show_settings_menu()
-
-func _on_quit_button_pressed():
-	get_tree().quit()
-
-func _on_back_to_main_pressed():
-	# Si on était connecté, se déconnecter
-	if WebSocketClientPlatform.is_ws_connected():
-		WebSocketClientPlatform.leave_room()
-		WebSocketClientPlatform.disconnect_from_server()
-	_show_main_menu()
-
-# ==================== PARAMÈTRES AUDIO ====================
 
 func _on_master_slider_changed(value: float):
 	var master_idx = AudioServer.get_bus_index("Master")
@@ -164,7 +153,7 @@ func _on_create_button_pressed():
 	var connected = await WebSocketClientPlatform.connect_to_server()
 	
 	if connected:
-		is_host = true
+		is_host = true  # On est le créateur
 		WebSocketClientPlatform.is_host = true
 		
 		var session_id = str(randi())
@@ -190,15 +179,18 @@ func _on_join_button_pressed():
 	join_button.disabled = true
 	create_button.disabled = true
 	
+	# Se connecter au serveur WebSocket
 	var connected = await WebSocketClientPlatform.connect_to_server()
 	
 	if connected:
-		is_host = false
+		is_host = false  # On rejoint, on n'est pas l'hôte
 		WebSocketClientPlatform.is_host = false
 		
+		# Générer un ID de session unique
 		var session_id = str(randi())
 		var player_id = str(randi())
 		
+		# Rejoindre la room
 		WebSocketClientPlatform.join_room(room_id, session_id, player_id, player_name)
 		status_label.text = "Connecté! En attente que l'hôte lance la partie..."
 		ready_button.visible = true
@@ -218,16 +210,8 @@ func _on_ready_button_pressed():
 		ready_button.text = "Prêt"
 		status_label.text = "Cliquez sur Prêt quand vous êtes prêt"
 	
+	# Vérifier si tout le monde est prêt après avoir changé notre statut
 	_verifier_tous_prets()
-
-func _on_start_button_pressed():
-	if is_host and not game_starting:
-		print("[Lobby] L'hôte force le lancement avec ", ready_count, " joueur(s) prêt(s)")
-		game_starting = true
-		status_label.text = "Lancement forcé par l'hôte..."
-		_lancer_partie()
-
-# ==================== WEBSOCKET CALLBACKS ====================
 
 func _on_ws_connected():
 	print("[Lobby] WebSocket connecté")
@@ -235,18 +219,17 @@ func _on_ws_connected():
 func _on_ws_disconnected():
 	status_label.text = "Déconnecté du serveur"
 	join_button.disabled = false
-	create_button.disabled = false
 	ready_button.visible = false
 
 func _on_ws_error(message: String):
 	status_label.text = "Erreur: " + message
 	join_button.disabled = false
-	create_button.disabled = false
 
 func _on_player_joined(data: Dictionary):
 	var player_name = data.get("playerName", "Inconnu")
 	status_label.text = player_name + " a rejoint la room"
 	
+	# Mettre à jour la liste locale des joueurs
 	if data.has("players"):
 		players_in_room = data.get("players", [])
 	
@@ -257,6 +240,7 @@ func _on_player_left(data: Dictionary):
 	var player_name = data.get("playerName", "Inconnu")
 	status_label.text = player_name + " a quitté la room"
 	
+	# Mettre à jour la liste locale des joueurs
 	if data.has("players"):
 		players_in_room = data.get("players", [])
 	
@@ -265,15 +249,17 @@ func _on_player_left(data: Dictionary):
 func _on_player_ready(data: Dictionary):
 	var player_name = data.get("playerName", "Inconnu")
 	var ready = data.get("isReady", false)
-	
+	print("[Lobby] Player ready: ", player_name, " -> ", ready)
 	if ready:
 		status_label.text = player_name + " est prêt!"
 	else:
 		status_label.text = player_name + " n'est plus prêt"
 	
+	# Mettre à jour le statut du joueur dans notre liste locale
 	if data.has("players"):
 		players_in_room = data.get("players", [])
 	else:
+		# Mettre à jour manuellement le joueur dans la liste
 		for i in range(players_in_room.size()):
 			if players_in_room[i].get("playerName", "") == player_name:
 				players_in_room[i]["isReady"] = ready
@@ -288,9 +274,9 @@ func _on_players_list(data: Dictionary):
 	_update_players_list(data)
 	_verifier_tous_prets()
 
-# ==================== LOGIQUE MULTIJOUEUR ====================
-
+# Vérifier si tous les joueurs sont prêts (approche décentralisée comme Snake)
 func _verifier_tous_prets():
+	# Ne pas vérifier si on n'est pas prêt nous-même ou si le jeu démarre déjà
 	if not is_ready or game_starting:
 		return
 	
@@ -304,12 +290,18 @@ func _verifier_tous_prets():
 		else:
 			tous_prets = false
 	
+	print("[Lobby] Vérification: ", ready_count, "/", nb_joueurs, " prêts, tous_prets=", tous_prets)
+	
+	# Afficher le bouton Start pour l'hôte comme option de secours
 	if is_host and ready_count >= 2:
 		start_button.visible = true
 	
+	# Lancer automatiquement si tous les joueurs sont prêts ET au moins 2 joueurs
 	if tous_prets and nb_joueurs >= 2:
 		game_starting = true
 		status_label.text = "Tous les joueurs sont prêts! Lancement dans 1.5s..."
+		# Définir le temps de début de partie (synchronisé)
+		MultiplayerManager.game_start_time = Time.get_unix_time_from_system() + 1.5
 		_lancer_partie()
 	else:
 		status_label.text = str(ready_count) + "/" + str(nb_joueurs) + " joueur(s) prêt(s). En attente..."
@@ -320,9 +312,11 @@ func _lancer_partie():
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
 
 func _update_players_display():
+	# Nettoyer la liste
 	for child in players_list.get_children():
 		child.queue_free()
 	
+	# Ajouter les joueurs
 	for player in players_in_room:
 		var label = Label.new()
 		var ready_status = " ✓" if player.get("isReady", false) else ""
@@ -330,6 +324,15 @@ func _update_players_display():
 		players_list.add_child(label)
 
 func _update_players_list(data: Dictionary):
+	# Mettre à jour depuis data si disponible
 	if data.has("players"):
 		players_in_room = data.get("players", [])
 	_update_players_display()
+
+func _on_start_button_pressed():
+	# Bouton de secours pour l'hôte (force le démarrage)
+	if is_host and not game_starting:
+		print("[Lobby] L'hôte force le lancement avec ", ready_count, " joueur(s) prêt(s)")
+		game_starting = true
+		status_label.text = "Lancement forcé par l'hôte..."
+		_lancer_partie()
