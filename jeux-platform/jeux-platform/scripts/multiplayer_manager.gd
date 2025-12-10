@@ -22,7 +22,7 @@ var platforms_initialized: bool = false  # Flag pour initialiser les plateformes
 var platform_nodes: Dictionary = {}  # Cache des nodes de plateformes (nom -> node)
 var received_platform_positions: Dictionary = {}  # Positions reçues du serveur (nom -> position)
 var platform_sync_timer: float = 0.0
-const PLATFORM_SYNC_INTERVAL = 0.05  # Synchro des plateformes 20x/seconde
+const PLATFORM_SYNC_INTERVAL = 2.0  # Synchro des plateformes 1x/2secondes (réduit pour éviter surcharge serveur)
 var player_scores: Dictionary = {}  # player_id -> {name, score}
 var finished_players: Dictionary = {}  # Joueurs ayant fini le niveau
 
@@ -63,6 +63,9 @@ func _process(delta: float) -> void:
 	if sync_timer >= SYNC_INTERVAL:
 		sync_timer = 0.0
 		_send_local_player_update()
+	
+	# Plateformes désactivées : chaque client gère ses animations localement
+	# Plus besoin d'envoyer les positions des plateformes via le réseau
 
 func _check_remote_players_validity():
 	"""Vérifie et recrée les joueurs distants invalides"""
@@ -264,20 +267,8 @@ func _send_local_player_update():
 	var flip_h = local_player.get_node("AnimatedSprite2D").flip_h
 	var is_on_floor = local_player.is_on_floor()
 	
-	# Récupérer les positions des plateformes si on est l'hôte
-	var platforms_data: Array = []
-	if WebSocketClientPlatform.is_host:
-		for platform_name in platform_nodes.keys():
-			var platform = platform_nodes[platform_name]
-			if is_instance_valid(platform):
-				platforms_data.append({
-					"name": platform_name,
-					"x": platform.global_position.x,
-					"y": platform.global_position.y
-				})
-	
-	# Envoyer avec les pièces, fruits, blocs et plateformes
-	WebSocketClientPlatform.send_player_update_with_platforms(
+	# Envoyer seulement les données du joueur (sans les plateformes)
+	WebSocketClientPlatform.send_player_update_full(
 		local_player.position,
 		local_player.velocity,
 		anim,
@@ -285,14 +276,33 @@ func _send_local_player_update():
 		is_on_floor,
 		collected_coins,
 		collected_fruits,
-		destroyed_blocks,
-		platforms_data
+		destroyed_blocks
 	)
 	
 	# Vider les listes après envoi
 	collected_coins.clear()
 	collected_fruits.clear()
 	destroyed_blocks.clear()
+
+func _send_platform_sync():
+	"""Envoie séparément les positions des plateformes (hôte seulement)"""
+	if not local_player or not WebSocketClientPlatform.is_ws_connected():
+		return
+	
+	# Récupérer les positions des plateformes
+	var platforms_data: Array = []
+	for platform_name in platform_nodes.keys():
+		var platform = platform_nodes[platform_name]
+		if is_instance_valid(platform):
+			platforms_data.append({
+				"name": platform_name,
+				"x": platform.global_position.x,
+				"y": platform.global_position.y
+			})
+	
+	# Envoyer uniquement si on a des plateformes
+	if platforms_data.size() > 0:
+		WebSocketClientPlatform.send_platform_positions(platforms_data)
 
 func _on_player_joined(data: Dictionary):
 	# Ne rien faire si le mode multijoueur n'est pas actif (on est dans le lobby)
@@ -317,18 +327,15 @@ func _on_player_left(data: Dictionary):
 		print("[Multiplayer] Joueur distant supprimé: ", player_id)
 
 func _on_player_move(data: Dictionary):
-	"""Handler pour les messages /move - peut être un update joueur, sync de plateformes, ou fin de partie"""
+	"""Handler pour les messages /move - peut être un update joueur ou fin de partie"""
 	# Ne rien faire si le mode multijoueur n'est pas actif
 	if not is_multiplayer_active:
 		return
 	
 	var msg_type = data.get("type", "")
 	
-	# Vérifier si c'est un message de sync de plateformes
+	# Ignorer les messages de sync de plateformes (désactivé)
 	if msg_type == "platform_sync":
-		var platforms = data.get("platforms", [])
-		if platforms.size() > 0:
-			_on_platform_positions_received(platforms)
 		return
 	
 	# Vérifier si c'est un message de fin de partie
@@ -399,10 +406,7 @@ func _on_player_update(data: Dictionary):
 		_remove_block_by_id(block_id)
 		all_destroyed_blocks[block_id] = true
 	
-	# Traiter les positions des plateformes (envoyées par l'hôte)
-	var platforms = data.get("platforms", [])
-	if platforms.size() > 0:
-		_on_platform_positions_received(platforms)
+	# Plateformes désactivées : chaque client gère ses animations localement
 
 func _remove_coin_by_id(coin_id: String):
 	"""Supprime une pièce par son ID"""
