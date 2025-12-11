@@ -43,9 +43,7 @@ export default function TwoFactorVerification() {
 
         try {
             const { verifyLoginCode } = await import("../services/api");
-
             const data = await verifyLoginCode(email, code);
-            console.log("Vérification réussie:", data);
 
             navigate("/dashboard");
         } catch (err) {

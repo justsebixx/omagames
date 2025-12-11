@@ -26,9 +26,7 @@ export default function Login() {
 
         try {
             const data = await requestLoginCode(email, password);
-
-            console.log("Code envoyé:", data);
-
+            
             if (data.debug?.code) {
                 alert(`MODE DEBUG: Votre code est ${data.debug.code}\n\nConfigurer EMAIL_USER et EMAIL_PASS dans le fichier .env pour recevoir les codes par email.`);
             }

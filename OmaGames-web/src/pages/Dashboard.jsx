@@ -39,7 +39,7 @@ export default function Dashboard() {
             case 'games':
                 return <div className="dashboard-content"><h1>Jeux / Parties</h1><p>À venir...</p></div>;
             case 'maintenance':
-                return <MaintenanceContent />;
+                return <div className="dashboard-content"><h1>Maintenance</h1><p>À venir...</p></div>; //<MaintenanceContent />;
             case 'ranking':
                 return <RankingContent />;
             default:

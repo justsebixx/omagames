@@ -18,11 +18,8 @@ export default function UsersManagement() {
         const fetchUsers = async () => {
             try {
                 setLoading(true);
-                const response = await getAllUsers();
-                console.log('Réponse complète API:', response);
-                
+                const response = await getAllUsers();                
                 const usersData = response.data || response;
-                console.log('usersData final:', usersData);
                 setUsers(Array.isArray(usersData) ? usersData : []);
             } catch (error) {
                 console.error("Erreur de chargement des utilisateurs", error);
