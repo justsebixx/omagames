@@ -194,7 +194,7 @@ offset_left = 68.0
 offset_top = 197.0
 offset_right = 209.0
 offset_bottom = 220.0
-text = "Confirmé email"
+text = "Confirmer email"
 
 [node name="Buttoninscrire" type="Button" parent="connexionFrame"]
 layout_mode = 1
@@ -231,7 +231,7 @@ offset_left = 403.0
 offset_top = 197.0
 offset_right = 582.0
 offset_bottom = 220.0
-text = "Confirmé mot de passe"
+text = "Confirmer mot de passe"
 
 [node name="ButtonRetour" type="Button" parent="connexionFrame"]
 layout_mode = 1
