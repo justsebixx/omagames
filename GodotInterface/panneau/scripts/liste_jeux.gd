@@ -12,7 +12,7 @@ const ACTUALITE = "res://scenes/actualite.tscn"
 const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
 
 # TODO : à modifier le chemin et mettre les jeux dans le dossier du projet
-const SNAKE_PROJECT_PATH := "/home/justsebix/Documents/snake"
+const SNAKE_PROJECT_PATH := "../snake"
 
 @onready var btn_panier: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier
 @onready var btn_accueil: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAccueil
@@ -126,9 +126,13 @@ func _on_snake_pressed() -> void:
 	if not Global.is_logged_in():
 		push_error("Utilisateur pas connecté")
 		return
+	
+	# Convertir le chemin relatif en chemin absolu
+	var absolute_path = ProjectSettings.globalize_path("res://").path_join(SNAKE_PROJECT_PATH)
+	
 	var args = [
 		"--path",
-		SNAKE_PROJECT_PATH,
+		absolute_path,
 		"--",
 		"--token=" + Global.auth_token,
 		"--user_id=" + Global.user_id,
