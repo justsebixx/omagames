@@ -103,6 +103,7 @@ func envoyer_item_collected(item_type: String):
 
 func _on_ws_player_move(data: Dictionary):
 	var pid = data.get("playerId", "")
+	print("[Multiplayer] Message player_move reçu de: ", pid, " (moi: ", mon_player_id, ")")
 	if pid == "" or pid == mon_player_id:
 		return
 	
@@ -114,6 +115,8 @@ func _on_ws_player_move(data: Dictionary):
 				snake_array.append(Vector2(pos.get("x", 0), pos.get("y", 0)))
 			elif pos is Array and pos.size() >= 2:
 				snake_array.append(Vector2(pos[0], pos[1]))
+	
+	print("[Multiplayer] Snake array size pour ", pid, ": ", snake_array.size())
 	
 	var dir_vec = Vector2.RIGHT
 	var dir_data = data.get("direction", "right")
@@ -132,6 +135,8 @@ func _on_ws_player_move(data: Dictionary):
 		"playerName": data.get("playerName", "Joueur"),
 		"score": data.get("score", 0)
 	}
+	
+	print("[Multiplayer] Joueur ajouté/mis à jour: ", pid, " - Total joueurs: ", autres_joueurs.size())
 	
 	player_moved.emit(pid, snake_array)
 

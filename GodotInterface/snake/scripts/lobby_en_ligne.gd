@@ -53,7 +53,7 @@ func creer_interface_lobby():
 
 	var scroll = ScrollContainer.new()
 	scroll.name = "ScrollParties"
-	scroll.position = Vector2(50, 120)
+	scroll.position = Vector2(226, 120)
 	scroll.size = Vector2(700, 300)
 	add_child(scroll)
 	
@@ -81,13 +81,6 @@ func creer_interface_lobby():
 	btn_retour.size = Vector2(150, 50)
 	btn_retour.pressed.connect(_on_retour_pressed)
 	add_child(btn_retour)
-	
-	var btn_deconnexion = Button.new()
-	btn_deconnexion.text = "DÉCONNEXION"
-	btn_deconnexion.position = Vector2(610, 440)
-	btn_deconnexion.size = Vector2(140, 50)
-	btn_deconnexion.pressed.connect(_on_deconnexion_pressed)
-	add_child(btn_deconnexion)
 	
 	var label_statut = Label.new()
 	label_statut.name = "LabelStatut"
@@ -273,12 +266,6 @@ func _on_rejoindre_partie(room_id: String):
 
 func _on_retour_pressed():
 	get_tree().change_scene_to_file("res://scenes/menu.tscn")
-
-func _on_deconnexion_pressed():
-	redis_client.supprimer_session()
-	api_client.utilisateur_actuel = null
-	api_client.joueur_actuel = null
-	get_tree().change_scene_to_file("res://scenes/connexion.tscn")
 
 func afficher_message(msg: String):
 	if has_node("LabelStatut"):

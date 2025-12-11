@@ -1,1 +1,2 @@
-res://scripts/snake_renderer.gd
+res://scripts/lobby_en_ligne.gd
+res://scripts/multiplayer_manager.gd
