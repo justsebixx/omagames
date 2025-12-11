@@ -13,6 +13,7 @@ const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
 
 # TODO : à modifier le chemin et mettre les jeux dans le dossier du projet
 const SNAKE_PROJECT_PATH := "../snake"
+const PLATFORM_PROJECT_PATH := "../jeux-platform"
 
 @onready var btn_panier: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier
 @onready var btn_accueil: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAccueil
@@ -66,6 +67,7 @@ func _creer_liste_jeux() -> void:
 	panel.add_child(jeux_container)
 
 	_ajouter_jeu("Snake", "Mode ligne disponible.", _on_snake_pressed)
+	_ajouter_jeu("Platform", "Mode ligne disponible.", _on_platform_pressed)
 
 
 func _ajouter_jeu(nom: String, description: String, callback: Callable) -> void:
@@ -164,6 +166,51 @@ func _on_snake_pressed() -> void:
 		push_error("Erreur lors du lancement du jeu Snake")
 	else:
 		print("Jeu Snake lancé... ", pid)
+
+
+func _on_platform_pressed() -> void:
+	print("Lancement du jeu Platform...")
+
+	if not Global.is_logged_in():
+		push_error("Utilisateur pas connecté")
+		return
+
+	var absolute_path = ProjectSettings.globalize_path("res://").path_join(PLATFORM_PROJECT_PATH)
+
+	var args = [
+		"--path",
+		absolute_path,
+		"--",
+		"--token=" + Global.auth_token,
+		"--user_id=" + Global.user_id,
+		"--username=" + Global.username,
+		"--email=" + Global.user_email,
+		"--first_name=" + Global.first_name,
+		"--last_name=" + Global.last_name
+	]
+
+	var godot_path = OS.get_executable_path()
+
+	print("=== LANCEMENT PLATFORM ===")
+	print("Godot path: ", godot_path)
+	print("Args: ", args)
+	print(
+		"Token: ",
+		(
+			Global.auth_token.substr(0, 20) + "..."
+			if Global.auth_token.length() > 20
+			else Global.auth_token
+		)
+	)
+	print("User ID: ", Global.user_id)
+	print("Username: ", Global.username)
+	print("=======================")
+
+	var pid = OS.create_process(godot_path, args)
+	if pid == -1:
+		push_error("Erreur lors du lancement du jeu Platform")
+	else:
+		print("Jeu Platform lancé... ", pid)
 
 
 func _on_actualite_pressed() -> void:
