@@ -24,9 +24,10 @@ WebSocketClient="*res://scripts/websocket_client.gd"
 
 [display]
 
-window/size/viewport_width=1280
-window/size/viewport_height=800
-window/size/mode=3
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=2
+window/size/initial_position_type=1
 window/stretch/mode="canvas_items"
 
 [input]

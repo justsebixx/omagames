@@ -1,2 +1,2 @@
-res://scripts/lobby_en_ligne.gd
-res://scripts/multiplayer_manager.gd
+res://scripts/game.gd
+res://scenes/lobby_en_ligne.tscn
