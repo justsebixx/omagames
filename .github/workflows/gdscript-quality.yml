@@ -1,0 +1,143 @@
+name: GDScript Quality Check
+
+on:
+  push:
+    branches: [ develop, main ]
+  pull_request:
+    branches: [ develop, main ]
+
+jobs:
+  gdscript-lint:
+    runs-on: ubuntu-latest
+    name: Analyse qualité GDScript
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install gdtoolkit
+        run: |
+          pip install gdtoolkit
+          gdlint --version
+          gdradon --version
+
+      - name: Create gdlintrc config
+        run: |
+          cat > .gdlintrc << 'EOF'
+          # Configuration gdlint pour Omagames
+          max-line-length: 120
+          exclude:
+            - "addons/**"
+            - "**/build/**"
+            - "**/.godot/**"
+          function-arguments-number: 6
+          class-variable-name: "snake_case"
+          function-name: "snake_case"
+          signal-name: "snake_case"
+          EOF
+
+      - name: Run gdlint on Panneau scripts
+        id: lint-panneau
+        continue-on-error: true
+        run: |
+          echo "## Analyse Panneau" >> $GITHUB_STEP_SUMMARY
+          if gdlint GodotInterface/panneau/scripts/*.gd 2>&1 | tee /tmp/lint-panneau.log; then
+            echo "Aucun problème détecté dans Panneau" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Problèmes détectés dans Panneau:" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            tail -20 /tmp/lint-panneau.log >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Run gdlint on Snake scripts
+        id: lint-snake
+        continue-on-error: true
+        run: |
+          echo "## Analyse Snake" >> $GITHUB_STEP_SUMMARY
+          if gdlint GodotInterface/snake/scripts/*.gd 2>&1 | tee /tmp/lint-snake.log; then
+            echo "Aucun problème détecté dans Snake" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Problèmes détectés dans Snake:" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            tail -20 /tmp/lint-snake.log >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Run gdradon complexity analysis
+        continue-on-error: true
+        run: |
+          echo "## Analyse de Complexité (gdradon)" >> $GITHUB_STEP_SUMMARY
+          echo "### Panneau" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          gdradon cc GodotInterface/panneau/scripts/*.gd -s -n B || echo "Analyse effectuée" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "### Snake" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          gdradon cc GodotInterface/snake/scripts/*.gd -s -n B || echo "Analyse effectuée" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdscript-lint-reports
+          path: /tmp/lint-*.log
+          retention-days: 30
+
+      - name: Comment PR with results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let comment = '## Résultats de l\'analyse GDScript\n\n';
+            
+            try {
+              const panneauLog = fs.readFileSync('/tmp/lint-panneau.log', 'utf8');
+              const snakeLog = fs.readFileSync('/tmp/lint-snake.log', 'utf8');
+              
+              const panneauErrors = panneauLog.split('\n').filter(l => l.includes('Error:')).length;
+              const snakeErrors = snakeLog.split('\n').filter(l => l.includes('Error:')).length;
+              
+              comment += `### Panneau: ${panneauErrors} problème(s)\n`;
+              comment += `### Snake: ${snakeErrors} problème(s)\n\n`;
+              
+              if (panneauErrors > 0 || snakeErrors > 0) {
+                comment += 'Des problèmes de qualité de code ont été détectés. Consultez les artifacts pour plus de détails.\n';
+              } else {
+                comment += 'Aucun problème détecté ! Le code respecte les standards.\n';
+              }
+            } catch (e) {
+              comment += 'Erreur lors de la lecture des logs.\n';
+            }
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+      - name: Check if quality gates pass
+        run: |
+          PANNEAU_ERRORS=$(grep -c "Error:" /tmp/lint-panneau.log || true)
+          SNAKE_ERRORS=$(grep -c "Error:" /tmp/lint-snake.log || true)
+          TOTAL_ERRORS=$((PANNEAU_ERRORS + SNAKE_ERRORS))
+          
+          echo "Total d'erreurs: $TOTAL_ERRORS"
+          
+          # Pour le moment, on ne bloque pas (exit 0), mais on peut activer plus tard
+          # if [ $TOTAL_ERRORS -gt 0 ]; then
+          #   echo "Quality gate failed: $TOTAL_ERRORS errors found"
+          #   exit 1
+          # fi
+          
+          echo "Quality check completed (non-blocking mode)"
+          exit 0
