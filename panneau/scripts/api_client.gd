@@ -5,8 +5,24 @@ const URL_BASE = "http://87.106.90.220:8080/api"
 var http_client = HTTPRequest.new()
 var utilisateur_actuel = null
 var joueur_actuel = null
+var adresse_actuelle = null
 var partie_actuelle = null
 var auth_token: String = ""
+
+# Génère un UUID v4 aléatoire
+func generer_uuid() -> String:
+	var uuid = ""
+	var hex_chars = "0123456789abcdef"
+	for i in range(36):
+		if i == 8 or i == 13 or i == 18 or i == 23:
+			uuid += "-"
+		elif i == 14:
+			uuid += "4"  # Version 4
+		elif i == 19:
+			uuid += hex_chars[randi() % 4 + 8]  # Variant bits
+		else:
+			uuid += hex_chars[randi() % 16]
+	return uuid
 
 func _ready():
 	add_child(http_client)
@@ -61,37 +77,62 @@ func verifier_utilisateur(user_id: String, callback: Callable):
 func supprimer_utilisateur(user_id: String, callback: Callable):
 	faire_requete("DELETE", "/utilisateurs/" + user_id, null, callback)
 
-func ajouter_adresse(user_id: String, street: String, city: String, postal_code: String, country: String, callback: Callable):
+func ajouter_adresse(user_id: String, street: String, city: String, postal_code: String, country: String, callback: Callable, existing_address_id: int = -1):
+	# Bug backend: ua_country est varchar(3), on utilise le code pays ISO
+	var country_code = _get_country_code(country)
+	
+	# L'API attend "path" et "zipCode" (noms des colonnes BDD)
+	var data = {
+		"path": street,
+		"zipCode": postal_code,
+		"city": city,
+		"country": country_code
+	}
+	# L'API exige un addressId (entier)
+	if existing_address_id > 0:
+		data["addressId"] = existing_address_id
+	else:
+		data["addressId"] = randi() % 999999 + 1
+	faire_requete("POST", "/utilisateurs/" + user_id + "/address", data, callback)
+
+# Convertit le nom du pays en code ISO 2 lettres
+func _get_country_code(country_name: String) -> String:
+	var codes = {
+		"France": "FR",
+		"Belgique": "BE",
+		"Suisse": "CH",
+		"Canada": "CA",
+		"Luxembourg": "LU",
+		"Monaco": "MC",
+		"Maroc": "MA",
+		"Tunisie": "TN",
+		"Algérie": "DZ",
+		"Sénégal": "SN",
+		"Côte d'Ivoire": "CI",
+		"Allemagne": "DE",
+		"Espagne": "ES",
+		"Italie": "IT",
+		"Portugal": "PT",
+		"Royaume-Uni": "GB",
+		"États-Unis": "US",
+		"Autre": "XX"
+	}
+	return codes.get(country_name, country_name.substr(0, 3).to_upper())
+
+func mettre_a_jour_adresse(user_id: String, street: String, city: String, postal_code: String, country: String, callback: Callable):
 	var data = {
 		"street": street,
 		"city": city,
 		"postalCode": postal_code,
 		"country": country
 	}
-	faire_requete("POST", "/utilisateurs/" + user_id + "/address", data, callback)
+	faire_requete("PUT", "/utilisateurs/" + user_id + "/address", data, callback)
 
 func recuperer_adresse(user_id: String, callback: Callable):
 	faire_requete("GET", "/utilisateurs/" + user_id + "/address", null, callback)
 
-func generer_uuid() -> String:
-	var crypto = Crypto.new()
-	var random_bytes = crypto.generate_random_bytes(16)
-	
-	# Formater en UUID v4
-	var hex = ""
-	for i in range(16):
-		var byte = random_bytes[i]
-		hex += "%02x" % byte
-	
-	# Format UUID: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
-	var uuid = hex.substr(0, 8) + "-" + hex.substr(8, 4) + "-4" + hex.substr(13, 3) + "-" + hex.substr(16, 4) + "-" + hex.substr(20, 12)
-	return uuid
-
 func creer_joueur(username: String, user_id: String, callback: Callable, user_tag: String = ""):
 	var player_id = generer_uuid()
-	print("🔑 Génération playerId: ", player_id)
-	
-	# Générer un userTag si non fourni (format: 4 chiffres aléatoires)
 	var final_user_tag = user_tag
 	if final_user_tag == "":
 		final_user_tag = str(randi() % 10000).pad_zeros(4)
@@ -102,7 +143,6 @@ func creer_joueur(username: String, user_id: String, callback: Callable, user_ta
 		"userId": user_id,
 		"userTag": final_user_tag
 	}
-	print("📦 Data complète pour création joueur: ", JSON.stringify(data))
 	faire_requete("POST", "/players", data, callback)
 
 func recuperer_joueurs(callback: Callable):
@@ -162,7 +202,6 @@ func recuperer_top_leaderboard(game_id: String, callback: Callable, limite: int 
 func recuperer_rang_joueur(game_id: String, player_id: String, callback: Callable):
 	faire_requete("GET", "/leaderboard/" + game_id + "/player/" + player_id + "/rank", null, callback)
 
-# Récupère la liste des amis acceptés (Retourne une List<Friendship>)
 func recuperer_amis(user_id: String, callback: Callable):
 	faire_requete("GET", "/friendships/accepted/" + user_id, null, callback)
 
@@ -175,14 +214,12 @@ func envoyer_demande_ami(sender_id: String, receiver_id: String, callback: Calla
 	var url = "/friendships?userIdRequester=" + sender_id + "&userIdReceiver=" + receiver_id
 	faire_requete("POST", url, null, callback)
 
-# Accepte une demande
 func accepter_demande_ami(friendship_id: String, callback: Callable):
 	faire_requete("PUT", "/friendships/" + friendship_id + "/accept", null, callback)
 	
 func recuperer_demandes_recues(user_id: String, callback: Callable):
 	faire_requete("GET", "/friendships/pending/" + user_id, null, callback)
 
-# Bloque une demande/utilisateur
 func bloquer_utilisateur(friendship_id: String, callback: Callable):
 	faire_requete("PUT", "/friendships/" + friendship_id + "/block", null, callback)
 
@@ -216,18 +253,29 @@ func faire_requete(methode: String, endpoint: String, data = null, callback: Cal
 		print("[API] Response body: ", body_res.get_string_from_utf8())
 
 		var reponse = null
+		var succes = response_code == 200 or response_code == 201
+		
 		if body_res.size() > 0:
 			var json = JSON.new()
 			var parse_result = json.parse(body_res.get_string_from_utf8())
 			if parse_result == OK:
 				var raw_data = json.data
-				if raw_data is Dictionary and raw_data.has("data"):
-					reponse = raw_data.get("data")
+				if raw_data is Dictionary:
+					if succes and raw_data.has("data"):
+						# Succès : retourner les données
+						reponse = raw_data.get("data")
+					elif not succes:
+						# Échec : retourner le message d'erreur
+						reponse = {
+							"message": raw_data.get("message", "Erreur inconnue"),
+							"success": false
+						}
+					else:
+						reponse = raw_data
 				else:
 					reponse = raw_data
 
 		if callback.is_valid():
-			var succes = response_code == 200 or response_code == 201
 			if reponse == null:
 				reponse = {}
 			callback.call(succes, reponse)

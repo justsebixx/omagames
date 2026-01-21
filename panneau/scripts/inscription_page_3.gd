@@ -109,12 +109,6 @@ func _on_suivant() -> void:
 
 func _on_inscription_reponse(succes: bool, data) -> void:
 	desactiver_boutons(false)
-	
-	print("=== INSCRIPTION REPONSE ===")
-	print("Succes: ", succes)
-	print("Data: ", data)
-	print("===========================")
-	
 	if succes and data is Dictionary and data.has("token"):
 		Global.auth_token = data.get("token", "")
 		Global.user_id = str(data.get("userId", ""))
@@ -124,12 +118,8 @@ func _on_inscription_reponse(succes: bool, data) -> void:
 		Global.username = Global.first_name if Global.first_name != "" else Global.user_email.split("@")[0]
 		
 		ApiClient.set_auth_token(Global.auth_token)
-		
-		# Créer l'entrée player après l'inscription réussie
 		afficher_statut("Création du profil joueur...")
 		desactiver_boutons(true)
-		
-		# Utiliser le pseudo si disponible, sinon utiliser le prénom
 		var player_username = Global.inscription_pseudo if Global.inscription_pseudo != "" else Global.first_name
 		
 		ApiClient.creer_joueur(player_username, Global.user_id, _on_creation_joueur_reponse)
@@ -153,7 +143,6 @@ func _on_creation_joueur_reponse(succes: bool, data) -> void:
 	print("================================")
 	
 	if succes:
-		# Récupérer les informations du joueur créé
 		if data is Dictionary:
 			Global.player_id = str(data.get("playerId", ""))
 			if data.has("username"):

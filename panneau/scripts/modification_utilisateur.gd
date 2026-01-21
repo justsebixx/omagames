@@ -33,7 +33,7 @@ var _field_labels := {
 	"LineEditPrénom": "Prénom",
 	"LineEditNom": "Nom",
 	"LineEditAdresse": "Adresse",
-	"LineEditCodePostal": "Code postal",
+	"LineCodePostal": "Code postal",
 	"LineEditVille": "Ville",
 }
 const HOME_SCENE := "res://scenes/home.tscn"  # adapte le chemin exact
@@ -49,7 +49,10 @@ var _orig_focus:  Dictionary = {}
 @onready var btn_profiljoueur: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonProfilJoueur
 @onready var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonParamètres
 @onready var label_alerte: Label = get_node_or_null(BASE + "LabelAlerte") as Label
+@onready var option_pays: OptionButton = get_node_or_null(BASE + "OptionButtonPays") as OptionButton
 
+# Liste des pays disponibles
+const PAYS_LIST := ["France", "Belgique", "Suisse", "Canada", "Luxembourg", "Monaco", "Maroc", "Tunisie", "Algérie", "Sénégal", "Côte d'Ivoire", "Allemagne", "Espagne", "Italie", "Portugal", "Royaume-Uni", "États-Unis", "Autre"]
 
 func _ready() -> void:
 	if button_sauvegarde == null:
@@ -62,6 +65,7 @@ func _ready() -> void:
 			return
 
 	_ensure_warning_label()
+	_initialiser_option_pays()
 	_charger_donnees_profil()
 	ApiClient.afficher_mon_avatar(btn_profils)	
 	label_alerte.visible = false 
@@ -104,10 +108,10 @@ func _on_save_pressed() -> void:
 		var t := le.text.strip_edges()
 		var ok := t != ""
 
-		if le.name == "LineEditCodePostal":
+		if le.name == "LineCodePostal":
 			ok = ok and _is_valid_cp(t)
 			if not ok and t != "":
-				missing.append("Code postal (5 chiffres)")
+				missing.append("Code postal (4-10 chiffres)")
 
 		if not ok:
 			missing.append(_field_labels.get(le.name, le.name))
@@ -120,12 +124,174 @@ func _on_save_pressed() -> void:
 		label_alerte.visible = false
 		label_alerte.text = ""
 		print("Tous les champs requis sont remplis. → Procéder à la sauvegarde.")
+		_sauvegarder_donnees_profil()
 	else:
 		label_alerte.visible = true
 		label_alerte.text = "Veuillez remplir: " + ", ".join(missing) + "."
+
+# ——— Sauvegarde des données ———
+var _save_pending := 0
+var _save_errors: Array[String] = []
+
+func _sauvegarder_donnees_profil() -> void:
+	var user = ApiClient.utilisateur_actuel
+	var user_id = str(user.get("userId"))
+	var joueur = ApiClient.joueur_actuel
+	
+	# Récupérer les valeurs des champs
+	var email = get_node(BASE + "LineEditMail").text.strip_edges()
+	var prenom = get_node(BASE + "LineEditPrénom").text.strip_edges()
+	var nom = get_node(BASE + "LineEditNom").text.strip_edges()
+	var telephone = get_node(BASE + "LineEditTelephone").text.strip_edges()
+	var pseudo = get_node(BASE + "LineEditPseudo").text.strip_edges()
+	var adresse = get_node(BASE + "LineEditAdresse").text.strip_edges()
+	var code_postal = get_node(BASE + "LineCodePostal").text.strip_edges()
+	var ville = get_node(BASE + "LineEditVille").text.strip_edges()
+	
+	# Réinitialiser le compteur de sauvegardes en attente
+	_save_pending = 3  # 3 appels API: utilisateur, joueur, adresse
+	_save_errors = []
+	
+	# Désactiver le bouton pendant la sauvegarde
+	button_sauvegarde.disabled = true
+	button_sauvegarde.text = "Sauvegarde..."
+	
+	# 1. Mettre à jour l'utilisateur (email, prénom, nom, téléphone)
+	var user_data = {
+		"email": email,
+		"firstName": prenom,
+		"lastName": nom,
+		"phone": telephone
+	}
+	
+	ApiClient.mettre_a_jour_utilisateur(user_id, user_data, func(succes, data):
+		if succes:
+			print("✅ Utilisateur mis à jour avec succès")
+			# Mettre à jour le cache local
+			ApiClient.utilisateur_actuel["email"] = email
+			ApiClient.utilisateur_actuel["firstName"] = prenom
+			ApiClient.utilisateur_actuel["lastName"] = nom
+		else:
+			print("❌ Erreur lors de la mise à jour de l'utilisateur")
+			_save_errors.append("utilisateur")
+		_on_save_complete()
+	)
+	
+	# 2. Mettre à jour le joueur (pseudo) ou le créer s'il n'existe pas
+	if joueur != null and joueur.has("playerId"):
+		var player_id = str(joueur.get("playerId"))
+		var player_data = {
+			"username": pseudo
+		}
+		
+		ApiClient.mettre_a_jour_joueur(player_id, player_data, func(succes, data):
+			if succes:
+				print("✅ Joueur mis à jour avec succès")
+				ApiClient.joueur_actuel["username"] = pseudo
+			else:
+				print("❌ Erreur lors de la mise à jour du joueur")
+				_save_errors.append("pseudo")
+			_on_save_complete()
+		)
+	else:
+		# Créer le joueur s'il n'existe pas
+		print("📝 Création du joueur...")
+		ApiClient.creer_joueur(pseudo, user_id, func(succes, data):
+			if succes:
+				print("✅ Joueur créé avec succès")
+				ApiClient.joueur_actuel = data
+			else:
+				print("❌ Erreur lors de la création du joueur")
+				_save_errors.append("pseudo")
+			_on_save_complete()
+		)
+	
+	# 3. Mettre à jour l'adresse (utilise POST avec l'ID existant si disponible)
+	var pays_selectionne = PAYS_LIST[option_pays.selected] if option_pays != null and option_pays.selected >= 0 else "France"
+	var existing_address_id: int = -1
+	if ApiClient.adresse_actuelle != null and ApiClient.adresse_actuelle.has("addressId"):
+		existing_address_id = int(ApiClient.adresse_actuelle.get("addressId"))
+	
+	ApiClient.ajouter_adresse(user_id, adresse, ville, code_postal, pays_selectionne, func(succes, data):
+		if succes:
+			print("✅ Adresse mise à jour avec succès")
+			ApiClient.adresse_actuelle = data
+		else:
+			print("❌ Erreur lors de la mise à jour de l'adresse")
+			_save_errors.append("adresse")
+		_on_save_complete()
+	, existing_address_id)
+
+func _on_save_complete() -> void:
+	_save_pending -= 1
+	
+	if _save_pending <= 0:
+		# Toutes les sauvegardes sont terminées
+		button_sauvegarde.disabled = false
+		button_sauvegarde.text = "Sauvegarder"
+		
+		if _save_errors.size() == 0:
+			label_alerte.add_theme_color_override("font_color", Color(0.2, 0.8, 0.2))  # Vert
+			label_alerte.text = "✅ Profil sauvegardé avec succès !"
+			label_alerte.visible = true
+			
+			# Masquer le message après 3 secondes
+			await get_tree().create_timer(3.0).timeout
+			if is_instance_valid(label_alerte):
+				label_alerte.visible = false
+				label_alerte.add_theme_color_override("font_color", Color(1.0, 0.2, 0.2))  # Rouge
+		else:
+			label_alerte.add_theme_color_override("font_color", Color(1.0, 0.2, 0.2))  # Rouge
+			label_alerte.text = "❌ Erreur: " + ", ".join(_save_errors)
+			label_alerte.visible = true
+
+# ——— Initialisation du bouton pays ———
+func _initialiser_option_pays() -> void:
+	if option_pays == null:
+		push_warning("OptionButtonPays introuvable")
+		return
+	
+	option_pays.clear()
+	for pays in PAYS_LIST:
+		option_pays.add_item(pays)
+	
+	# Sélectionner France par défaut
+	option_pays.select(0)
+
+# Convertit un code pays ISO en nom complet
+func _get_country_name_from_code(code: String) -> String:
+	var names = {
+		"FR": "France",
+		"BE": "Belgique",
+		"CH": "Suisse",
+		"CA": "Canada",
+		"LU": "Luxembourg",
+		"MC": "Monaco",
+		"MA": "Maroc",
+		"TN": "Tunisie",
+		"DZ": "Algérie",
+		"SN": "Sénégal",
+		"CI": "Côte d'Ivoire",
+		"DE": "Allemagne",
+		"ES": "Espagne",
+		"IT": "Italie",
+		"PT": "Portugal",
+		"GB": "Royaume-Uni",
+		"US": "États-Unis",
+		"XX": "Autre"
+	}
+	return names.get(code, "Autre")
+
 func _charger_donnees_profil() -> void:
 	var user = ApiClient.utilisateur_actuel
-	var user_id = str(user.get("userId")) # Assurez-vous que c'est une String
+	
+	# Vérifier que l'utilisateur est bien chargé
+	if user == null:
+		push_warning("Utilisateur non connecté, redirection vers connexion...")
+		get_tree().change_scene_to_file("res://scenes/connexion.tscn")
+		return
+	
+	var user_id = str(user.get("userId"))
 	
 	print("Chargement du profil pour : ", user_id)
 
@@ -152,15 +318,33 @@ func _charger_donnees_profil() -> void:
 
 	ApiClient.recuperer_adresse(user_id, func(succes, data):
 		if succes and data:
+			# Stocker l'adresse pour savoir qu'elle existe
+			ApiClient.adresse_actuelle = data
 			
 			if data.get("path"):
 				get_node(BASE + "LineEditAdresse").text = data["path"]
+			if data.get("street"):
+				get_node(BASE + "LineEditAdresse").text = data["street"]
 			
 			if data.get("zipCode"):
 				get_node(BASE + "LineCodePostal").text = data["zipCode"]
+			if data.get("postalCode"):
+				get_node(BASE + "LineCodePostal").text = data["postalCode"]
 				
 			if data.get("city"):
 				get_node(BASE + "LineEditVille").text = data["city"]
+			
+			# Charger le pays dans le OptionButton (convertir code ISO -> nom)
+			if data.get("country") and option_pays != null:
+				var country_code = data["country"]
+				var country_name = _get_country_name_from_code(country_code)
+				for i in range(PAYS_LIST.size()):
+					if PAYS_LIST[i] == country_name:
+						option_pays.select(i)
+						break
+		else:
+			# Pas d'adresse existante
+			ApiClient.adresse_actuelle = null
 	)
 	
 func _on_actualite_pressed() -> void:
@@ -221,7 +405,7 @@ func _on_any_button_up(button: Button) -> void:
 func _on_field_changed(_new_text: String, le: LineEdit) -> void:
 	var t := le.text.strip_edges()
 	var ok := t != ""
-	if le.name == "LineEditCodePostal":
+	if le.name == "LineCodePostal":
 		ok = ok and _is_valid_cp(t)
 	_mark_error(le, not ok)
 
@@ -274,7 +458,8 @@ func _configure_label_style(l: Label) -> void:
 	l.add_theme_color_override("font_color", Color(1.0, 0.2, 0.2)) # rouge
 
 func _is_valid_cp(cp: String) -> bool:
-	if cp.length() != 5:
+	# Accepter les codes postaux de 4 à 10 chiffres (FR: 5, BE: 4, etc.)
+	if cp.length() < 4 or cp.length() > 10:
 		return false
 	for ch in cp:
 		if ch < "0" or ch > "9":

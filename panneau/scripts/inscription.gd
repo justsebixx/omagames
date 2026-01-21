@@ -1,57 +1,144 @@
 extends Control
 
 const COUNTRIES := {
-	"FR": {"name":"France", "cc":"+33", "mask":"# ## ## ## ##", "drop_national_zero":true, "example":"+33 6 12 34 56 78"},
-	"BE": {"name":"Belgique", "cc":"+32", "mask":"### ## ## ##", "drop_national_zero":true, "example":"+32 471 12 34 56"},
-	"CH": {"name":"Suisse", "cc":"+41", "mask":"## ### ## ##", "drop_national_zero":true, "example":"+41 79 123 45 67"},
-	"DE": {"name":"Allemagne", "cc":"+49", "mask":"#### ########", "drop_national_zero":true, "example":"+49 1512 3456789"},
-	"ES": {"name":"Espagne", "cc":"+34", "mask":"### ### ###", "drop_national_zero":false, "example":"+34 612 345 678"},
-	"IT": {"name":"Italie", "cc":"+39", "mask":"### #### ###", "drop_national_zero":false, "example":"+39 347 1234 567"},
-	"PT": {"name":"Portugal", "cc":"+351", "mask":"### ### ###", "drop_national_zero":false, "example":"+351 912 345 678"},
-	"GB": {"name":"Royaume-Uni", "cc":"+44", "mask":"#### ######", "drop_national_zero":true, "example":"+44 7123 456789"},
-	"US": {"name":"États-Unis", "cc":"+1", "mask":"(###) ###-####", "drop_national_zero":false, "example":"+1 (415) 555-0199"},
-	"CA": {"name":"Canada", "cc":"+1", "mask":"(###) ###-####", "drop_national_zero":false, "example":"+1 (438) 555-0199"},
-	"MA": {"name":"Maroc", "cc":"+212", "mask":"##-##-##-##-##", "drop_national_zero":true, "example":"+212 6-12-34-56-78"},
+	"FR":
+	{
+		"name": "France",
+		"cc": "+33",
+		"mask": "# ## ## ## ##",
+		"drop_national_zero": true,
+		"example": "+33 6 12 34 56 78"
+	},
+	"BE":
+	{
+		"name": "Belgique",
+		"cc": "+32",
+		"mask": "### ## ## ##",
+		"drop_national_zero": true,
+		"example": "+32 471 12 34 56"
+	},
+	"CH":
+	{
+		"name": "Suisse",
+		"cc": "+41",
+		"mask": "## ### ## ##",
+		"drop_national_zero": true,
+		"example": "+41 79 123 45 67"
+	},
+	"DE":
+	{
+		"name": "Allemagne",
+		"cc": "+49",
+		"mask": "#### ########",
+		"drop_national_zero": true,
+		"example": "+49 1512 3456789"
+	},
+	"ES":
+	{
+		"name": "Espagne",
+		"cc": "+34",
+		"mask": "### ### ###",
+		"drop_national_zero": false,
+		"example": "+34 612 345 678"
+	},
+	"IT":
+	{
+		"name": "Italie",
+		"cc": "+39",
+		"mask": "### #### ###",
+		"drop_national_zero": false,
+		"example": "+39 347 1234 567"
+	},
+	"PT":
+	{
+		"name": "Portugal",
+		"cc": "+351",
+		"mask": "### ### ###",
+		"drop_national_zero": false,
+		"example": "+351 912 345 678"
+	},
+	"GB":
+	{
+		"name": "Royaume-Uni",
+		"cc": "+44",
+		"mask": "#### ######",
+		"drop_national_zero": true,
+		"example": "+44 7123 456789"
+	},
+	"US":
+	{
+		"name": "États-Unis",
+		"cc": "+1",
+		"mask": "(###) ###-####",
+		"drop_national_zero": false,
+		"example": "+1 (415) 555-0199"
+	},
+	"CA":
+	{
+		"name": "Canada",
+		"cc": "+1",
+		"mask": "(###) ###-####",
+		"drop_national_zero": false,
+		"example": "+1 (438) 555-0199"
+	},
+	"MA":
+	{
+		"name": "Maroc",
+		"cc": "+212",
+		"mask": "##-##-##-##-##",
+		"drop_national_zero": true,
+		"example": "+212 6-12-34-56-78"
+	},
 }
+
+
 func _country_data(iso: String) -> Dictionary:
 	return COUNTRIES.get(iso, {}) as Dictionary
 
+
 func _country_name(iso: String) -> String:
-	return (_country_data(iso).get("name", "") as String)
+	return _country_data(iso).get("name", "") as String
+
 
 func _country_cc(iso: String) -> String:
-	return (_country_data(iso).get("cc", "") as String)
+	return _country_data(iso).get("cc", "") as String
+
 
 func _country_mask(iso: String) -> String:
-	return (_country_data(iso).get("mask", "") as String)
+	return _country_data(iso).get("mask", "") as String
+
 
 func _country_drop0(iso: String) -> bool:
-	return (_country_data(iso).get("drop_national_zero", false) as bool)
+	return _country_data(iso).get("drop_national_zero", false) as bool
+
 
 func _country_example(iso: String) -> String:
-	return (_country_data(iso).get("example", "") as String)
+	return _country_data(iso).get("example", "") as String
+
+
 const CONNEXION_SCENE := "res://scenes/connexion.tscn"
 const INSCRIPTION_PAGE2_SCENE := "res://scenes/inscription-page2.tscn"
 
 var _updating_date := false
-var _updating_phone := false            # AJOUT
-var _current_iso := "FR"                # AJOUT
+var _updating_phone := false  # AJOUT
+var _current_iso := "FR"  # AJOUT
 
 @onready var btn_suivant: Button = $connexionFrame/ButtonSuivant
-@onready var btn_retour : Button = $connexionFrame/ButtonRetour
-@onready var nom     : LineEdit = $connexionFrame/LineEditNom
-@onready var prenom  : LineEdit = $connexionFrame/LineEditPrenom
-@onready var date_na : LineEdit = $connexionFrame/LineEditDate
-@onready var tel     : LineEdit = $connexionFrame/LineEditNumero
-@onready var lbl_err : Label    = $connexionFrame/LabelErreur
-@onready var country_ob: OptionButton = $connexionFrame/OptionButtonCountry   # AJOUT
+@onready var btn_retour: Button = $connexionFrame/ButtonRetour
+@onready var nom: LineEdit = $connexionFrame/LineEditNom
+@onready var prenom: LineEdit = $connexionFrame/LineEditPrenom
+@onready var date_na: LineEdit = $connexionFrame/LineEditDate
+@onready var tel: LineEdit = $connexionFrame/LineEditNumero
+@onready var lbl_err: Label = $connexionFrame/LabelErreur
+@onready var country_ob: OptionButton = $connexionFrame/OptionButtonCountry  # AJOUT
 
 const ERR_COLOR := Color(1, 0.25, 0.25)
 const ERR_WIDTH := 2
-const RADIUS    := 6
+const RADIUS := 6
 const STATES: PackedStringArray = ["normal", "hover", "focus"]
 
-var _orig: Dictionary = {}  
+var _orig: Dictionary = {}
+
 
 func _ready() -> void:
 	btn_retour.pressed.connect(_on_retour)
@@ -60,13 +147,13 @@ func _ready() -> void:
 	btn_suivant.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 	date_na.placeholder_text = "JJ/MM/AAAA"
-	date_na.max_length = 10  
+	date_na.max_length = 10
 
 	for f in _fields():
 		_orig[f] = {
 			"normal": f.get_theme_stylebox("normal"),
-			"hover":  f.get_theme_stylebox("hover"),
-			"focus":  f.get_theme_stylebox("focus")
+			"hover": f.get_theme_stylebox("hover"),
+			"focus": f.get_theme_stylebox("focus")
 		}
 		f.text_changed.connect(_on_text_changed.bind(f))
 
@@ -83,8 +170,10 @@ func _ready() -> void:
 	if lbl_err:
 		lbl_err.visible = false
 
+
 func _is_digit_cp(cp: int) -> bool:
-	return cp >= 48 && cp <= 57   # '0'..'9'
+	return cp >= 48 && cp <= 57  # '0'..'9'
+
 
 func _count_digits_in(s: String) -> int:
 	var n := 0
@@ -93,7 +182,9 @@ func _count_digits_in(s: String) -> int:
 			n += 1
 	return n
 
+
 # ------------------ Date: format live JJ/MM/AAAA ------------------
+
 
 func _caret_from_digits(n: int) -> int:
 	if n <= 2:
@@ -102,6 +193,7 @@ func _caret_from_digits(n: int) -> int:
 		return n + 1
 	else:
 		return n + 2
+
 
 func _on_date_text_changed(_new_text: String) -> void:
 	if _updating_date:
@@ -114,7 +206,8 @@ func _on_date_text_changed(_new_text: String) -> void:
 
 	var digits_before := 0
 	for i in raw.length():
-		if i >= caret: break
+		if i >= caret:
+			break
 		if _is_digit_cp(raw.unicode_at(i)):
 			digits_before += 1
 
@@ -141,12 +234,15 @@ func _on_date_text_changed(_new_text: String) -> void:
 
 	_updating_date = false
 
+
 # ------------------ Navigation ------------------
+
 
 func _on_retour() -> void:
 	var err := get_tree().change_scene_to_file(CONNEXION_SCENE)
 	if err != OK:
 		push_error("change_scene error: %s" % err)
+
 
 func _on_suivant() -> void:
 	var empties: Array[LineEdit] = []
@@ -199,6 +295,7 @@ func _on_suivant() -> void:
 	if err != OK:
 		push_error("change_scene error: %s" % err)
 
+
 # Convertit le code pays ISO en code région pour l'API
 func _country_to_region(iso: String) -> String:
 	match iso:
@@ -211,6 +308,7 @@ func _country_to_region(iso: String) -> String:
 		_:
 			return "EU"  # Défaut: Europe
 
+
 # Convertit JJ/MM/AAAA en YYYY-MM-DD pour l'API
 func _format_date_for_api(date_str: String) -> String:
 	var parts = date_str.split("/")
@@ -218,10 +316,13 @@ func _format_date_for_api(date_str: String) -> String:
 		return parts[2] + "-" + parts[1] + "-" + parts[0]
 	return date_str
 
+
 # ------------------ Champs et styles ------------------
+
 
 func _fields() -> Array[LineEdit]:
 	return [nom, prenom, date_na, tel]
+
 
 func _on_text_changed(_t: String, le: LineEdit) -> void:
 	if le.text.strip_edges().is_empty():
@@ -231,10 +332,13 @@ func _on_text_changed(_t: String, le: LineEdit) -> void:
 		if lbl_err:
 			lbl_err.visible = false
 
+
 func _set_red_border(le: LineEdit, on: bool) -> void:
 	if on:
 		var dict_for_le: Dictionary = _orig.get(le, {}) as Dictionary
-		var base_sb: StyleBox = dict_for_le.get("normal", le.get_theme_stylebox("normal")) as StyleBox
+		var base_sb: StyleBox = (
+			dict_for_le.get("normal", le.get_theme_stylebox("normal")) as StyleBox
+		)
 		var sb: StyleBoxFlat
 		if base_sb is StyleBoxFlat:
 			sb = (base_sb as StyleBoxFlat).duplicate()
@@ -268,7 +372,9 @@ func _set_red_border(le: LineEdit, on: bool) -> void:
 					le.remove_theme_stylebox_override(state)
 	le.queue_redraw()
 
+
 # ------------------ AJOUT: Téléphone / Pays ------------------
+
 
 func _populate_countries() -> void:
 	country_ob.clear()
@@ -284,16 +390,19 @@ func _populate_countries() -> void:
 func _iso_to_meta(iso: String) -> int:
 	return iso.hash()
 
+
 func _meta_to_iso(id: int) -> String:
 	for iso in COUNTRIES.keys():
 		if iso.hash() == id:
 			return iso
 	return "FR"
 
+
 func _on_country_selected(index: int) -> void:
 	var id := country_ob.get_item_id(index)
 	var iso := _meta_to_iso(id)
 	_apply_country(iso)
+
 
 func _apply_country(iso: String) -> void:
 	_current_iso = iso
@@ -304,6 +413,7 @@ func _apply_country(iso: String) -> void:
 	tel.caret_column = tel.text.length()
 	_updating_phone = false
 
+
 func _digits_only(s: String) -> String:
 	var out := ""
 	for i in s.length():
@@ -312,12 +422,14 @@ func _digits_only(s: String) -> String:
 			out += char(cp)
 	return out
 
+
 func _mask_digit_capacity(mask: String) -> int:
 	var n := 0
 	for i in mask.length():
 		if mask[i] == "#":
 			n += 1
 	return n
+
 
 func _apply_mask(mask: String, digits: String) -> String:
 	var res := ""
@@ -337,12 +449,14 @@ func _apply_mask(mask: String, digits: String) -> String:
 				break
 	return res
 
+
 func _caret_in_mask_from_n_digits(mask: String, n: int) -> int:
 	var pos := 0
 	var placed := 0
 	for i in mask.length():
 		if mask[i] == "#":
-			if placed >= n: break
+			if placed >= n:
+				break
 			placed += 1
 			pos += 1
 		else:
@@ -354,10 +468,13 @@ func _caret_in_mask_from_n_digits(mask: String, n: int) -> int:
 				break
 	return pos
 
+
 func _phone_prefix() -> String:
 	return _country_cc(_current_iso) + " "
 
+
 var _last_text: String = ""
+
 
 func _on_phone_text_changed(new_text: String) -> void:
 	if _updating_phone:
@@ -389,7 +506,6 @@ func _on_phone_text_changed(new_text: String) -> void:
 		_last_text = tel.text
 		_updating_phone = false
 		return
-
 
 	var digits_before := 0
 	for i in range(prefix.length(), min(caret, raw.length())):
@@ -433,7 +549,9 @@ func _on_phone_text_changed(new_text: String) -> void:
 	_updating_phone = false
 
 
-func _set_phone_text_with_prefix(prefix: String, keep_digits_from_current := true, apply_mask_now := true) -> void:
+func _set_phone_text_with_prefix(
+	prefix: String, keep_digits_from_current := true, apply_mask_now := true
+) -> void:
 	_updating_phone = true
 	var digits := ""
 	if keep_digits_from_current:
