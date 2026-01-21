@@ -125,11 +125,14 @@ func _on_inscription_reponse(succes: bool, data) -> void:
 		
 		ApiClient.set_auth_token(Global.auth_token)
 		
-		Global.clear_inscription_data()
+		# Créer l'entrée player après l'inscription réussie
+		afficher_statut("Création du profil joueur...")
+		desactiver_boutons(true)
 		
-		afficher_succes("Compte créé ! Bienvenue " + Global.username)
-		await get_tree().create_timer(1.0).timeout
-		get_tree().change_scene_to_file(HOME_SCENE)
+		# Utiliser le pseudo si disponible, sinon utiliser le prénom
+		var player_username = Global.inscription_pseudo if Global.inscription_pseudo != "" else Global.first_name
+		
+		ApiClient.creer_joueur(player_username, Global.user_id, _on_creation_joueur_reponse)
 	elif succes:
 		Global.clear_inscription_data()
 		afficher_succes("Compte créé ! Connectez-vous maintenant")
@@ -140,6 +143,36 @@ func _on_inscription_reponse(succes: bool, data) -> void:
 		if data is Dictionary and data.has("message"):
 			message = data.get("message")
 		afficher_erreur(message)
+
+func _on_creation_joueur_reponse(succes: bool, data) -> void:
+	desactiver_boutons(false)
+	
+	print("=== CREATION JOUEUR REPONSE ===")
+	print("Succes: ", succes)
+	print("Data: ", data)
+	print("================================")
+	
+	if succes:
+		# Récupérer les informations du joueur créé
+		if data is Dictionary:
+			Global.player_id = str(data.get("playerId", ""))
+			if data.has("username"):
+				Global.username = data.get("username", "")
+		
+		Global.clear_inscription_data()
+		
+		afficher_succes("Compte créé ! Bienvenue " + Global.username)
+		await get_tree().create_timer(1.0).timeout
+		get_tree().change_scene_to_file(HOME_SCENE)
+	else:
+		# Si la création du joueur échoue, mais l'utilisateur est créé
+		var message = "Erreur lors de la création du profil joueur"
+		if data is Dictionary and data.has("message"):
+			message = data.get("message")
+		afficher_erreur(message)
+		# Rediriger vers la page de connexion quand même
+		await get_tree().create_timer(2.0).timeout
+		get_tree().change_scene_to_file(CONNEXION_SCENE)
 
 func desactiver_boutons(disabled: bool) -> void:
 	btn_suivant.disabled = disabled

@@ -73,13 +73,36 @@ func ajouter_adresse(user_id: String, street: String, city: String, postal_code:
 func recuperer_adresse(user_id: String, callback: Callable):
 	faire_requete("GET", "/utilisateurs/" + user_id + "/address", null, callback)
 
+func generer_uuid() -> String:
+	var crypto = Crypto.new()
+	var random_bytes = crypto.generate_random_bytes(16)
+	
+	# Formater en UUID v4
+	var hex = ""
+	for i in range(16):
+		var byte = random_bytes[i]
+		hex += "%02x" % byte
+	
+	# Format UUID: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
+	var uuid = hex.substr(0, 8) + "-" + hex.substr(8, 4) + "-4" + hex.substr(13, 3) + "-" + hex.substr(16, 4) + "-" + hex.substr(20, 12)
+	return uuid
+
 func creer_joueur(username: String, user_id: String, callback: Callable, user_tag: String = ""):
+	var player_id = generer_uuid()
+	print("🔑 Génération playerId: ", player_id)
+	
+	# Générer un userTag si non fourni (format: 4 chiffres aléatoires)
+	var final_user_tag = user_tag
+	if final_user_tag == "":
+		final_user_tag = str(randi() % 10000).pad_zeros(4)
+	
 	var data = {
+		"playerId": player_id,
 		"username": username,
-		"userId": user_id
+		"userId": user_id,
+		"userTag": final_user_tag
 	}
-	if user_tag != "":
-		data["userTag"] = user_tag
+	print("📦 Data complète pour création joueur: ", JSON.stringify(data))
 	faire_requete("POST", "/players", data, callback)
 
 func recuperer_joueurs(callback: Callable):

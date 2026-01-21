@@ -91,20 +91,71 @@ func _on_connexion_reponse(succes: bool, data) -> void:
 		ApiClient.utilisateur_actuel = data
 		ApiClient.set_auth_token(Global.auth_token)
 		
-		afficher_succes("Connecté ! Bienvenue " + Global.username)
-		await get_tree().create_timer(1.0).timeout
-		get_tree().change_scene_to_file(HOME_SCENE)
+		# Récupérer les informations du joueur
+		afficher_statut("Chargement du profil...")
+		desactiver_boutons(true)
+		ApiClient.recuperer_joueur_par_userid(Global.user_id, _on_recuperation_joueur)
 	else:
 		var message = "Email ou mot de passe incorrect"
 		if data is Dictionary and data.has("message"):
 			message = data.get("message")
 		afficher_erreur(message)
 
+func _on_recuperation_joueur(succes: bool, data) -> void:
+	desactiver_boutons(false)
+	
+	print("=== RECUPERATION JOUEUR ===")
+	print("Succes: ", succes)
+	print("Data: ", data)
+	print("===========================")
+	
+	if succes and data is Dictionary:
+		# Récupérer les informations du joueur
+		Global.player_id = str(data.get("playerId", ""))
+		if data.has("username"):
+			Global.username = data.get("username", "")
+		
+		ApiClient.joueur_actuel = data
+		
+		afficher_succes("Connecté ! Bienvenue " + Global.username)
+		await get_tree().create_timer(1.0).timeout
+		get_tree().change_scene_to_file(HOME_SCENE)
+	else:
+		# Si le joueur n'existe pas, le créer automatiquement
+		print("Joueur non trouvé, création automatique...")
+		afficher_statut("Création du profil joueur...")
+		desactiver_boutons(true)
+		ApiClient.creer_joueur(Global.first_name, Global.user_id, _on_creation_joueur_connexion)
+
 func _on_text_changed(_t: String, le: LineEdit) -> void:
 	if not le.text.strip_edges().is_empty():
 		_set_red_border(le, false)
 		if lbl_err:
 			lbl_err.visible = false
+
+func _on_creation_joueur_connexion(succes: bool, data) -> void:
+	desactiver_boutons(false)
+	
+	print("=== CREATION JOUEUR (CONNEXION) ===")
+	print("Succes: ", succes)
+	print("Data: ", data)
+	print("===================================")
+	
+	if succes and data is Dictionary:
+		Global.player_id = str(data.get("playerId", ""))
+		if data.has("username"):
+			Global.username = data.get("username", "")
+		
+		ApiClient.joueur_actuel = data
+		
+		afficher_succes("Connecté ! Bienvenue " + Global.username)
+		await get_tree().create_timer(1.0).timeout
+		get_tree().change_scene_to_file(HOME_SCENE)
+	else:
+		# En cas d'erreur, on continue quand même vers home
+		afficher_succes("Connecté ! Bienvenue")
+		await get_tree().create_timer(1.0).timeout
+		get_tree().change_scene_to_file(HOME_SCENE)
 
 func _set_red_border(le: LineEdit, on: bool) -> void:
 	if on:
