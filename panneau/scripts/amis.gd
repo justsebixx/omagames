@@ -66,13 +66,11 @@ func _remplir_demandes(liste: Array) -> void:
 		ApiClient.recuperer_joueur_par_userid(requester_id, func(ok, p_data):
 			if ok and p_data:
 				var pseudo = p_data.get("username", "Inconnu")
-				var avatar = p_data.get("avatar", "")
+				var raw_avatar = p_data.get("avatar")
+				var avatar = str(raw_avatar) if raw_avatar != null else ""
 				if is_instance_valid(card):
 					card.setup_request_card(pseudo, requester_id, friendship_id, avatar)
 		)
-		
-		card.accept_requested.connect(_on_accepter_ami)
-		card.delete_requested.connect(_on_refuser_ami)
 
 func _remplir_grille(liste_amis: Array) -> void:
 	for child in friends_grid.get_children():
@@ -98,9 +96,7 @@ func _remplir_grille(liste_amis: Array) -> void:
 		card.delete_requested.connect(_on_supprimer_ami)
 		card.profile_requested.connect(_on_voir_profil)
 		
-		# --- Récupérer les infos détaillées du JOUEUR ---
 		if ami_id != "":
-			# On passe ami_id en paramètre "bind" pour être sûr qu'il soit reconnu dans la fonction
 			ApiClient.recuperer_joueur_par_userid(ami_id, func(ok, player_data):
 				_on_joueur_recu(ok, player_data, card, ami_id, friendship_id)
 			)
@@ -108,13 +104,16 @@ func _remplir_grille(liste_amis: Array) -> void:
 func _on_joueur_recu(ok: bool, player_data, card: Control, ami_id: String, f_id: String):
 	if ok and player_data:
 		var pseudo = player_data.get("username", "Inconnu")
-		var avatar = player_data.get("avatar", "")
+		# On s'assure que l'avatar n'est pas "null" (Nil)
+		var raw_avatar = player_data.get("avatar")
+		var avatar = str(raw_avatar) if raw_avatar != null else ""
 		
 		if avatar == "":
 			ApiClient.recuperer_utilisateur(ami_id, func(ok_u, user_data):
 				var final_avatar = ""
 				if ok_u and user_data:
-					final_avatar = user_data.get("avatar", "")
+					var u_avatar = user_data.get("avatar")
+					final_avatar = str(u_avatar) if u_avatar != null else ""
 				if is_instance_valid(card):
 					card.setup_card(pseudo, "Hors ligne", false, ami_id, f_id, final_avatar)
 			)
