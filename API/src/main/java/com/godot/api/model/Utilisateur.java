@@ -1,5 +1,6 @@
 package com.godot.api.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -43,6 +44,7 @@ public class Utilisateur {
     @Column(name = "u_phone", unique = true, length = 15)
     private String phone;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(name = "u_pass", nullable = false, length = 255)
     private String password;
 
