@@ -1,0 +1,264 @@
+.dashboard-home {
+    padding: 2rem;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    color: #2c3e50;
+}
+
+.dashboard-home>* {
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.dashboard-header h1 {
+    font-size: 2.5rem;
+    margin: 0;
+    color: #2c3e50;
+}
+
+.dashboard-header span {
+    font-size: 2.5rem;
+    margin: 0;
+    color: #2c3e50;
+}
+
+.refresh-btn-header {
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-weight: 600;
+}
+
+.refresh-btn-header:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.loading {
+    text-align: center;
+    padding: 3rem;
+}
+
+.spinner {
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    border-left-color: #3498db;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.error-container {
+    text-align: center;
+    padding: 3rem;
+}
+
+.error {
+    color: #e74c3c;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+}
+
+.retry-btn {
+    padding: 0.75rem 1.5rem;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+}
+
+.retry-btn:hover {
+    background-color: #2980b9;
+}
+
+/* Sections et lignes */
+.stats-section {
+    margin-bottom: 2.5rem;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.stats-row.single {
+    grid-template-columns: 1fr;
+    max-width: 600px;
+    margin: 0 auto 2.5rem;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.stat-card.large {
+    padding: 2rem;
+    text-align: center;
+}
+
+.stat-card.large .stat-value {
+    font-size: 3.5rem;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.stat-content {
+    width: 100%;
+}
+
+.stat-content h3 {
+    font-size: 0.9rem;
+    color: #34495e !important;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin: 0.5rem 0;
+    line-height: 1;
+}
+
+.stat-card .stat-label {
+    font-size: 0.85rem;
+    color: #2c3e50 !important;
+    font-weight: 500;
+}
+
+/* Couleurs par type de stat */
+.stat-card.primary {
+    border-left: 4px solid #3498db;
+}
+
+.stat-card.primary .stat-value {
+    color: #3498db;
+}
+
+.stat-card.success {
+    border-left: 4px solid #2ecc71;
+}
+
+.stat-card.success .stat-value {
+    color: #2ecc71;
+}
+
+.stat-card.info {
+    border-left: 4px solid #9b59b6;
+}
+
+.stat-card.info .stat-value {
+    color: #9b59b6;
+}
+
+.stat-card.warning {
+    border-left: 4px solid #f39c12;
+}
+
+.stat-card.warning .stat-value {
+    color: #f39c12;
+}
+
+.stat-card.accent {
+    border-left: 4px solid #e74c3c;
+}
+
+.stat-card.accent .stat-value {
+    color: #e74c3c;
+}
+
+.stat-card.secondary {
+    border-left: 4px solid #1abc9c;
+}
+
+.stat-card.secondary .stat-value {
+    color: #1abc9c;
+}
+
+.stat-card.tertiary {
+    border-left: 4px solid #34495e;
+}
+
+.stat-card.tertiary .stat-value {
+    color: #34495e;
+}
+
+.stats-info {
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .dashboard-home {
+            padding: 1rem;
+            height: auto;
+        }
+
+        .dashboard-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+        }
+    }
+
+    .dashboard-header h1 {
+        font-size: 2rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+    }
+}

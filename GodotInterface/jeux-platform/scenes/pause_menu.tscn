@@ -1,0 +1,309 @@
+[gd_scene load_steps=20 format=3 uid="uid://oxiqxcmiek37"]
+
+[ext_resource type="Script" uid="uid://bf1ejp1p6ootk" path="res://scripts/pause_menu.gd" id="1_pause"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n87rw"]
+bg_color = Color(0.18039216, 0.18039216, 0.18039216, 0.80784315)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_myx47"]
+bg_color = Color(0, 0, 0, 0.3764706)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v4r4p"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kukqi"]
+bg_color = Color(0.40832946, 0.40832946, 0.40832946, 0.59607846)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7l7mv"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5d2l8"]
+bg_color = Color(0, 0, 0, 0.3764706)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1s2dm"]
+bg_color = Color(0, 0, 0, 0.3764706)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_88e76"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_knqa7"]
+bg_color = Color(0.40784314, 0.40784314, 0.40784314, 0.59607846)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_71k7c"]
+bg_color = Color(0, 0, 0, 0.3764706)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmnsq"]
+bg_color = Color(0, 0, 0, 0.3764706)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ofnjo"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1rgno"]
+bg_color = Color(0.40784314, 0.40784314, 0.40784314, 0.59607846)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4hnlu"]
+bg_color = Color(0, 0, 0, 0.3764706)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3o3g3"]
+bg_color = Color(0, 0, 0, 0.3764706)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h5b1d"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avs0h"]
+bg_color = Color(0.40784314, 0.40784314, 0.40784314, 0.59607846)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ar2xs"]
+bg_color = Color(0, 0, 0, 0.3764706)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="PauseMenu" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1_pause")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="PausePanel" type="Panel" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -150.0
+offset_right = 150.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_n87rw")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PausePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -50.0
+offset_right = 50.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="Title" type="Label" parent="PausePanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "PAUSE"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PausePanel/VBoxContainer"]
+custom_minimum_size = Vector2(200, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_myx47")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_v4r4p")
+theme_override_styles/hover = SubResource("StyleBoxFlat_kukqi")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_7l7mv")
+theme_override_styles/focus = SubResource("StyleBoxFlat_5d2l8")
+text = "Reprendre"
+
+[node name="SettingsButton" type="Button" parent="PausePanel/VBoxContainer"]
+custom_minimum_size = Vector2(200, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_1s2dm")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_88e76")
+theme_override_styles/hover = SubResource("StyleBoxFlat_knqa7")
+theme_override_styles/focus = SubResource("StyleBoxFlat_71k7c")
+text = "Paramètres"
+
+[node name="MenuButton" type="Button" parent="PausePanel/VBoxContainer"]
+custom_minimum_size = Vector2(200, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_cmnsq")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ofnjo")
+theme_override_styles/hover = SubResource("StyleBoxFlat_1rgno")
+theme_override_styles/focus = SubResource("StyleBoxFlat_4hnlu")
+text = "Retour au menu"
+
+[node name="QuitButton" type="Button" parent="PausePanel/VBoxContainer"]
+custom_minimum_size = Vector2(200, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_3o3g3")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_h5b1d")
+theme_override_styles/hover = SubResource("StyleBoxFlat_avs0h")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ar2xs")
+text = "Quitter le jeu"
+
+[node name="SettingsPanel" type="VBoxContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -150.0
+offset_right = 200.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="SettingsPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Paramètres"
+horizontal_alignment = 1
+
+[node name="MasterContainer" type="HBoxContainer" parent="SettingsPanel"]
+layout_mode = 2
+
+[node name="MasterLabel" type="Label" parent="SettingsPanel/MasterContainer"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Général"
+
+[node name="MasterSlider" type="HSlider" parent="SettingsPanel/MasterContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 100.0
+
+[node name="MasterValue" type="Label" parent="SettingsPanel/MasterContainer"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicContainer" type="HBoxContainer" parent="SettingsPanel"]
+layout_mode = 2
+
+[node name="MusicLabel" type="Label" parent="SettingsPanel/MusicContainer"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Musique"
+
+[node name="MusicSlider" type="HSlider" parent="SettingsPanel/MusicContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 100.0
+
+[node name="MusicValue" type="Label" parent="SettingsPanel/MusicContainer"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SFXContainer" type="HBoxContainer" parent="SettingsPanel"]
+layout_mode = 2
+
+[node name="SFXLabel" type="Label" parent="SettingsPanel/SFXContainer"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Effets"
+
+[node name="SFXSlider" type="HSlider" parent="SettingsPanel/SFXContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 100.0
+
+[node name="SFXValue" type="Label" parent="SettingsPanel/SFXContainer"]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="BackButton" type="Button" parent="SettingsPanel"]
+custom_minimum_size = Vector2(200, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Retour"
+
+[connection signal="pressed" from="PausePanel/VBoxContainer/ResumeButton" to="." method="_on_resume_button_pressed"]
+[connection signal="pressed" from="PausePanel/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="PausePanel/VBoxContainer/MenuButton" to="." method="_on_menu_button_pressed"]
+[connection signal="pressed" from="PausePanel/VBoxContainer/QuitButton" to="." method="_on_quit_button_pressed"]
+[connection signal="value_changed" from="SettingsPanel/MasterContainer/MasterSlider" to="." method="_on_master_slider_changed"]
+[connection signal="value_changed" from="SettingsPanel/MusicContainer/MusicSlider" to="." method="_on_music_slider_changed"]
+[connection signal="value_changed" from="SettingsPanel/SFXContainer/SFXSlider" to="." method="_on_sfx_slider_changed"]
+[connection signal="pressed" from="SettingsPanel/BackButton" to="." method="_on_back_button_pressed"]

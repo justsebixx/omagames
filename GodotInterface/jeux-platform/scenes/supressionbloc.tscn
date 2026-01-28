@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://da2w5gphqd364"]
+
+[node name="supressionbloc" type="Area2D"]
+
+[node name="Timer" type="Timer" parent="."]
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

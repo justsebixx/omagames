@@ -1,0 +1,18 @@
+@import './styles/variables.css';
+
+@import './styles/base.css';
+
+@import './styles/layout.css';
+
+@import './styles/Header.css';
+@import './styles/Footer.css';
+
+@import './styles/Login.css';
+@import './styles/TwoFactorVerification.css';
+@import './styles/Dashboard.css';
+@import './styles/DashboardHome.css';
+@import './styles/Users.css';
+@import './styles/Player.css';
+@import './styles/Ranking.css';
+
+@import './styles/utilities.css';

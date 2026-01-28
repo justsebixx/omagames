@@ -1,0 +1,45 @@
+[gd_scene load_steps=8 format=3 uid="uid://bqu48h1vqugw5"]
+
+[ext_resource type="Script" uid="uid://dka03fue4kf6c" path="res://scripts/blocexclamationgris.gd" id="1_adnr1"]
+[ext_resource type="Texture2D" uid="uid://btrkweps84ngp" path="res://assets/sprites/world_tileset.png" id="1_iu0se"]
+[ext_resource type="PackedScene" uid="uid://da2w5gphqd364" path="res://scenes/supressionbloc.tscn" id="2_adnr1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n4jdq"]
+atlas = ExtResource("1_iu0se")
+region = Rect2(128, 32, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_55aoa"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n4jdq")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_iu0se"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rjvm0"]
+size = Vector2(16, 6.5)
+
+[node name="blocexclamationgris" type="Node2D"]
+script = ExtResource("1_adnr1")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_55aoa")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+shape = SubResource("RectangleShape2D_iu0se")
+
+[node name="supressionbloc" parent="." instance=ExtResource("2_adnr1")]
+position = Vector2(4, 13)
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="supressionbloc"]
+position = Vector2(-4, -20.25)
+shape = SubResource("RectangleShape2D_rjvm0")
