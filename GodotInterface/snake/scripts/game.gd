@@ -41,6 +41,11 @@ var label_fin_jeu: Label
 var btn_rejouer: Button
 var btn_menu: Button
 
+var pause_overlay: ColorRect
+var pause_label: Label
+var btn_reprendre: Button
+var btn_menu_pause: Button
+
 var snake_renderer: Node
 var item_manager: Node
 var round_manager: Node
@@ -118,28 +123,61 @@ func creer_ui():
 	
 	label_fin_jeu = Label.new()
 	label_fin_jeu.name = "LabelFinJeu"
-	label_fin_jeu.position = Vector2(250, 200)
 	label_fin_jeu.text = "Fin du jeu"
 	label_fin_jeu.add_theme_font_size_override("font_size", 64)
 	label_fin_jeu.add_theme_color_override("font_color", Color.WHITE)
+	label_fin_jeu.set_anchors_preset(Control.PRESET_CENTER)
+	label_fin_jeu.set_position(Vector2(-150, -200))
 	label_fin_jeu.visible = false
 	add_child(label_fin_jeu)
 	
 	btn_rejouer = Button.new()
 	btn_rejouer.text = "REJOUER"
-	btn_rejouer.position = Vector2(280, 350)
-	btn_rejouer.size = Vector2(120, 50)
+	btn_rejouer.set_anchors_preset(Control.PRESET_CENTER)
+	btn_rejouer.set_position(Vector2(900, 50))
+	btn_rejouer.set_size(Vector2(120, 50))
 	btn_rejouer.pressed.connect(_on_rejouer_pressed)
 	btn_rejouer.visible = false
 	add_child(btn_rejouer)
 	
 	btn_menu = Button.new()
 	btn_menu.text = "MENU"
-	btn_menu.position = Vector2(420, 350)
-	btn_menu.size = Vector2(120, 50)
+	btn_menu.set_anchors_preset(Control.PRESET_CENTER)
+	btn_menu.set_position(Vector2(80, -50))
+	btn_menu.set_size(Vector2(120, 50))
 	btn_menu.pressed.connect(_on_menu_pressed)
 	btn_menu.visible = false
 	add_child(btn_menu)
+	
+	# Menu pause
+	pause_overlay = ColorRect.new()
+	pause_overlay.color = Color(0, 0, 0, 0.7)
+	pause_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pause_overlay.visible = false
+	add_child(pause_overlay)
+	
+	pause_label = Label.new()
+	pause_label.text = "PAUSE"
+	pause_label.add_theme_font_size_override("font_size", 72)
+	pause_label.set_anchors_preset(Control.PRESET_CENTER)
+	pause_label.set_position(Vector2(845, 300))
+	pause_overlay.add_child(pause_label)
+	
+	btn_reprendre = Button.new()
+	btn_reprendre.text = "Reprendre (Échap)"
+	btn_reprendre.set_anchors_preset(Control.PRESET_CENTER)
+	btn_reprendre.set_position(Vector2(860, 450))
+	btn_reprendre.set_size(Vector2(200, 50))
+	btn_reprendre.pressed.connect(_on_reprendre_pressed)
+	pause_overlay.add_child(btn_reprendre)
+	
+	btn_menu_pause = Button.new()
+	btn_menu_pause.text = "Menu Principal"
+	btn_menu_pause.set_anchors_preset(Control.PRESET_CENTER)
+	btn_menu_pause.set_position(Vector2(860, 550))
+	btn_menu_pause.set_size(Vector2(200, 50))
+	btn_menu_pause.pressed.connect(_on_menu_pause_pressed)
+	pause_overlay.add_child(btn_menu_pause)
 	
 	timer = Timer.new()
 	timer.wait_time = vitesse
@@ -221,7 +259,11 @@ func initialiser_jeu():
 	queue_redraw()
 
 func _input(event):
-	if not jeu_en_cours:
+	if event.is_action_pressed("ui_cancel"):
+		toggle_pause()
+		return
+	
+	if not jeu_en_cours or jeu_pause:
 		return
 	
 	if event.is_action_pressed("ui_right") and direction != Vector2.LEFT:
@@ -364,7 +406,7 @@ func fin_de_partie(raison: String = "", perdant: int = 0):
 			afficher_ecran_fin_partie()
 	else:
 		label_fin_jeu.text = "Game Over! Score: " + str(score)
-		label_fin_jeu.position = Vector2(150, 250)
+		label_fin_jeu.position = Vector2(650, 150)
 		label_fin_jeu.visible = true
 		btn_rejouer.text = "REJOUER"
 		btn_rejouer.visible = true
@@ -372,7 +414,7 @@ func fin_de_partie(raison: String = "", perdant: int = 0):
 
 func afficher_ecran_fin_round(vainqueur: String):
 	label_fin_jeu.text = vainqueur + " gagne ce round!"
-	label_fin_jeu.position = Vector2(100, 250)
+	label_fin_jeu.position = Vector2(650, 150)
 	label_fin_jeu.visible = true
 	btn_rejouer.text = "ROUND SUIVANT"
 	btn_rejouer.visible = true
@@ -381,7 +423,7 @@ func afficher_ecran_fin_round(vainqueur: String):
 func afficher_ecran_fin_partie():
 	var vainqueur_final = round_manager.obtenir_vainqueur()
 	label_fin_jeu.text = vainqueur_final + " remporte la partie!"
-	label_fin_jeu.position = Vector2(150, 250)
+	label_fin_jeu.position = Vector2(650, 150)
 	label_fin_jeu.visible = true
 	btn_rejouer.text = "NOUVELLE PARTIE"
 	btn_rejouer.visible = true
@@ -513,6 +555,33 @@ func _on_rejouer_pressed():
 	initialiser_jeu()
 
 func _on_menu_pressed():
+	round_manager.reinitialiser()
+	if Global.mode_jeu == "en_ligne":
+		get_tree().change_scene_to_file("res://scenes/lobby_en_ligne.tscn")
+	else:
+		get_tree().change_scene_to_file("res://scenes/menu.tscn")
+
+func toggle_pause():
+	if not jeu_en_cours:
+		return
+	
+	jeu_pause = not jeu_pause
+	pause_overlay.visible = jeu_pause
+	
+	if jeu_pause:
+		timer.paused = true
+		if serpent2_actif:
+			timer2.paused = true
+	else:
+		timer.paused = false
+		if serpent2_actif:
+			timer2.paused = false
+
+func _on_reprendre_pressed():
+	toggle_pause()
+
+func _on_menu_pause_pressed():
+	get_tree().paused = false
 	round_manager.reinitialiser()
 	if Global.mode_jeu == "en_ligne":
 		get_tree().change_scene_to_file("res://scenes/lobby_en_ligne.tscn")
