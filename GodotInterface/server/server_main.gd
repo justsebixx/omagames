@@ -55,7 +55,7 @@ func _on_peer_disconnected(peer_id: int):
 # ==================== GESTION DES ROOMS ====================
 
 @rpc("any_peer", "reliable")
-func register_player(player_name: String):
+func _server_register_player(player_name: String):
 	"""Enregistre le nom d'un joueur"""
 	var peer_id = multiplayer.get_remote_sender_id()
 	if players.has(peer_id):
@@ -63,7 +63,7 @@ func register_player(player_name: String):
 		print("[Server] Joueur ", peer_id, " enregistré comme: ", player_name)
 
 @rpc("any_peer", "reliable")
-func create_room(room_id: String, game_type: String):
+func _server_create_room(room_id: String, game_type: String):
 	"""Crée une nouvelle room"""
 	var peer_id = multiplayer.get_remote_sender_id()
 	
@@ -85,7 +85,7 @@ func create_room(room_id: String, game_type: String):
 	_notify_client.rpc_id(peer_id, "room_created", room_id)
 
 @rpc("any_peer", "reliable")
-func join_room(room_id: String):
+func _server_join_room(room_id: String):
 	"""Rejoint une room existante"""
 	var peer_id = multiplayer.get_remote_sender_id()
 	
@@ -105,7 +105,7 @@ func join_room(room_id: String):
 		_notify_client.rpc_id(player_id, "player_joined", peer_id, players[peer_id]["name"])
 
 @rpc("any_peer", "reliable")
-func leave_room():
+func _server_leave_room():
 	"""Quitte la room actuelle"""
 	var peer_id = multiplayer.get_remote_sender_id()
 	

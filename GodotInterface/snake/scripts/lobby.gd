@@ -159,3 +159,46 @@ func is_host() -> bool:
 func set_player_name(name: String):
 	"""Définit le nom du joueur local avant connexion"""
 	player_info["name"] = name
+
+# ==================== ROOM MANAGEMENT (via serveur) ====================
+
+func register_on_server(player_name: String):
+	"""Enregistre le nom du joueur sur le serveur dédié"""
+	if multiplayer.multiplayer_peer and multiplayer.get_unique_id() != 0:
+		_server_register_player.rpc_id(1, player_name)
+		print("[Lobby] Enregistrement sur le serveur: ", player_name)
+
+func create_enet_room(room_id: String, game_type: String = "snake"):
+	"""Demande au serveur de créer une room"""
+	if multiplayer.multiplayer_peer and multiplayer.get_unique_id() != 0:
+		_server_create_room.rpc_id(1, room_id, game_type)
+		print("[Lobby] Création room: ", room_id)
+
+func join_enet_room(room_id: String):
+	"""Demande au serveur de rejoindre une room"""
+	if multiplayer.multiplayer_peer and multiplayer.get_unique_id() != 0:
+		_server_join_room.rpc_id(1, room_id)
+		print("[Lobby] Rejoindre room: ", room_id)
+
+func leave_enet_room():
+	"""Quitte la room actuelle sur le serveur"""
+	if multiplayer.multiplayer_peer and multiplayer.get_unique_id() != 0:
+		_server_leave_room.rpc_id(1)
+		print("[Lobby] Quitter room")
+
+# RPCs vers le serveur
+@rpc("any_peer", "reliable")
+func _server_register_player(player_name: String):
+	pass # Implémenté côté serveur
+
+@rpc("any_peer", "reliable")
+func _server_create_room(room_id: String, game_type: String):
+	pass # Implémenté côté serveur
+
+@rpc("any_peer", "reliable")
+func _server_join_room(room_id: String):
+	pass # Implémenté côté serveur
+
+@rpc("any_peer", "reliable")
+func _server_leave_room():
+	pass # Implémenté côté serveur
