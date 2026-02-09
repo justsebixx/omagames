@@ -1,4 +1,4 @@
-[gd_scene load_steps=49 format=3 uid="uid://dso8sju0c2w24"]
+[gd_scene load_steps=50 format=3 uid="uid://dso8sju0c2w24"]
 
 [ext_resource type="Script" uid="uid://c3p83yi0a6te1" path="res://scripts/home.gd" id="1_gi00y"]
 [ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="2_gi00y"]
@@ -13,7 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="11_kc6b6"]
 [ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="12_jdxxw"]
 [ext_resource type="Texture2D" uid="uid://bgap02r2dqkfo" path="res://assets/shoppingcart.png" id="14_gi00y"]
-[ext_resource type="Texture2D" path="res://assets/fond1.jpg" id="15_fond"]
+[ext_resource type="Texture2D" uid="uid://chpuqf3dwsooy" path="res://assets/fond1.jpg" id="15_fond"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rpgsi"]
 bg_color = Color(0, 0, 0, 1)
@@ -568,3 +568,21 @@ text = "          Panier"
 position = Vector2(732, 91)
 scale = Vector2(0.079724476, 0.08685446)
 texture = ExtResource("14_gi00y")
+
+[node name="GamesTitle" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 236.0
+offset_top = 190.0
+offset_right = 556.0
+offset_bottom = 230.0
+theme_override_font_sizes/font_size = 20
+text = "Nos Jeux Disponibles"
+
+[node name="GamesContainer" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 230.0
+offset_top = 240.0
+offset_right = 970.0
+offset_bottom = 600.0
+theme_override_constants/separation = 30
+alignment = 1
