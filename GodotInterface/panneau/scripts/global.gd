@@ -8,6 +8,10 @@ var user_email: String = ""
 var first_name: String = ""
 var last_name: String = ""
 
+# Variables pour le profil ami
+var ami_user_id: String = ""
+var ami_username: String = ""
+
 var inscription_nom: String = ""
 var inscription_prenom: String = ""
 var inscription_date_naissance: String = ""
