@@ -17,8 +17,8 @@ config/features=PackedStringArray("4.5", "Forward Plus")
 [autoload]
 
 Music="*res://scenes/music.tscn"
-WebSocketClientPlatform="*res://scripts/websocket_client_platform.gd"
-MultiplayerManager="*res://scripts/multiplayer_manager.gd"
+Lobby="*res://scripts/lobby.gd"
+MultiplayerManager="*res://scripts/multiplayer_manager_enet.gd"
 
 [display]
 

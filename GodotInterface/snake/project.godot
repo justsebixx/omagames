@@ -20,7 +20,8 @@ config/icon="res://icon.svg"
 Global="*res://scripts/global.gd"
 ApiClient="*res://scripts/api_client.gd"
 RedisClient="*res://scripts/redis_client.gd"
-WebSocketClient="*res://scripts/websocket_client.gd"
+Lobby="*res://scripts/lobby.gd"
+
 
 [display]
 

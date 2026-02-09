@@ -67,17 +67,23 @@ func _ready():
 	round_manager = preload("res://scripts/round_manager.gd").new()
 	add_child(round_manager)
 	
-	multiplayer_manager = preload("res://scripts/multiplayer_manager.gd").new()
+	# Initialiser le multiplayer manager avec ENet
+	multiplayer_manager = preload("res://scripts/multiplayer_manager_enet.gd").new()
 	add_child(multiplayer_manager)
 	
 	creer_ui()
 	connecter_signaux()
 	
+	# La connexion au serveur ENet a déjà été faite dans salle_attente.gd
+	# On initialise juste le multiplayer manager
 	if Global.mode_jeu == "en_ligne":
-		multiplayer_manager.initialiser(true)
-		await multiplayer_manager.async_connect()
-	else:
-		multiplayer_manager.initialiser(false)
+		# Connecter les signaux
+		multiplayer_manager.player_moved.connect(_on_player_moved)
+		multiplayer_manager.game_state_updated.connect(_on_game_state_updated)
+		multiplayer_manager.player_left_game.connect(_on_player_left)
+		multiplayer_manager.game_ended.connect(fin_de_partie)
+		multiplayer_manager.items_synced.connect(_on_items_synced)
+		multiplayer_manager.item_was_collected.connect(_on_item_was_collected)
 	
 	initialiser_jeu()
 
@@ -87,22 +93,23 @@ func calculer_taille_map():
 	if Global.mode_jeu == "multi":
 		nb_joueurs = 2
 	elif Global.mode_jeu == "en_ligne":
-		nb_joueurs = 1 + multiplayer_manager.autres_joueurs.size()
+		# Récupérer le nombre de joueurs connectés
+		nb_joueurs = multiplayer.get_peers().size() + 1 # +1 pour nous-mêmes
 		nb_joueurs = max(2, nb_joueurs)
 	
 	match nb_joueurs:
 		1:
-			colonnes = COLONNES_BASE 
-			lignes = LIGNES_BASE 
+			colonnes = COLONNES_BASE
+			lignes = LIGNES_BASE
 		2:
-			colonnes = COLONNES_BASE + 5  
-			lignes = LIGNES_BASE + 3 
+			colonnes = COLONNES_BASE + 5
+			lignes = LIGNES_BASE + 3
 		3:
-			colonnes = COLONNES_BASE + 10  
-			lignes = LIGNES_BASE + 5  
+			colonnes = COLONNES_BASE + 10
+			lignes = LIGNES_BASE + 5
 		_:
-			colonnes = COLONNES_BASE + 15  
-			lignes = LIGNES_BASE + 7  
+			colonnes = COLONNES_BASE + 15
+			lignes = LIGNES_BASE + 7
 	
 	largeur_jeu = colonnes * TAILLE_CELLULE
 	hauteur_jeu = lignes * TAILLE_CELLULE
@@ -200,14 +207,6 @@ func connecter_signaux():
 	round_manager.round_started.connect(_on_round_started)
 	round_manager.round_ended.connect(_on_round_ended)
 	round_manager.match_ended.connect(_on_match_ended)
-	
-	if Global.mode_jeu == "en_ligne":
-		multiplayer_manager.player_moved.connect(_on_player_moved)
-		multiplayer_manager.game_state_updated.connect(_on_game_state_updated)
-		multiplayer_manager.player_left_game.connect(_on_player_left)
-		multiplayer_manager.game_ended.connect(fin_de_partie)
-		multiplayer_manager.items_synced.connect(_on_items_synced)
-		multiplayer_manager.item_was_collected.connect(_on_item_was_collected)
 
 func initialiser_jeu():
 	score = 0
