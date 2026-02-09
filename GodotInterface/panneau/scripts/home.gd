@@ -128,7 +128,7 @@ func _creer_carte_jeu(nom: String, description: String, image_path: String, call
 	game_card.custom_minimum_size = Vector2(340, 360)
 	
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.12, 0.15, 1)
+	style.bg_color = Color(0.056, 0.056, 0.056, 1.0)
 	style.border_color = Color(0.2, 0.6, 0.3, 1)
 	style.set_border_width_all(3)
 	style.corner_radius_top_left = 15
