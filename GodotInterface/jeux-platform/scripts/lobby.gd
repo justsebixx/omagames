@@ -74,6 +74,9 @@ func _show_settings_menu():
 func _on_solo_button_pressed():
 	get_tree().change_scene_to_file("res://scenes/game.tscn")
 
+func _on_tutorial_button_pressed():
+	get_tree().change_scene_to_file("res://scenes/didacticiel.tscn")
+
 func _on_multiplayer_button_pressed():
 	_show_multiplayer_menu()
 
