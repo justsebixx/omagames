@@ -8,6 +8,10 @@ extends Control
 @onready var multiplayer_menu: VBoxContainer = $MultiplayerMenu
 @onready var settings_menu: VBoxContainer = $SettingsMenu
 
+# Éléments de sélection de skin
+@onready var skin_preview: TextureRect = $MainMenu/SkinSelection/SkinPreview
+@onready var skin_buttons_container: HBoxContainer = $MainMenu/SkinSelection/SkinButtons
+
 # Éléments du menu multijoueur
 @onready var room_id_input: LineEdit = $MultiplayerMenu/RoomIdInput
 @onready var player_name_input: LineEdit = $MultiplayerMenu/PlayerNameInput
@@ -47,6 +51,9 @@ func _ready():
 	
 	# Initialiser les paramètres audio
 	_init_audio_settings()
+	
+	# Initialiser la sélection de skin
+	_init_skin_selection()
 
 # ==================== NAVIGATION ENTRE LES MENUS ====================
 
@@ -138,6 +145,74 @@ func _on_sfx_slider_changed(value: float):
 	if sfx_idx >= 0:
 		AudioServer.set_bus_volume_db(sfx_idx, linear_to_db(value / 100.0))
 	sfx_value.text = str(int(value)) + "%"
+
+# ==================== SÉLECTION DE SKIN ====================
+
+func _init_skin_selection():
+	"""Initialise les boutons de sélection de skin"""
+	if not skin_buttons_container:
+		return
+	
+	# Créer un bouton pour chaque skin disponible
+	for skin in SkinManager.available_skins:
+		var button = Button.new()
+		button.text = skin["name"]
+		button.custom_minimum_size = Vector2(120, 40)
+		
+		# Colorer le bouton actuellement sélectionné
+		if skin["id"] == SkinManager.selected_skin_id:
+			button.modulate = Color(1.0, 1.0, 0.7)
+		
+		button.pressed.connect(_on_skin_button_pressed.bind(skin["id"]))
+		skin_buttons_container.add_child(button)
+	
+	# Mettre à jour l'aperçu
+	_update_skin_preview()
+
+
+func _on_skin_button_pressed(skin_id: String):
+	"""Appelé quand on clique sur un bouton de skin"""
+	SkinManager.set_selected_skin(skin_id)
+	
+	# Mettre à jour les couleurs des boutons
+	_update_skin_buttons()
+	
+	# Mettre à jour l'aperçu
+	_update_skin_preview()
+
+
+func _update_skin_buttons():
+	"""Met à jour la couleur des boutons de skin"""
+	if not skin_buttons_container:
+		return
+	
+	var buttons = skin_buttons_container.get_children()
+	var skins = SkinManager.available_skins
+	
+	for i in range(min(buttons.size(), skins.size())):
+		var button = buttons[i]
+		if skins[i]["id"] == SkinManager.selected_skin_id:
+			button.modulate = Color(1.0, 1.0, 0.7)  # Jaune pâle pour le sélectionné
+		else:
+			button.modulate = Color(1.0, 1.0, 1.0)  # Blanc pour les autres
+
+
+func _update_skin_preview():
+	"""Met à jour l'aperçu du skin sélectionné"""
+	if not skin_preview:
+		return
+	
+	var selected_skin = SkinManager.get_selected_skin()
+	var sprite_path = selected_skin["sprite_path"]
+	
+	# Charger le sprite complet
+	var full_texture = load(sprite_path)
+	if full_texture:
+		# Créer une AtlasTexture pour n'afficher qu'une seule frame (idle, première frame)
+		var atlas = AtlasTexture.new()
+		atlas.atlas = full_texture
+		atlas.region = Rect2(0, 0, 32, 32)  # Première frame du knight (32x32 pixels)
+		skin_preview.texture = atlas
 
 # ==================== MULTIJOUEUR ====================
 
