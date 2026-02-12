@@ -38,7 +38,7 @@ func _ready():
 	
 	# Actions du menu
 	btn_profil.pressed.connect(_on_profil_click)
-	# BtnInfos peut faire la même chose ou autre chose
+	btn_infos.pressed.connect(_on_infos_click)
 	btn_supprimer.pressed.connect(_on_supprimer_click)
 	btn_accept.pressed.connect(_on_accept_click)
 	btn_refuse.pressed.connect(_on_delete_click)
@@ -46,6 +46,8 @@ func _ready():
 	# Curseurs main
 	btn_menu_open.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_retour.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn_profil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn_infos.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_supprimer.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 func setup_card(p_username: String, p_status: String, is_online: bool, p_user_id: String, p_friendship_id: String, p_avatar_url: String):
@@ -98,6 +100,11 @@ func _on_delete_click():
 	menu_overlay.visible = false
 
 func _on_profil_click():
+	emit_signal("profile_requested", _user_id, _username)
+	menu_overlay.visible = false
+
+func _on_infos_click():
+	# Affiche le profil de l'ami (même action que Profil)
 	emit_signal("profile_requested", _user_id, _username)
 	menu_overlay.visible = false
 	

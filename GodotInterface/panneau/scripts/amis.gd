@@ -8,6 +8,7 @@ const BOUTIQUE := "res://scenes/boutique.tscn"
 const PANIER := "res://scenes/panier.tscn"
 const ACTUALITE := "res://scenes/actualite.tscn"
 const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
+const PROFIL_AMI_SCENE := "res://scenes/ProfilAmi.tscn"
 const AJOUT_AMI_SCENE = preload("res://scenes/AjoutAmi.tscn")
 
 const FRIEND_CARD_SCENE = preload("res://scenes/friend_card.tscn")
@@ -40,7 +41,8 @@ func _charger_liste_amis() -> void:
 		print("Utilisateur non connecté.")
 		return
 	
-	ApiClient.recuperer_demandes_recues(Global.user_id, func(succes, data):
+	# Utiliser pending au lieu de received pour n'avoir que les demandes en attente (status=0)
+	ApiClient.recuperer_demandes_en_attente(Global.user_id, func(succes, data):
 		if succes and data is Array:
 			_remplir_demandes(data)
 	)
@@ -62,6 +64,10 @@ func _remplir_demandes(liste: Array) -> void:
 		
 		var friendship_id = str(int(data.get("idFriendship")))
 		var requester_id = str(data.get("userIdRequester"))
+		
+		# Connecter les signaux AVANT l'appel API pour éviter les problèmes de timing
+		card.accept_requested.connect(_on_accepter_ami)
+		card.delete_requested.connect(_on_refuser_ami)
 		
 		ApiClient.recuperer_joueur_par_userid(requester_id, func(ok, p_data):
 			if ok and p_data:
@@ -144,6 +150,9 @@ func _on_supprimer_ami(friendship_id: String, username: String):
 
 func _on_voir_profil(user_id: String, username: String):
 	print("Voir profil : ", username)
+	Global.ami_user_id = user_id
+	Global.ami_username = username
+	get_tree().change_scene_to_file(PROFIL_AMI_SCENE)
 
 func _setup_navigation() -> void:
 	btn_panier.pressed.connect(func(): _nav(PANIER))
