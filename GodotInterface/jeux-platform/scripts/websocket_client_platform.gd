@@ -201,12 +201,18 @@ func join_room(room_id: String, p_session_id: String, p_player_id: String, p_pla
 	player_id = p_player_id
 	player_name = p_player_name
 	
-	_send_message("/app/room/" + room_id + "/join", {
+	var payload = {
 		"sessionId": session_id,
 		"playerId": player_id,
 		"playerName": player_name,
 		"gameType": "platform"
-	})
+	}
+	
+	# Ajouter le skinId seulement si SkinManager existe et est prêt
+	if SkinManager and SkinManager.selected_skin_id:
+		payload["skinId"] = SkinManager.selected_skin_id
+	
+	_send_message("/app/room/" + room_id + "/join", payload)
 
 func leave_room():
 	if current_room_id != "":

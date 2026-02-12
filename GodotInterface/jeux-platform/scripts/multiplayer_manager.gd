@@ -73,8 +73,9 @@ func _check_remote_players_validity():
 		if not remote_players.has(player_id) or not is_instance_valid(remote_players.get(player_id)):
 			var data = remote_players_data[player_id]
 			var player_name = data.get("playerName", "Joueur")
+			var skin_id = data.get("skinId", "default")
 			print("[Multiplayer] Recréation du joueur distant: ", player_name)
-			_create_remote_player(player_id, player_name)
+			_create_remote_player(player_id, player_name, skin_id)
 			
 			# Appliquer la dernière position connue
 			if remote_players.has(player_id) and is_instance_valid(remote_players[player_id]):
@@ -99,7 +100,7 @@ func start_multiplayer(player: CharacterBody2D):
 	for player_id in remote_players_data.keys():
 		if not remote_players.has(player_id) or not is_instance_valid(remote_players.get(player_id)):
 			var data = remote_players_data[player_id]
-			_create_remote_player(player_id, data.get("playerName", "Joueur"))
+			_create_remote_player(player_id, data.get("playerName", "Joueur"), data.get("skinId", "default"))
 	
 	# Supprimer les pièces déjà collectées et synchroniser les animations
 	await get_tree().process_frame
@@ -311,12 +312,13 @@ func _on_player_joined(data: Dictionary):
 	
 	var player_id = data.get("playerId", "")
 	var player_name = data.get("playerName", "Joueur")
+	var skin_id = data.get("skinId", "default")
 	
 	# Ne pas créer un joueur distant pour nous-même
 	if player_id == "" or player_id == WebSocketClientPlatform.get_player_id():
 		return
 	
-	_create_remote_player(player_id, player_name)
+	_create_remote_player(player_id, player_name, skin_id)
 
 func _on_player_left(data: Dictionary):
 	var player_id = data.get("playerId", "")
@@ -375,7 +377,8 @@ func _on_player_update(data: Dictionary):
 	
 	# Créer le joueur s'il n'existe pas
 	if not remote_players.has(player_id):
-		_create_remote_player(player_id, player_name)
+		var skin_id = remote_players_data.get(player_id, {}).get("skinId", "default")
+		_create_remote_player(player_id, player_name, skin_id)
 	
 	if remote_players.has(player_id) and is_instance_valid(remote_players[player_id]):
 		var vel_data = data.get("velocity", {})
@@ -435,7 +438,7 @@ func _remove_block_by_id(block_id: String):
 			print("[Multiplayer] Bloc détruit par autre joueur: ", block_id)
 			return
 
-func _create_remote_player(player_id: String, player_name: String):
+func _create_remote_player(player_id: String, player_name: String, skin_id: String = "default"):
 	# Vérifier si le joueur existe déjà ET est valide
 	if remote_players.has(player_id) and is_instance_valid(remote_players[player_id]):
 		return
@@ -453,7 +456,7 @@ func _create_remote_player(player_id: String, player_name: String):
 		return
 	
 	var remote_player = REMOTE_PLAYER_SCENE.instantiate()
-	remote_player.setup(player_id, player_name)
+	remote_player.setup(player_id, player_name, skin_id)
 	
 	# Utiliser la dernière position connue si disponible
 	if remote_players_data.has(player_id):

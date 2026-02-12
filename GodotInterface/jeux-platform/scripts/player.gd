@@ -14,6 +14,9 @@ const JUMP_VELOCITY = -300.0
 
 
 func _ready():
+	# Charger le skin sélectionné
+	_load_player_skin()
+	
 	$AnimatedSprite2D.play("idle")
 	
 	# Sauvegarder la position de spawn
@@ -29,6 +32,50 @@ func _ready():
 		# Cacher le label si pas en multijoueur
 		if name_label:
 			name_label.visible = false
+
+
+func _load_player_skin():
+	"""Charge le sprite correspondant au skin sélectionné"""
+	if not animated_sprite:
+		return
+	
+	# Récupérer le chemin du sprite du skin sélectionné
+	var sprite_path = SkinManager.get_skin_sprite_path()
+	var sprite_texture = load(sprite_path)
+	
+	if sprite_texture:
+		# Mettre à jour toutes les frames de l'AnimatedSprite2D avec le nouveau sprite
+		_update_animated_sprite_texture(sprite_texture)
+		print("[Player] Skin chargé: ", sprite_path)
+	else:
+		print("[Player] Erreur de chargement du skin: ", sprite_path)
+
+
+func _update_animated_sprite_texture(new_texture: Texture2D):
+	"""Met à jour la texture de tous les frames de l'AnimatedSprite2D"""
+	if not animated_sprite or not animated_sprite.sprite_frames:
+		return
+	
+	var sprite_frames = animated_sprite.sprite_frames
+	var animations = sprite_frames.get_animation_names()
+	
+	# Parcourir toutes les animations
+	for anim_name in animations:
+		var frame_count = sprite_frames.get_frame_count(anim_name)
+		
+		# Pour chaque frame de l'animation
+		for i in range(frame_count):
+			var old_texture = sprite_frames.get_frame_texture(anim_name, i)
+			
+			if old_texture and old_texture is AtlasTexture:
+				# Créer une nouvelle AtlasTexture avec la même région mais la nouvelle texture
+				var new_atlas = AtlasTexture.new()
+				new_atlas.atlas = new_texture
+				new_atlas.region = old_texture.region
+				
+				# Remplacer la frame
+				sprite_frames.set_frame(anim_name, i, new_atlas)
+
 
 
 func _physics_process(delta: float) -> void:
