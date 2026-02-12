@@ -7,78 +7,80 @@
 [ext_resource type="Texture2D" uid="uid://kxl2tyew8y1a" path="res://assets/retour.png" id="3_yoddf"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_64dvj"]
-bg_color = Color(0.06666667, 0.06666667, 0.06666667, 1)
+bg_color = Color(0.08, 0.08, 0.12, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yoddf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_424st"]
+bg_color = Color(0.0627451, 0.7254902, 0.5058824, 1)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+corner_radius_bottom_right = 50
+corner_radius_bottom_left = 50
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oyrkl"]
+bg_color = Color(0.9372549, 0.26666668, 0.26666668, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_yoddf"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1xoyv"]
+bg_color = Color(0.0627451, 0.7254902, 0.5058824, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_424st"]
-bg_color = Color(0.18039216, 0.8, 0.44313726, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0, 0, 0, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yohry"]
+bg_color = Color(0.12, 0.12, 0.16, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yohry"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yoddf"]
+bg_color = Color(0.18, 0.18, 0.22, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oyrkl"]
-bg_color = Color(0.99999994, 0.34891313, 0.21875829, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1xoyv"]
-bg_color = Color(0.5038102, 0.6674516, 1.92523e-07, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yohry"]
-bg_color = Color(0.14509805, 0.14509805, 0.14509805, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_yohry"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yoddf"]
-bg_color = Color(0.2, 0.2, 0.2, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_70qbv"]
-bg_color = Color(0.22745098, 0.1254902, 0.1254902, 1)
+bg_color = Color(0.25, 0.1, 0.1, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.73333335, 0.1254902, 0.1254902, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
+border_color = Color(0.9372549, 0.26666668, 0.26666668, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dkrq4"]
-bg_color = Color(0.22745098, 0.1254902, 0.1254902, 1)
-border_color = Color(0.73333335, 0.1254902, 0.1254902, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+bg_color = Color(0.3, 0.12, 0.12, 1)
+border_color = Color(0.9372549, 0.26666668, 0.26666668, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="FriendCard" type="PanelContainer"]
-custom_minimum_size = Vector2(280, 280)
+custom_minimum_size = Vector2(220, 180)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -89,78 +91,81 @@ script = ExtResource("1_64dvj")
 
 [node name="BaseContent" type="MarginContainer" parent="."]
 layout_mode = 2
-theme_override_constants/margin_left = 15
-theme_override_constants/margin_top = 15
-theme_override_constants/margin_right = 15
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
 
 [node name="VBoxContainer" type="VBoxContainer" parent="BaseContent"]
 layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="TopLayout" type="Control" parent="BaseContent/VBoxContainer"]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 
 [node name="Avatar" type="TextureRect" parent="BaseContent/VBoxContainer/TopLayout"]
 material = SubResource("ShaderMaterial_yoddf")
-custom_minimum_size = Vector2(80, 80)
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_left = -30.0
+offset_top = -30.0
+offset_right = 30.0
+offset_bottom = 30.0
 grow_horizontal = 2
 grow_vertical = 2
 expand_mode = 1
 stretch_mode = 5
 
 [node name="StatusIndicator" type="Panel" parent="BaseContent/VBoxContainer/TopLayout/Avatar"]
-custom_minimum_size = Vector2(15, 15)
+custom_minimum_size = Vector2(14, 14)
 layout_mode = 0
-offset_left = 60.0
-offset_top = 60.0
-offset_right = 100.0
-offset_bottom = 100.0
+offset_left = 46.0
+offset_top = 46.0
+offset_right = 60.0
+offset_bottom = 60.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_424st")
 
 [node name="BtnMenu" type="Button" parent="BaseContent/VBoxContainer/TopLayout"]
-custom_minimum_size = Vector2(30, 30)
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -98.0
-offset_bottom = 98.0
+offset_left = -20.0
+offset_bottom = 20.0
 grow_horizontal = 0
 focus_mode = 0
-theme_override_font_sizes/font_size = 14
 icon = ExtResource("1_yohry")
+icon_alignment = 1
+expand_icon = true
 flat = true
 
 [node name="Username" type="Label" parent="BaseContent/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 
 [node name="StatusLabel" type="Label" parent="BaseContent/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.53333336, 0.53333336, 0.53333336, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.6, 0.6, 0.65, 1)
+theme_override_font_sizes/font_size = 11
 horizontal_alignment = 1
 
 [node name="RequestActions" type="HBoxContainer" parent="BaseContent/VBoxContainer"]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="BtnRefuse" type="Button" parent="BaseContent/VBoxContainer/RequestActions"]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 36)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_oyrkl")
 icon = ExtResource("3_70qbv")
@@ -168,7 +173,7 @@ flat = true
 expand_icon = true
 
 [node name="BtnAccept" type="Button" parent="BaseContent/VBoxContainer/RequestActions"]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(44, 36)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_1xoyv")
 icon = ExtResource("3_424st")
@@ -182,13 +187,14 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_yohry")
 
 [node name="MarginContainer" type="MarginContainer" parent="MenuOverlay"]
 layout_mode = 2
-theme_override_constants/margin_left = 15
-theme_override_constants/margin_top = 15
-theme_override_constants/margin_right = 15
-theme_override_constants/margin_bottom = 15
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MenuOverlay/MarginContainer"]
 layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="Header" type="HBoxContainer" parent="MenuOverlay/MarginContainer/VBoxContainer"]
 layout_mode = 2
@@ -196,13 +202,16 @@ layout_mode = 2
 [node name="Title" type="Label" parent="MenuOverlay/MarginContainer/VBoxContainer/Header"]
 layout_mode = 2
 size_flags_horizontal = 10
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 15
 text = "Gérer"
 
 [node name="BtnRetour" type="Button" parent="MenuOverlay/MarginContainer/VBoxContainer/Header"]
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 size_flags_horizontal = 8
 icon = ExtResource("3_yoddf")
+icon_alignment = 1
+expand_icon = true
 flat = true
 
 [node name="Spacer1" type="Control" parent="MenuOverlay/MarginContainer/VBoxContainer"]
@@ -213,13 +222,14 @@ size_flags_vertical = 3
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_yohry")
 theme_override_styles/hover = SubResource("StyleBoxFlat_yoddf")
-text = "Profil"
+text = "  Profil"
 alignment = 0
 
 [node name="BtnInfos" type="Button" parent="MenuOverlay/MarginContainer/VBoxContainer"]
 layout_mode = 2
-text = "Informations
-"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_yohry")
+theme_override_styles/hover = SubResource("StyleBoxFlat_yoddf")
+text = "  Informations"
 alignment = 0
 
 [node name="Spacer2" type="Control" parent="MenuOverlay/MarginContainer/VBoxContainer"]
@@ -228,7 +238,7 @@ size_flags_vertical = 3
 
 [node name="BtnSupprimer" type="Button" parent="MenuOverlay/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.26666668, 0.26666668, 1)
+theme_override_colors/font_color = Color(0.9372549, 0.26666668, 0.26666668, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_70qbv")
 theme_override_styles/hover = SubResource("StyleBoxFlat_dkrq4")
 text = "Supprimer"

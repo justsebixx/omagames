@@ -592,15 +592,15 @@ scale = Vector2(0.079724476, 0.08685446)
 texture = ExtResource("12_02rmy")
 
 [node name="FriendGrid" type="GridContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-custom_minimum_size = Vector2(230, 220)
+custom_minimum_size = Vector2(230, 200)
 layout_mode = 0
 offset_left = 230.0
 offset_top = 220.0
-offset_right = 1065.0
-offset_bottom = 730.0
-theme_override_constants/h_separation = 20
-theme_override_constants/v_separation = 20
-columns = 3
+offset_right = 1110.0
+offset_bottom = 600.0
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 4
 
 [node name="BtnAjouter" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -617,19 +617,19 @@ text = "+ Ajouter"
 
 [node name="LabelDemandes" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
-offset_left = 239.0
-offset_top = 755.0
-offset_right = 407.0
-offset_bottom = 804.0
-text = "Demandes en attente
-"
+offset_left = 230.0
+offset_top = 600.0
+offset_right = 420.0
+offset_bottom = 625.0
+theme_override_font_sizes/font_size = 16
+text = "Demandes en attente"
 
 [node name="RequestsGrid" type="GridContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
-offset_left = 231.0
-offset_top = 790.0
-offset_right = 1087.0
-offset_bottom = 1019.0
-theme_override_constants/h_separation = 20
-theme_override_constants/v_separation = 20
-columns = 3
+offset_left = 230.0
+offset_top = 630.0
+offset_right = 1110.0
+offset_bottom = 850.0
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 4
