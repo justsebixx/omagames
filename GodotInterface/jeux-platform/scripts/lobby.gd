@@ -153,8 +153,11 @@ func _init_skin_selection():
 	if not skin_buttons_container:
 		return
 	
-	# Créer un bouton pour chaque skin disponible
-	for skin in SkinManager.available_skins:
+	# Obtenir seulement les skins que le joueur possède
+	var accessible_skins = SkinManager.get_available_skins_for_player()
+	
+	# Créer un bouton pour chaque skin possédé
+	for skin in accessible_skins:
 		var button = Button.new()
 		button.text = skin["name"]
 		button.custom_minimum_size = Vector2(120, 40)
@@ -165,6 +168,13 @@ func _init_skin_selection():
 		
 		button.pressed.connect(_on_skin_button_pressed.bind(skin["id"]))
 		skin_buttons_container.add_child(button)
+	
+	# Message si pas de skins disponibles
+	if accessible_skins.size() == 0:
+		var label = Label.new()
+		label.text = "Achetez des skins dans la boutique!"
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		skin_buttons_container.add_child(label)
 	
 	# Mettre à jour l'aperçu
 	_update_skin_preview()
@@ -187,14 +197,15 @@ func _update_skin_buttons():
 		return
 	
 	var buttons = skin_buttons_container.get_children()
-	var skins = SkinManager.available_skins
+	var accessible_skins = SkinManager.get_available_skins_for_player()
 	
-	for i in range(min(buttons.size(), skins.size())):
+	for i in range(min(buttons.size(), accessible_skins.size())):
 		var button = buttons[i]
-		if skins[i]["id"] == SkinManager.selected_skin_id:
-			button.modulate = Color(1.0, 1.0, 0.7)  # Jaune pâle pour le sélectionné
-		else:
-			button.modulate = Color(1.0, 1.0, 1.0)  # Blanc pour les autres
+		if button is Button:
+			if accessible_skins[i]["id"] == SkinManager.selected_skin_id:
+				button.modulate = Color(1.0, 1.0, 0.7)  # Jaune pâle pour le sélectionné
+			else:
+				button.modulate = Color(1.0, 1.0, 1.0)  # Blanc pour les autres
 
 
 func _update_skin_preview():

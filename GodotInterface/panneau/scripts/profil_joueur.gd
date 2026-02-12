@@ -31,6 +31,9 @@ var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Pane
 @onready
 var label_pseudo: Label = $ScrollContainer/MarginContainer/VBoxContainer/Panel/LabelPseudoJoueur
 
+# Label pour le score total (optionnel - peut ne pas exister dans la scène)
+var label_total_score: Label = null
+
 # Liste de tous les boutons normaux
 
 
@@ -56,8 +59,16 @@ func _ready() -> void:
 	btn_accueil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_actualite.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
+	# Chercher le label de score (optionnel)
+	label_total_score = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/LabelTotalScore")
+	if not label_total_score:
+		print("[ProfilJoueur] Label score total non trouvé - implémentation dans la scène requise")
+
 	# Afficher le pseudo du joueur connecté
 	_afficher_pseudo_joueur()
+	
+	# Afficher le score total
+	_afficher_score_total()
 
 
 func _afficher_pseudo_joueur() -> void:
@@ -72,6 +83,27 @@ func _afficher_pseudo_joueur() -> void:
 			label_pseudo.text = pseudo
 		else:
 			label_pseudo.text = "Non connecté"
+
+
+func _afficher_score_total() -> void:
+	"""Affiche le score total intégral du joueur (p_total_score)"""
+	if not Global.is_logged_in():
+		if label_total_score:
+			label_total_score.text = "Score total: 0"
+		return
+	
+	# Récupérer les données du joueur
+	ApiClient.recuperer_joueur(Global.player_id, func(succes, data):
+		if succes and data is Dictionary and data.has("data"):
+			var player_data = (data as Dictionary)["data"]
+			var total_score = player_data.get("pTotalScore", 0)
+			
+			if label_total_score:
+				label_total_score.text = "Score total: " + str(total_score)
+		else:
+			if label_total_score:
+				label_total_score.text = "Score total: Erreur"
+	)
 
 
 # Fonction appelée quand on clique sur le bouton profil
