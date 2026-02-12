@@ -1,26 +1,26 @@
 extends Control
 
 const CONNEXION_SCENE := "res://scenes/connexion.tscn"
-const HOME_SCENE := "res://scenes/connexion.tscn"
+const HOME_SCENE := "res://scenes/home.tscn"
 const INSCRIPTION_PAGE2_SCENE := "res://scenes/inscription-page2.tscn"
 
 @onready var btn_suivant: Button = $connexionFrame/Buttoninscrire
-@onready var btn_retour : Button = $connexionFrame/ButtonRetour
-@onready var mail     : LineEdit = $connexionFrame/LineEditEmail
-@onready var confmail : LineEdit = $connexionFrame/LineEditConfEmail
-@onready var MDP      : LineEdit = $connexionFrame/LineEditMDP
-@onready var confMDP  : LineEdit = $connexionFrame/LineEditCondMDP
-@onready var lbl_err  : Label    = $connexionFrame/LabelErreur
+@onready var btn_retour: Button = $connexionFrame/ButtonRetour
+@onready var mail: LineEdit = $connexionFrame/LineEditEmail
+@onready var confmail: LineEdit = $connexionFrame/LineEditConfEmail
+@onready var MDP: LineEdit = $connexionFrame/LineEditMDP
+@onready var confMDP: LineEdit = $connexionFrame/LineEditCondMDP
+@onready var lbl_err: Label = $connexionFrame/LabelErreur
 
 const ERR_COLOR := Color(1, 0.25, 0.25)
 const ERR_WIDTH := 2
-const RADIUS    := 6
+const RADIUS := 6
 const STATES: PackedStringArray = ["normal", "hover", "focus"]
 
 
-const MIN_PWD_LEN := 8   
+const MIN_PWD_LEN := 8
 
-var _orig: Dictionary = {}  
+var _orig: Dictionary = {}
 var _show_errors := false
 
 
@@ -29,9 +29,9 @@ var EMAIL_RE: RegEx
 func _ready() -> void:
 	EMAIL_RE = RegEx.new()
 	var pattern := r"^(?=.{1,254}$)(?=.{1,64}@)[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+" \
-		+ r"(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@" \
-		+ r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+" \
-		+ r"[A-Za-z]{2,63}$"
+		+r"(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@" \
+		+r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+" \
+		+r"[A-Za-z]{2,63}$"
 	var err := EMAIL_RE.compile(pattern)
 	if err != OK:
 		push_error("EMAIL_RE compile error: %s" % err)
@@ -50,8 +50,8 @@ func _ready() -> void:
 	for f in _fields():
 		_orig[f] = {
 			"normal": f.get_theme_stylebox("normal"),
-			"hover":  f.get_theme_stylebox("hover"),
-			"focus":  f.get_theme_stylebox("focus")
+			"hover": f.get_theme_stylebox("hover"),
+			"focus": f.get_theme_stylebox("focus")
 		}
 		f.text_changed.connect(_on_text_changed.bind(f))
 
@@ -124,14 +124,19 @@ func _on_inscription_reponse(succes: bool, data) -> void:
 		Global.username = Global.first_name if Global.first_name != "" else Global.user_email.split("@")[0]
 		
 		ApiClient.set_auth_token(Global.auth_token)
+		afficher_statut("Création du profil joueur...")
+		desactiver_boutons(true)
+		var player_username = Global.inscription_pseudo if Global.inscription_pseudo != "" else Global.first_name
 		
-		# Créer le joueur avec le pseudo de la page 2
-		var pseudo = Global.inscription_pseudo if Global.inscription_pseudo != "" else Global.username
-		print("📝 Création du joueur avec pseudo: ", pseudo)
-		ApiClient.creer_joueur(pseudo, Global.user_id, func(player_succes, player_data):
+		print("📝 Création du joueur avec pseudo: ", player_username)
+		ApiClient.creer_joueur(player_username, Global.user_id, func(player_succes, player_data):
+			desactiver_boutons(false)
 			if player_succes:
 				print("✅ Joueur créé avec succès")
 				ApiClient.joueur_actuel = player_data
+				Global.player_id = str(player_data.get("playerId", ""))
+				if player_data.has("username"):
+					Global.username = player_data.get("username", "")
 			else:
 				print("❌ Erreur lors de la création du joueur: ", player_data)
 			
@@ -151,6 +156,7 @@ func _on_inscription_reponse(succes: bool, data) -> void:
 		if data is Dictionary and data.has("message"):
 			message = data.get("message")
 		afficher_erreur(message)
+
 
 func desactiver_boutons(disabled: bool) -> void:
 	btn_suivant.disabled = disabled
@@ -189,7 +195,7 @@ func _on_text_changed(_t: String, le: LineEdit) -> void:
 
 func _validate_emails(show_ui: bool) -> bool:
 	var email_txt := mail.text.strip_edges()
-	var conf_txt  := confmail.text.strip_edges()
+	var conf_txt := confmail.text.strip_edges()
 
 	var ok1 := EMAIL_RE.search(email_txt) != null
 	var ok2 := EMAIL_RE.search(conf_txt) != null
@@ -201,9 +207,9 @@ func _validate_emails(show_ui: bool) -> bool:
 		_set_red_border(confmail, not ok2 or (ok1 and ok2 and not same))
 		if lbl_err:
 			if not ok1 and not ok2: lbl_err.text = "Les deux adresses e‑mail sont invalides."
-			elif not ok1:          lbl_err.text = "L’adresse e‑mail est invalide."
-			elif not ok2:          lbl_err.text = "La confirmation d’e‑mail est invalide."
-			elif not same:         lbl_err.text = "Les deux adresses e‑mail ne correspondent pas."
+			elif not ok1: lbl_err.text = "L’adresse e‑mail est invalide."
+			elif not ok2: lbl_err.text = "La confirmation d’e‑mail est invalide."
+			elif not same: lbl_err.text = "Les deux adresses e‑mail ne correspondent pas."
 			lbl_err.visible = not all_ok
 	return all_ok
 

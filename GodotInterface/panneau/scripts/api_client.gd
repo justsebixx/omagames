@@ -17,9 +17,9 @@ func generer_uuid() -> String:
 		if i == 8 or i == 13 or i == 18 or i == 23:
 			uuid += "-"
 		elif i == 14:
-			uuid += "4"  # Version 4
+			uuid += "4" # Version 4
 		elif i == 19:
-			uuid += hex_chars[randi() % 4 + 8]  # Variant bits
+			uuid += hex_chars[randi() % 4 + 8] # Variant bits
 		else:
 			uuid += hex_chars[randi() % 16]
 	return uuid
@@ -135,6 +135,7 @@ func creer_joueur(username: String, user_id: String, callback: Callable, user_ta
 	var player_id = generer_uuid()
 	# Générer un userTag si non fourni (format: username#1234)
 	var tag = user_tag if user_tag != "" else username + "#" + str(randi() % 10000).pad_zeros(4)
+	
 	var data = {
 		"playerId": player_id,
 		"username": username,
@@ -200,8 +201,10 @@ func recuperer_top_leaderboard(game_id: String, callback: Callable, limite: int 
 func recuperer_rang_joueur(game_id: String, player_id: String, callback: Callable):
 	faire_requete("GET", "/leaderboard/" + game_id + "/player/" + player_id + "/rank", null, callback)
 
+# Envoie une demande d'ami (utilise userIdRequester et userIdReceiver)
 func envoyer_demande_ami(sender_id: String, receiver_id: String, callback: Callable):
-	faire_requete("POST", "/friendships?senderId=" + sender_id + "&receiverId=" + receiver_id, null, callback)
+	var url = "/friendships?userIdRequester=" + sender_id + "&userIdReceiver=" + receiver_id
+	faire_requete("POST", url, null, callback)
 
 func accepter_demande_ami(friendship_id: String, callback: Callable):
 	faire_requete("PUT", "/friendships/" + friendship_id + "/accept", null, callback)
@@ -221,6 +224,7 @@ func recuperer_amis(user_id: String, callback: Callable):
 func recuperer_demandes_en_attente(user_id: String, callback: Callable):
 	faire_requete("GET", "/friendships/pending/" + user_id, null, callback)
 
+# Supprime une amitié par son ID (Integer)
 func supprimer_amitie(friendship_id: String, callback: Callable):
 	faire_requete("DELETE", "/friendships/" + friendship_id, null, callback)
 
@@ -376,9 +380,13 @@ func _appliquer_texture(cible: Control, texture: Texture2D):
 		cible.texture = texture
 	elif cible is TextureButton:
 		cible.texture_normal = texture
-		cible.texture_pressed = texture  
-		cible.texture_hover = texture   
-		cible.texture_disabled = texture 
-		cible.texture_focused = texture  
+		cible.texture_pressed = texture
+		cible.texture_hover = texture
+		cible.texture_disabled = texture
+		cible.texture_focused = texture
 		cible.ignore_texture_size = true
 		cible.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		
+func charger_image_url(url: String, cible: Control):
+	if url == "" or url == null: return
+	_telecharger_et_appliquer(url, cible)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=49 format=3 uid="uid://c7qgiqemscd70"]
+[gd_scene load_steps=52 format=3 uid="uid://c7qgiqemscd70"]
 
 [ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="1_rsplr"]
 [ext_resource type="Script" uid="uid://f3f3dcsncefp" path="res://scripts/amis.gd" id="1_u75hl"]
@@ -354,6 +354,39 @@ corner_radius_top_right = 15
 corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u75hl"]
+content_margin_left = 15.0
+content_margin_top = 5.0
+content_margin_right = 15.0
+content_margin_bottom = 5.0
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m1l1a"]
+content_margin_left = 15.0
+content_margin_top = 5.0
+content_margin_right = 15.0
+content_margin_bottom = 5.0
+bg_color = Color(0.9411765, 0.9411765, 0.9411765, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j6uai"]
+content_margin_left = 15.0
+content_margin_top = 5.0
+content_margin_right = 15.0
+content_margin_bottom = 5.0
+bg_color = Color(0.9411765, 0.9411765, 0.9411765, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
 [node name="Amis" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -557,3 +590,46 @@ text = "          Panier"
 position = Vector2(732, 91)
 scale = Vector2(0.079724476, 0.08685446)
 texture = ExtResource("12_02rmy")
+
+[node name="FriendGrid" type="GridContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+custom_minimum_size = Vector2(230, 220)
+layout_mode = 0
+offset_left = 230.0
+offset_top = 220.0
+offset_right = 1065.0
+offset_bottom = 730.0
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 20
+columns = 3
+
+[node name="BtnAjouter" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 853.0
+offset_top = 151.0
+offset_right = 954.0
+offset_bottom = 184.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_u75hl")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_m1l1a")
+theme_override_styles/hover = SubResource("StyleBoxFlat_j6uai")
+text = "+ Ajouter"
+
+[node name="LabelDemandes" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 239.0
+offset_top = 755.0
+offset_right = 407.0
+offset_bottom = 804.0
+text = "Demandes en attente
+"
+
+[node name="RequestsGrid" type="GridContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 231.0
+offset_top = 790.0
+offset_right = 1087.0
+offset_bottom = 1019.0
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 20
+columns = 3

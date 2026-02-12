@@ -1,0 +1,41 @@
+[gd_scene load_steps=0 format=3 uid="uid://dpdi7tnno25js"]
+
+[node name="FriendCard" type="PanelContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BaseContent" type="MarginContainer" parent="."]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BaseContent"]
+layout_mode = 2
+
+[node name="TopLayout" type="Control" parent="BaseContent/VBoxContainer"]
+layout_mode = 2
+
+[node name="Avatar" type="TextureRect" parent="BaseContent/VBoxContainer/TopLayout"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="StatusIndicator" type="Panel" parent="BaseContent/VBoxContainer/TopLayout/Avatar"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="BtnMenu" type="Button" parent="BaseContent/VBoxContainer/TopLayout"]
+layout_mode = 0
+offset_right = 8.0
+offset_bottom = 8.0
+
+[node name="Username" type="Label" parent="BaseContent/VBoxContainer"]
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="BaseContent/VBoxContainer"]
+layout_mode = 2
+
+[node name="MenuOverlay" type="PanelContainer" parent="."]
+layout_mode = 2

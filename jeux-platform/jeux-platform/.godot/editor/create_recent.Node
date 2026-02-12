@@ -1,0 +1,14 @@
+AnimationPlayer
+CollisionShape2D
+Area2D
+AnimatedSprite2D
+Label
+Node
+StaticBody2D
+Node2D
+Timer
+Sprite2D
+AudioStreamPlayer2D      - Matches the "sound" keyword.
+Label      - Matches the "text" keyword.
+TextureRect
+HBoxContainer
