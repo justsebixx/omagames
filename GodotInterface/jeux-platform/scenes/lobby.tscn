@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://byygkqur1fu87"]
 
-[ext_resource type="Script" path="res://scripts/lobby_ui.gd" id="1_lobby"]
+[ext_resource type="Script" uid="uid://b3b0wpj5itomt" path="res://scripts/lobby.gd" id="1_lobby"]
 [ext_resource type="Texture2D" uid="uid://m543wm3op7un" path="res://assets/fondplatform.png" id="2_5gu6x"]
 
 [node name="Lobby" type="Control"]
@@ -44,39 +44,11 @@ theme_override_font_sizes/font_size = 48
 text = "Jeu de Plateforme"
 horizontal_alignment = 1
 
-[node name="SkinSelection" type="VBoxContainer" parent="MainMenu"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="SkinLabel" type="Label" parent="MainMenu/SkinSelection"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Choisir votre Knight"
-horizontal_alignment = 1
-
-[node name="SkinPreview" type="TextureRect" parent="MainMenu/SkinSelection"]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_horizontal = 4
-expand_mode = 1
-stretch_mode = 5
-
-[node name="SkinButtons" type="HBoxContainer" parent="MainMenu/SkinSelection"]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/separation = 10
-
 [node name="SoloButton" type="Button" parent="MainMenu"]
 custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Jouer Solo"
-
-[node name="TutorialButton" type="Button" parent="MainMenu"]
-custom_minimum_size = Vector2(300, 50)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Didacticiel"
 
 [node name="MultiplayerButton" type="Button" parent="MainMenu"]
 custom_minimum_size = Vector2(300, 50)
@@ -251,7 +223,6 @@ layout_mode = 2
 text = "Retour"
 
 [connection signal="pressed" from="MainMenu/SoloButton" to="." method="_on_solo_button_pressed"]
-[connection signal="pressed" from="MainMenu/TutorialButton" to="." method="_on_tutorial_button_pressed"]
 [connection signal="pressed" from="MainMenu/MultiplayerButton" to="." method="_on_multiplayer_button_pressed"]
 [connection signal="pressed" from="MainMenu/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="MainMenu/QuitButton" to="." method="_on_quit_button_pressed"]
