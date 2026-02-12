@@ -8,9 +8,9 @@ extends Control
 @onready var multiplayer_menu: VBoxContainer = $MultiplayerMenu
 @onready var settings_menu: VBoxContainer = $SettingsMenu
 
-# Éléments de sélection de skin (optionnels)
-var skin_preview: TextureRect = null
-var skin_buttons_container: HBoxContainer = null
+# Éléments de sélection de skin
+@onready var skin_preview: TextureRect = $MainMenu/SkinSelection/SkinPreview
+@onready var skin_buttons_container: HBoxContainer = $MainMenu/SkinSelection/SkinButtons
 
 # Éléments du menu multijoueur
 @onready var room_id_input: LineEdit = $MultiplayerMenu/RoomIdInput
@@ -37,12 +37,6 @@ var players_in_room: Array = []  # Stocker les joueurs localement
 var game_starting: bool = false  # Empêche le lancement multiple
 
 func _ready():
-	# Initialiser les nœuds optionnels de skin
-	if has_node("MainMenu/SkinSelection/SkinPreview"):
-		skin_preview = $MainMenu/SkinSelection/SkinPreview
-	if has_node("MainMenu/SkinSelection/SkinButtons"):
-		skin_buttons_container = $MainMenu/SkinSelection/SkinButtons
-	
 	# Connecter les signaux WebSocket
 	WebSocketClientPlatform.ws_connected.connect(_on_ws_connected)
 	WebSocketClientPlatform.ws_disconnected.connect(_on_ws_disconnected)
