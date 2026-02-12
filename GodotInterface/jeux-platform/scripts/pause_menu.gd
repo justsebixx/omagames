@@ -91,17 +91,18 @@ func _on_menu_button_pressed():
 	get_tree().paused = false
 	
 	# Déconnecter du serveur si en multijoueur
-	if MultiplayerManager.is_multiplayer_active:
+	if WebSocketClientPlatform.is_ws_connected():
+		WebSocketClientPlatform.leave_room()
+		WebSocketClientPlatform.disconnect_from_server()
 		MultiplayerManager.stop_multiplayer()
-		Lobby.disconnect_from_game()
 	
 	get_tree().change_scene_to_file("res://scenes/lobby.tscn")
 
 func _on_quit_button_pressed():
 	# Déconnecter proprement avant de quitter
-	if MultiplayerManager.is_multiplayer_active:
-		MultiplayerManager.stop_multiplayer()
-		Lobby.disconnect_from_game()
+	if WebSocketClientPlatform.is_ws_connected():
+		WebSocketClientPlatform.leave_room()
+		WebSocketClientPlatform.disconnect_from_server()
 	get_tree().quit()
 
 func _on_back_button_pressed():
