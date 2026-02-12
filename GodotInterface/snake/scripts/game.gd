@@ -77,6 +77,8 @@ func _ready():
 	# La connexion au serveur ENet a déjà été faite dans salle_attente.gd
 	# On initialise juste le multiplayer manager
 	if Global.mode_jeu == "en_ligne":
+		# IMPORTANT: initialiser le multiplayer manager pour activer le mode en ligne
+		multiplayer_manager.initialiser(true)
 		# Connecter les signaux
 		multiplayer_manager.player_moved.connect(_on_player_moved)
 		multiplayer_manager.game_state_updated.connect(_on_game_state_updated)
@@ -504,7 +506,7 @@ func _on_round_ended(winner: String):
 func _on_match_ended(winner: String):
 	pass
 
-func _on_player_moved(pid: String, snake_array: Array):
+func _on_player_moved(pid: int, snake_array: Array):
 	if Global.is_host and snake_array.size() > 0:
 		var tete_autre = snake_array[0]
 		
@@ -531,7 +533,7 @@ func _on_game_state_updated(nourriture_pos: Vector2):
 		item_manager.nourriture_pos = nourriture_pos
 	queue_redraw()
 
-func _on_player_left(pid: String):
+func _on_player_left(pid: int):
 	queue_redraw()
 
 func _on_items_synced(speedboost_pos: Vector2, bombe_pos: Vector2, poison_pos: Vector2):

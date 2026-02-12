@@ -8,11 +8,15 @@
 
 config_version=5
 
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
 [application]
 
 config/name="Snake Game"
-run/main_scene="uid://menu"
-config/features=PackedStringArray("4.5", "Forward Plus")
+run/main_scene="res://scenes/menu.tscn"
+config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
@@ -22,13 +26,11 @@ ApiClient="*res://scripts/api_client.gd"
 RedisClient="*res://scripts/redis_client.gd"
 Lobby="*res://scripts/lobby.gd"
 
-
 [display]
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/size/mode=2
-window/size/initial_position_type=1
 window/stretch/mode="canvas_items"
 
 [input]

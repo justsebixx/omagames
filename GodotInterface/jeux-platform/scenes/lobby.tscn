@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://byygkqur1fu87"]
 
-[ext_resource type="Script" uid="uid://b3b0wpj5itomt" path="res://scripts/lobby.gd" id="1_lobby"]
+[ext_resource type="Script" path="res://scripts/lobby_ui.gd" id="1_lobby"]
 [ext_resource type="Texture2D" uid="uid://m543wm3op7un" path="res://assets/fondplatform.png" id="2_5gu6x"]
 
 [node name="Lobby" type="Control"]

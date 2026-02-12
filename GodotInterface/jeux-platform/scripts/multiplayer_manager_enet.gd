@@ -87,6 +87,10 @@ func stop_multiplayer():
 			remote_players[peer_id].queue_free()
 	remote_players.clear()
 
+func sync_platforms():
+	"""Stub pour compatibilité avec player.gd (pas de sync plateformes en ENet)"""
+	pass
+
 func notify_coin_collected(coin_id: String):
 	collected_coins.append(coin_id)
 	all_collected_coins[coin_id] = true

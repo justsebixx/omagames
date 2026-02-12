@@ -20,10 +20,10 @@ func _ready():
 	spawn_position = global_position
 	
 	# Afficher le pseudo du joueur
-	if is_local_player and WebSocketClientPlatform.is_ws_connected():
-		var player_name = WebSocketClientPlatform.player_name
-		if player_name != "":
-			name_label.text = player_name
+	if is_local_player and multiplayer.has_multiplayer_peer() and multiplayer.get_unique_id() != 1:
+		var p_name = Lobby.player_info.get("name", "")
+		if p_name != "":
+			name_label.text = p_name
 		MultiplayerManager.start_multiplayer(self)
 	else:
 		# Cacher le label si pas en multijoueur
@@ -76,9 +76,9 @@ func die():
 	animated_sprite.play("died")
 	velocity = Vector2.ZERO
 	
-	# Notifier le serveur de la mort
-	if is_local_player and WebSocketClientPlatform.is_ws_connected():
-		WebSocketClientPlatform.send_player_died()
+	# Notifier les autres joueurs de la mort
+	if is_local_player and MultiplayerManager.is_multiplayer_active:
+		MultiplayerManager.send_player_died()
 
 	await get_tree().create_timer(1.0).timeout
 	
@@ -95,9 +95,9 @@ func take_damage(amount: int = 1):
 	# Utiliser le GameManager pour gérer les vies
 	game_manager.remove_life(amount)
 	
-	# Notifier le serveur des dégâts
-	if is_local_player and WebSocketClientPlatform.is_ws_connected():
-		WebSocketClientPlatform.send_player_damaged(game_manager.get_life(), amount)
+	# Notifier les autres joueurs des dégâts
+	if is_local_player and MultiplayerManager.is_multiplayer_active:
+		MultiplayerManager.send_player_damaged(game_manager.get_life(), amount)
 
 	if game_manager.is_dead():
 		die()
@@ -137,7 +137,7 @@ func _respawn():
 	animated_sprite.play("idle")
 	
 	# Resynchroniser les plateformes animées
-	if is_local_player and WebSocketClientPlatform.is_ws_connected():
+	if is_local_player and MultiplayerManager.is_multiplayer_active:
 		MultiplayerManager.sync_platforms()
 	
 	# Courte invincibilité après respawn

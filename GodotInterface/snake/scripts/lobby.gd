@@ -13,6 +13,8 @@ signal player_disconnected(peer_id)
 signal server_disconnected
 signal connection_failed
 signal connection_succeeded
+signal game_state_received(data)
+signal game_event_received(event_type, data)
 
 # Dictionnaire des joueurs : peer_id -> {name, score, ...}
 var players: Dictionary = {}
@@ -186,19 +188,48 @@ func leave_enet_room():
 		_server_leave_room.rpc_id(1)
 		print("[Lobby] Quitter room")
 
-# RPCs vers le serveur
+# RPCs vers le serveur (stubs - implémentés côté serveur)
 @rpc("any_peer", "reliable")
 func _server_register_player(player_name: String):
-	pass # Implémenté côté serveur
+	pass
 
 @rpc("any_peer", "reliable")
 func _server_create_room(room_id: String, game_type: String):
-	pass # Implémenté côté serveur
+	pass
 
 @rpc("any_peer", "reliable")
 func _server_join_room(room_id: String):
-	pass # Implémenté côté serveur
+	pass
 
 @rpc("any_peer", "reliable")
 func _server_leave_room():
-	pass # Implémenté côté serveur
+	pass
+
+# ==================== RELAY RPCs (stubs côté client) ====================
+# Ces fonctions existent ici car Lobby est un autoload partagé.
+# Le serveur les implémente, le client a besoin des déclarations pour les appeler.
+
+@rpc("any_peer", "unreliable")
+func relay_game_state(data: Dictionary):
+	pass # Envoyé au serveur, implémenté dans server_main.gd
+
+@rpc("any_peer", "reliable")
+func relay_game_event(event_type: String, data: Dictionary):
+	pass # Envoyé au serveur, implémenté dans server_main.gd
+
+# ==================== CALLBACKS DU SERVEUR ====================
+
+@rpc("authority", "reliable")
+func _notify_client(event_type: String, data: Variant):
+	"""Notification envoyée par le serveur"""
+	print("[Lobby] Notification serveur: ", event_type, " - ", data)
+
+@rpc("authority", "unreliable")
+func _receive_game_state(data: Dictionary):
+	"""État du jeu relayé par le serveur - forward au multiplayer manager via signal"""
+	game_state_received.emit(data)
+
+@rpc("authority", "reliable")
+func _receive_game_event(event_type: String, data: Dictionary):
+	"""Événement de jeu relayé par le serveur - forward au multiplayer manager via signal"""
+	game_event_received.emit(event_type, data)

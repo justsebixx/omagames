@@ -76,7 +76,7 @@ func disconnect_from_game():
 
 # ==================== GESTION DU JEU ====================
 
-@rpc("call_local", "reliable")
+@rpc("any_peer", "call_local", "reliable")
 func load_game(game_scene_path: String):
 	"""Charge une scène de jeu sur tous les clients"""
 	print("[Lobby] Chargement de: ", game_scene_path)
