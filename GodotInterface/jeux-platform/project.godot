@@ -11,14 +11,15 @@ config_version=5
 [application]
 
 config/name="jeux-platform"
-run/main_scene="res://scenes/lobby.tscn"
+run/main_scene="uid://byygkqur1fu87"
 config/features=PackedStringArray("4.5", "Forward Plus")
 
 [autoload]
 
 Music="*res://scenes/music.tscn"
-Lobby="*res://scripts/lobby.gd"
-MultiplayerManager="*res://scripts/multiplayer_manager_enet.gd"
+WebSocketClientPlatform="*res://scripts/websocket_client_platform.gd"
+MultiplayerManager="*res://scripts/multiplayer_manager.gd"
+SkinManager="*res://scripts/skin_manager.gd"
 
 [display]
 

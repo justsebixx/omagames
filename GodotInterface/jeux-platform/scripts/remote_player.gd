@@ -4,6 +4,7 @@ extends CharacterBody2D
 
 var remote_player_id: String = ""
 var remote_player_name: String = ""
+var remote_player_skin: String = "default"
 var target_position: Vector2 = Vector2.ZERO
 var target_velocity: Vector2 = Vector2.ZERO
 var current_animation: String = "idle"
@@ -24,6 +25,10 @@ func _ready():
 	# Appliquer le nom si déjà défini
 	if name_label and remote_player_name != "":
 		name_label.text = remote_player_name
+	
+	# Charger le skin si déjà défini
+	if remote_player_skin != "default":
+		_load_skin(remote_player_skin)
 
 func _physics_process(delta: float) -> void:
 	if not is_ready:
@@ -51,13 +56,18 @@ func _physics_process(delta: float) -> void:
 		if animated_sprite.animation != current_animation:
 			animated_sprite.play(current_animation)
 
-func setup(p_player_id: String, p_player_name: String):
+func setup(p_player_id: String, p_player_name: String, p_skin_id: String = "default"):
 	remote_player_id = p_player_id
 	remote_player_name = p_player_name
+	remote_player_skin = p_skin_id
 	# Initialiser la target_position à la position actuelle pour éviter les téléportations
 	target_position = position
 	if name_label and is_ready:
 		name_label.text = p_player_name
+	
+	# Charger le skin du joueur distant
+	if is_ready:
+		_load_skin(p_skin_id)
 
 func update_state(pos: Vector2, vel: Vector2, anim: String, flip_h: bool):
 	# Ignorer les positions invalides
@@ -75,6 +85,49 @@ func update_state(pos: Vector2, vel: Vector2, anim: String, flip_h: bool):
 
 func play_hurt():
 	if animated_sprite:
+
+
+func _load_skin(skin_id: String):
+	"""Charge le sprite correspondant au skin du joueur distant"""
+	if not animated_sprite:
+		return
+	
+	# Récupérer le chemin du sprite du skin
+	var sprite_path = SkinManager.get_skin_sprite_path(skin_id)
+	var sprite_texture = load(sprite_path)
+	
+	if sprite_texture:
+		# Mettre à jour toutes les frames de l'AnimatedSprite2D avec le nouveau sprite
+		_update_animated_sprite_texture(sprite_texture)
+		print("[RemotePlayer] Skin chargé pour ", remote_player_name, ": ", sprite_path)
+	else:
+		print("[RemotePlayer] Erreur de chargement du skin: ", sprite_path)
+
+
+func _update_animated_sprite_texture(new_texture: Texture2D):
+	"""Met à jour la texture de tous les frames de l'AnimatedSprite2D"""
+	if not animated_sprite or not animated_sprite.sprite_frames:
+		return
+	
+	var sprite_frames = animated_sprite.sprite_frames
+	var animations = sprite_frames.get_animation_names()
+	
+	# Parcourir toutes les animations
+	for anim_name in animations:
+		var frame_count = sprite_frames.get_frame_count(anim_name)
+		
+		# Pour chaque frame de l'animation
+		for i in range(frame_count):
+			var old_texture = sprite_frames.get_frame_texture(anim_name, i)
+			
+			if old_texture and old_texture is AtlasTexture:
+				# Créer une nouvelle AtlasTexture avec la même région mais la nouvelle texture
+				var new_atlas = AtlasTexture.new()
+				new_atlas.atlas = new_texture
+				new_atlas.region = old_texture.region
+				
+				# Remplacer la frame
+				sprite_frames.set_frame(anim_name, i, new_atlas)
 		animated_sprite.play("hurt")
 
 func play_died():

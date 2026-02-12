@@ -1,4 +1,4 @@
-[gd_scene load_steps=54 format=3 uid="uid://vj10416vmusb"]
+[gd_scene load_steps=50 format=3 uid="uid://dso8sju0c2w24"]
 
 [ext_resource type="Script" uid="uid://c3p83yi0a6te1" path="res://scripts/home.gd" id="1_gi00y"]
 [ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="2_gi00y"]
@@ -13,24 +13,22 @@
 [ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="11_kc6b6"]
 [ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="12_jdxxw"]
 [ext_resource type="Texture2D" uid="uid://bgap02r2dqkfo" path="res://assets/shoppingcart.png" id="14_gi00y"]
-[ext_resource type="Texture2D" uid="uid://bukfkmsxvfu2t" path="res://assets/snaketeaser.jpg" id="14_rpgsi"]
 [ext_resource type="Texture2D" uid="uid://chpuqf3dwsooy" path="res://assets/fond1.jpg" id="15_fond"]
 
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qm35r"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rpgsi"]
 bg_color = Color(0, 0, 0, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yb7p5"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ju5sp"]
 bg_color = Color(0, 0, 0, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0fbmr"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_o7pnx"]
 bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m5gic"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aish6"]
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
 border_width_top = 2
@@ -42,14 +40,14 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m0ki4"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_snnha"]
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s4w7w"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e42qu"]
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
 border_width_top = 2
@@ -61,7 +59,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6bhry"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ppa51"]
 content_margin_left = 10.0
 bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
 corner_radius_top_left = 8
@@ -69,28 +67,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2d4to"]
-content_margin_left = 10.0
-bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p8fkf"]
-content_margin_left = 10.0
-bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f5stp"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kc6b6"]
 content_margin_left = 10.0
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
@@ -103,14 +80,35 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vjqhi"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jdxxw"]
+content_margin_left = 10.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6k6s7"]
+content_margin_left = 10.0
+bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rqor2"]
 bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8ofv2"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qmde4"]
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
 border_width_top = 2
@@ -122,14 +120,14 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g8d8f"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wa7t7"]
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3c0ii"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vysw7"]
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
 border_width_top = 2
@@ -141,7 +139,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qaebj"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_miq5y"]
 content_margin_left = 40.0
 bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
 corner_radius_top_left = 8
@@ -149,7 +147,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8p4kv"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mg211"]
 content_margin_left = 40.0
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
@@ -162,7 +160,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k1ec8"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sh163"]
 content_margin_left = 40.0
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 corner_radius_top_left = 8
@@ -170,7 +168,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5h8s2"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_okf6m"]
 content_margin_left = 40.0
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
@@ -183,7 +181,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_81ija"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6k8sm"]
 content_margin_left = 20.0
 bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
 corner_radius_top_left = 8
@@ -191,7 +189,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kfgl6"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k665q"]
 content_margin_left = 20.0
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
@@ -204,7 +202,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2rgfm"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oku8d"]
 content_margin_left = 20.0
 bg_color = Color(0.28485027, 0.28485027, 0.2848502, 1)
 border_color = Color(1, 1, 1, 1)
@@ -213,7 +211,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j0fi5"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ri7o4"]
 content_margin_left = 20.0
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
@@ -226,7 +224,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ixjlt"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ucx8p"]
 content_margin_left = 20.0
 bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
 corner_radius_top_left = 8
@@ -234,7 +232,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kifbs"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_34np2"]
 content_margin_left = 20.0
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
@@ -247,7 +245,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ieo2c"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0ltf8"]
 content_margin_left = 20.0
 bg_color = Color(0.28485027, 0.28485027, 0.2848502, 1)
 border_color = Color(1, 1, 1, 1)
@@ -256,7 +254,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_js7b4"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g8n7j"]
 content_margin_left = 20.0
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
@@ -269,7 +267,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="GDScript" id="GDScript_b2r2y"]
+[sub_resource type="GDScript" id="GDScript_kvj23"]
 script/source = "extends TextureButton
 
 func _ready() -> void:
@@ -283,14 +281,14 @@ func _on_button_up() -> void:
 	modulate = Color(1, 1, 1)
 "
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xthj3"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dchyv"]
 bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
 corner_radius_top_left = 15
 corner_radius_top_right = 15
 corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nksjv"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e11fr"]
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
 border_width_top = 2
@@ -301,14 +299,14 @@ corner_radius_top_right = 15
 corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xdcn3"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5uoah"]
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 corner_radius_top_left = 15
 corner_radius_top_right = 15
 corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ene13"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uvj3h"]
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
 border_width_top = 2
@@ -320,14 +318,14 @@ corner_radius_top_right = 15
 corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5avoe"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qejtw"]
 bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
 corner_radius_top_left = 15
 corner_radius_top_right = 15
 corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_17uak"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v8i26"]
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
 border_width_top = 2
@@ -338,14 +336,14 @@ corner_radius_top_right = 15
 corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hhkmx"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jbfel"]
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 corner_radius_top_left = 15
 corner_radius_top_right = 15
 corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y2jrc"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i6qda"]
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
 border_width_top = 2
@@ -357,40 +355,7 @@ corner_radius_top_right = 15
 corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ip4d6"]
-content_margin_left = 15.0
-content_margin_top = 15.0
-content_margin_right = 15.0
-content_margin_bottom = 15.0
-bg_color = Color(0.101960786, 0.101960786, 0.101960786, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gi00y"]
-content_margin_left = 15.0
-content_margin_top = 15.0
-content_margin_right = 15.0
-content_margin_bottom = 15.0
-bg_color = Color(0.101960786, 0.101960786, 0.101960786, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rpgsi"]
-content_margin_left = 15.0
-content_margin_top = 15.0
-content_margin_right = 15.0
-content_margin_bottom = 15.0
-bg_color = Color(0.101960786, 0.101960786, 0.101960786, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[node name="home" type="Control"]
+[node name="Control" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -416,7 +381,7 @@ anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_bottom = 414.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_qm35r")
+theme_override_styles/panel = SubResource("StyleBoxFlat_rpgsi")
 follow_focus = true
 draw_focus_border = true
 
@@ -430,12 +395,21 @@ layout_mode = 2
 
 [node name="Panel" type="Panel" parent="ScrollContainer/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_yb7p5")
+theme_override_styles/panel = SubResource("StyleBoxFlat_ju5sp")
 
 [node name="Logo" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(70, 110)
 scale = Vector2(0.19166993, 0.18458983)
 texture = ExtResource("2_gi00y")
+
+[node name="LabelAccueil" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 237.0
+offset_top = 152.0
+offset_right = 328.0
+offset_bottom = 203.0
+theme_override_font_sizes/font_size = 23
+text = "Accueil"
 
 [node name="Line1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(178.99997, 592.0324)
@@ -458,10 +432,10 @@ layout_mode = 0
 offset_top = 259.0
 offset_right = 156.0
 offset_bottom = 294.0
-theme_override_styles/normal = SubResource("StyleBoxFlat_0fbmr")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_m5gic")
-theme_override_styles/hover = SubResource("StyleBoxFlat_m0ki4")
-theme_override_styles/focus = SubResource("StyleBoxFlat_s4w7w")
+theme_override_styles/normal = SubResource("StyleBoxFlat_o7pnx")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_aish6")
+theme_override_styles/hover = SubResource("StyleBoxFlat_snnha")
+theme_override_styles/focus = SubResource("StyleBoxFlat_e42qu")
 text = "Accueil"
 
 [node name="ButtonBoutique" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
@@ -469,10 +443,10 @@ layout_mode = 0
 offset_top = 316.0
 offset_right = 156.0
 offset_bottom = 351.0
-theme_override_styles/normal = SubResource("StyleBoxFlat_6bhry")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_2d4to")
-theme_override_styles/hover = SubResource("StyleBoxFlat_p8fkf")
-theme_override_styles/focus = SubResource("StyleBoxFlat_f5stp")
+theme_override_styles/normal = SubResource("StyleBoxFlat_ppa51")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_kc6b6")
+theme_override_styles/hover = SubResource("StyleBoxFlat_jdxxw")
+theme_override_styles/focus = SubResource("StyleBoxFlat_6k6s7")
 text = "Boutique"
 
 [node name="ButtonJeux" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
@@ -480,10 +454,10 @@ layout_mode = 0
 offset_top = 373.0
 offset_right = 156.0
 offset_bottom = 408.0
-theme_override_styles/normal = SubResource("StyleBoxFlat_vjqhi")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_8ofv2")
-theme_override_styles/hover = SubResource("StyleBoxFlat_g8d8f")
-theme_override_styles/focus = SubResource("StyleBoxFlat_3c0ii")
+theme_override_styles/normal = SubResource("StyleBoxFlat_rqor2")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qmde4")
+theme_override_styles/hover = SubResource("StyleBoxFlat_wa7t7")
+theme_override_styles/focus = SubResource("StyleBoxFlat_vysw7")
 text = "Jeux"
 
 [node name="ButtonProfilJoueur" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
@@ -492,10 +466,10 @@ offset_top = 430.0
 offset_right = 156.0
 offset_bottom = 465.0
 theme_override_colors/font_outline_color = Color(0.80998206, 0.5476807, 0.93003476, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_qaebj")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_8p4kv")
-theme_override_styles/hover = SubResource("StyleBoxFlat_k1ec8")
-theme_override_styles/focus = SubResource("StyleBoxFlat_5h8s2")
+theme_override_styles/normal = SubResource("StyleBoxFlat_miq5y")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_mg211")
+theme_override_styles/hover = SubResource("StyleBoxFlat_sh163")
+theme_override_styles/focus = SubResource("StyleBoxFlat_okf6m")
 text = "Profil Joueur"
 
 [node name="ButtonActualites" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
@@ -503,10 +477,10 @@ layout_mode = 0
 offset_top = 486.0
 offset_right = 156.0
 offset_bottom = 521.0
-theme_override_styles/normal = SubResource("StyleBoxFlat_81ija")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_kfgl6")
-theme_override_styles/hover = SubResource("StyleBoxFlat_2rgfm")
-theme_override_styles/focus = SubResource("StyleBoxFlat_j0fi5")
+theme_override_styles/normal = SubResource("StyleBoxFlat_6k8sm")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_k665q")
+theme_override_styles/hover = SubResource("StyleBoxFlat_oku8d")
+theme_override_styles/focus = SubResource("StyleBoxFlat_ri7o4")
 text = "Actualités"
 
 [node name="LogoAccueil" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
@@ -539,10 +513,10 @@ layout_mode = 0
 offset_top = 588.0
 offset_right = 156.0
 offset_bottom = 623.0
-theme_override_styles/normal = SubResource("StyleBoxFlat_ixjlt")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_kifbs")
-theme_override_styles/hover = SubResource("StyleBoxFlat_ieo2c")
-theme_override_styles/focus = SubResource("StyleBoxFlat_js7b4")
+theme_override_styles/normal = SubResource("StyleBoxFlat_ucx8p")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_34np2")
+theme_override_styles/hover = SubResource("StyleBoxFlat_0ltf8")
+theme_override_styles/focus = SubResource("StyleBoxFlat_g8n7j")
 text = "Paramètres"
 
 [node name="LogoParamètres" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
@@ -558,7 +532,7 @@ offset_bottom = 170.0
 scale = Vector2(0.8, 0.8)
 texture_normal = ExtResource("2_ip4d6")
 texture_hover = ExtResource("3_gi00y")
-script = SubResource("GDScript_b2r2y")
+script = SubResource("GDScript_kvj23")
 
 [node name="ButtonAmis" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -567,10 +541,10 @@ offset_top = 66.0
 offset_right = 961.0
 offset_bottom = 114.0
 theme_override_font_sizes/font_size = 19
-theme_override_styles/normal = SubResource("StyleBoxFlat_xthj3")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_nksjv")
-theme_override_styles/hover = SubResource("StyleBoxFlat_xdcn3")
-theme_override_styles/focus = SubResource("StyleBoxFlat_ene13")
+theme_override_styles/normal = SubResource("StyleBoxFlat_dchyv")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_e11fr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_5uoah")
+theme_override_styles/focus = SubResource("StyleBoxFlat_uvj3h")
 text = "          Amis"
 
 [node name="LogoAmis" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
@@ -584,10 +558,10 @@ offset_top = 67.0
 offset_right = 824.0
 offset_bottom = 115.0
 theme_override_font_sizes/font_size = 19
-theme_override_styles/normal = SubResource("StyleBoxFlat_5avoe")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_17uak")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hhkmx")
-theme_override_styles/focus = SubResource("StyleBoxFlat_y2jrc")
+theme_override_styles/normal = SubResource("StyleBoxFlat_qejtw")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_v8i26")
+theme_override_styles/hover = SubResource("StyleBoxFlat_jbfel")
+theme_override_styles/focus = SubResource("StyleBoxFlat_i6qda")
 text = "          Panier"
 
 [node name="Shoppingcart" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
@@ -595,96 +569,20 @@ position = Vector2(732, 91)
 scale = Vector2(0.079724476, 0.08685446)
 texture = ExtResource("14_gi00y")
 
-[node name="ZoneContenu" type="VBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="GamesTitle" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
-offset_left = 250.0
-offset_top = 140.0
-offset_right = 489.0
-offset_bottom = 465.0
-theme_override_constants/separation = 20
+offset_left = 236.0
+offset_top = 190.0
+offset_right = 556.0
+offset_bottom = 230.0
+theme_override_font_sizes/font_size = 20
+text = "Nos Jeux Disponibles"
 
-[node name="LabelBienvenue" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu"]
-layout_mode = 2
-text = "Bienvenue !"
-
-[node name="HSeparator" type="HSeparator" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu"]
-layout_mode = 2
-
-[node name="TitreActualites" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu"]
-layout_mode = 2
-text = "Les actualités de la semaine"
-
-[node name="CarteActualite" type="PanelContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_ip4d6")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/CarteActualite"]
-layout_mode = 2
-
-[node name="TexteActu" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/CarteActualite/VBoxContainer"]
-layout_mode = 2
-text = "Notre nouveau SNAKE est disponible dés maintenant !"
-
-[node name="ImageActu" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/CarteActualite/VBoxContainer"]
-layout_direction = 4
-layout_mode = 2
-texture = ExtResource("14_rpgsi")
-expand_mode = 5
-stretch_mode = 4
-
-[node name="TitreJeu" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu"]
-layout_mode = 2
-text = "Découvrez nos nouveaux jeux !"
-
-[node name="ListeJeux" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu"]
-layout_mode = 2
-
-[node name="Jeu1" type="PanelContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_gi00y")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1"]
-layout_mode = 2
-
-[node name="ImageJeu1" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1/VBoxContainer"]
-layout_mode = 2
-
-[node name="NomJeu1" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1/VBoxContainer"]
-layout_mode = 2
-
-[node name="BouttonJouer1" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1/VBoxContainer"]
-layout_mode = 2
-
-[node name="Jeu1" type="PanelContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1"]
-layout_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1/Jeu1"]
-layout_mode = 2
-
-[node name="NomJeu1" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1/Jeu1/VBoxContainer"]
-layout_mode = 2
-text = "Snake"
-
-[node name="ImageJeu1" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1/Jeu1/VBoxContainer"]
-layout_mode = 2
-
-[node name="BouttonJouer1" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1/Jeu1/VBoxContainer"]
-layout_mode = 2
-
-[node name="Jeu2" type="PanelContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_rpgsi")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu2"]
-layout_mode = 2
-
-[node name="NomJeu2" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu2/VBoxContainer"]
-layout_mode = 2
-text = "Platformer
-"
-
-[node name="ImageJeu2" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu2/VBoxContainer"]
-layout_mode = 2
-
-[node name="BouttonJouer2" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu2/VBoxContainer"]
-layout_mode = 2
+[node name="GamesContainer" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_left = 230.0
+offset_top = 240.0
+offset_right = 970.0
+offset_bottom = 600.0
+theme_override_constants/separation = 30
+alignment = 1

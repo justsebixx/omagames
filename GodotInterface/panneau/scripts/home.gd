@@ -10,6 +10,10 @@ const PANIER = "res://scenes/panier.tscn"
 const ACTUALITE = "res://scenes/actualite.tscn"
 const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
 
+# Chemins relatifs des jeux
+const SNAKE_PROJECT_PATH := "../snake"
+const PLATFORM_PROJECT_PATH := "../jeux-platform"
+
 @onready var btn_panier: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier
 @onready var btn_accueil: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAccueil
 @onready
@@ -29,6 +33,8 @@ var btn_boutique: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/
 @onready var nom_jeu1 = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1/VBoxContainer/NomJeu1
 @onready var nom_jeu2 = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu2/VBoxContainer/NomJeu2
 
+var games_container: HBoxContainer
+
 
 func _ready() -> void:
 	ApiClient.afficher_mon_avatar(btn_profils)
@@ -42,6 +48,8 @@ func _ready() -> void:
 	btn_parametres.pressed.connect(_on_parametres_pressed)
 	btn_accueil.pressed.connect(_on_accueil_pressed)
 	btn_actualite.pressed.connect(_on_actualite_pressed)
+	
+	_creer_cartes_jeux()
 
 	btn_panier.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_profils.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -106,6 +114,166 @@ func _on_profiljoueur_pressed() -> void:
 	var err = get_tree().change_scene_to_file(PROFIL_JOUEUR_SCENE)
 	if err != OK:
 		push_error("Erreur lors du changement de scène: %s" % err)
+
+
+# Créer les cartes de jeux
+func _creer_cartes_jeux() -> void:
+	var panel = $ScrollContainer/MarginContainer/VBoxContainer/Panel
+	games_container = panel.get_node("GamesContainer")
+	
+	_creer_carte_jeu("Platformer", "Jeu de plateforme multijoueur", "res://assets/imageplatform.png", _on_platform_game_pressed)
+	_creer_carte_jeu("Snake", "Jeu classique Snake en ligne", "res://assets/snake.png", _on_snake_game_pressed)
+
+
+func _creer_carte_jeu(nom: String, description: String, image_path: String, callback: Callable) -> void:
+	# Panel principal de la carte
+	var game_card = Panel.new()
+	game_card.custom_minimum_size = Vector2(340, 360)
+	
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(0.056, 0.056, 0.056, 1.0)
+	style.border_color = Color(0.2, 0.6, 0.3, 1)
+	style.set_border_width_all(3)
+	style.corner_radius_top_left = 15
+	style.corner_radius_top_right = 15
+	style.corner_radius_bottom_left = 15
+	style.corner_radius_bottom_right = 15
+	style.shadow_color = Color(0, 0, 0, 0.5)
+	style.shadow_size = 8
+	game_card.add_theme_stylebox_override("panel", style)
+	
+	# Image du jeu
+	var texture_rect = TextureRect.new()
+	texture_rect.texture = load(image_path)
+	texture_rect.position = Vector2(20, 20)
+	texture_rect.custom_minimum_size = Vector2(300, 180)
+	texture_rect.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	game_card.add_child(texture_rect)
+	
+	# Nom du jeu
+	var label_nom = Label.new()
+	label_nom.text = nom
+	label_nom.position = Vector2(20, 215)
+	label_nom.add_theme_font_size_override("font_size", 28)
+	label_nom.add_theme_color_override("font_color", Color(0.85, 0.9, 1, 1))
+	game_card.add_child(label_nom)
+	
+	# Description
+	var label_desc = Label.new()
+	label_desc.text = description
+	label_desc.position = Vector2(20, 250)
+	label_desc.custom_minimum_size = Vector2(300, 40)
+	label_desc.autowrap_mode = TextServer.AUTOWRAP_WORD
+	label_desc.add_theme_font_size_override("font_size", 14)
+	label_desc.add_theme_color_override("font_color", Color(0.7, 0.7, 0.75, 1))
+	game_card.add_child(label_desc)
+	
+	# Bouton JOUER
+	var btn_jouer = Button.new()
+	btn_jouer.text = "JOUER"
+	btn_jouer.position = Vector2(100, 300)
+	btn_jouer.custom_minimum_size = Vector2(140, 45)
+	btn_jouer.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	
+	var btn_style = StyleBoxFlat.new()
+	btn_style.bg_color = Color(0.2, 0.6, 0.3, 1)
+	btn_style.corner_radius_top_left = 10
+	btn_style.corner_radius_top_right = 10
+	btn_style.corner_radius_bottom_left = 10
+	btn_style.corner_radius_bottom_right = 10
+	btn_jouer.add_theme_stylebox_override("normal", btn_style)
+	btn_jouer.add_theme_font_size_override("font_size", 18)
+	
+	var btn_style_hover = btn_style.duplicate()
+	btn_style_hover.bg_color = Color(0.25, 0.7, 0.35, 1)
+	btn_jouer.add_theme_stylebox_override("hover", btn_style_hover)
+	
+	var btn_style_pressed = btn_style.duplicate()
+	btn_style_pressed.bg_color = Color(0.15, 0.5, 0.25, 1)
+	btn_jouer.add_theme_stylebox_override("pressed", btn_style_pressed)
+	
+	btn_jouer.pressed.connect(callback)
+	game_card.add_child(btn_jouer)
+	
+	games_container.add_child(game_card)
+
+
+# Fonctions pour lancer les jeux
+func _on_platform_game_pressed() -> void:
+	print("Lancement du jeu Platform...")
+	
+	if not Global.is_logged_in():
+		push_error("Utilisateur pas connecté")
+		return
+	
+	var absolute_path = ProjectSettings.globalize_path("res://").path_join(PLATFORM_PROJECT_PATH)
+	
+	var args = [
+		"--path",
+		absolute_path,
+		"--",
+		"--token=" + Global.auth_token,
+		"--user_id=" + Global.user_id,
+		"--username=" + Global.username,
+		"--email=" + Global.user_email,
+		"--first_name=" + Global.first_name,
+		"--last_name=" + Global.last_name
+	]
+	
+	var godot_path = OS.get_executable_path()
+	
+	print("=== LANCEMENT PLATFORM ===")
+	print("Godot path: ", godot_path)
+	print("Args: ", args)
+	print("Token: ", Global.auth_token.substr(0, 20) + "..." if Global.auth_token.length() > 20 else Global.auth_token)
+	print("User ID: ", Global.user_id)
+	print("Username: ", Global.username)
+	print("==========================")
+	
+	var pid = OS.create_process(godot_path, args)
+	if pid == -1:
+		push_error("Erreur lors du lancement du jeu Platform")
+	else:
+		print("Jeu Platform lancé... ", pid)
+
+
+func _on_snake_game_pressed() -> void:
+	print("Lancement du jeu Snake...")
+	
+	if not Global.is_logged_in():
+		push_error("Utilisateur pas connecté")
+		return
+	
+	var absolute_path = ProjectSettings.globalize_path("res://").path_join(SNAKE_PROJECT_PATH)
+	
+	var args = [
+		"--path",
+		absolute_path,
+		"--",
+		"--token=" + Global.auth_token,
+		"--user_id=" + Global.user_id,
+		"--username=" + Global.username,
+		"--email=" + Global.user_email,
+		"--first_name=" + Global.first_name,
+		"--last_name=" + Global.last_name
+	]
+	
+	var godot_path = OS.get_executable_path()
+	
+	print("=== LANCEMENT SNAKE ===")
+	print("Godot path: ", godot_path)
+	print("Args: ", args)
+	print("Token: ", Global.auth_token.substr(0, 20) + "..." if Global.auth_token.length() > 20 else Global.auth_token)
+	print("User ID: ", Global.user_id)
+	print("Username: ", Global.username)
+	print("======================")
+	
+	var pid = OS.create_process(godot_path, args)
+	if pid == -1:
+		push_error("Erreur lors du lancement du jeu Snake")
+	else:
+		print("Jeu Snake lancé... ", pid)
 
 
 # Fonctions pour les effets visuels des boutons

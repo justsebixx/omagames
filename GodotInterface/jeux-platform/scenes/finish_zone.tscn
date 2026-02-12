@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://c5m0ux6vexeke"]
 
-[ext_resource type="Script" path="res://scripts/finish_zone.gd" id="1_finish"]
+[ext_resource type="Script" uid="uid://cyes6r1ghtc8v" path="res://scripts/finish_zone.gd" id="1_finish"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_finish"]
 size = Vector2(64, 128)
@@ -18,9 +18,10 @@ scale = Vector2(2, 4)
 
 [node name="Label" type="Label" parent="."]
 offset_left = -30.0
-offset_top = -50.0
-offset_right = 30.0
-offset_bottom = -30.0
+offset_top = -35.0
+offset_right = 32.0
+offset_bottom = -8.0
+theme_override_font_sizes/font_size = 19
 text = "FINISH"
 horizontal_alignment = 1
 
