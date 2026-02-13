@@ -337,17 +337,22 @@ const approveQRLogin = async (req, res, next) => {
             throw new AppError('Token mobile invalide', 401);
         }
 
-        const userEmail = decoded.sub || decoded.email;
-        if (!userEmail) {
-            throw new AppError('Token mobile invalide (pas d\'email)', 401);
+        const userIdentifier = decoded.sub || decoded.id || decoded.userId;
+        if (!userIdentifier) {
+            throw new AppError('Token mobile invalide (pas d\'identifiant)', 401);
         }
 
-        // Récupérer l'utilisateur via l'API Spring Boot
+        // Récupérer l'utilisateur via l'API Spring Boot (sub = userId UUID)
         let user;
         try {
-            user = await getUtilisateurByEmail(userEmail);
+            user = await getUtilisateurById(userIdentifier);
+            if (!user) throw new Error('null');
         } catch (e) {
-            throw new AppError('Utilisateur non trouvé', 404);
+            // Fallback: essayer par email si sub est un email
+            if (userIdentifier.includes('@')) {
+                user = await getUtilisateurByEmail(userIdentifier);
+            }
+            if (!user) throw new AppError('Utilisateur non trouvé', 404);
         }
 
         // Générer un token web pour Godot
