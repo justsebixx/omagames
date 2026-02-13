@@ -2,9 +2,9 @@ extends CharacterBody2D
 
 # Script pour afficher un joueur distant (contrôlé par le réseau)
 
-var remote_player_id: String = ""
-var remote_player_name: String = ""
-var remote_player_skin: String = "default"
+var peer_id: int = 0
+var player_name: String = ""
+var skin_id: String = "default"
 var target_position: Vector2 = Vector2.ZERO
 var target_velocity: Vector2 = Vector2.ZERO
 var current_animation: String = "idle"
@@ -23,12 +23,12 @@ func _ready():
 	is_ready = true
 	
 	# Appliquer le nom si déjà défini
-	if name_label and remote_player_name != "":
-		name_label.text = remote_player_name
+	if name_label and player_name != "":
+		name_label.text = player_name
 	
 	# Charger le skin si déjà défini
-	if remote_player_skin != "default":
-		_load_skin(remote_player_skin)
+	if skin_id != "default":
+		_load_skin(skin_id)
 
 func _physics_process(delta: float) -> void:
 	if not is_ready:
@@ -40,7 +40,7 @@ func _physics_process(delta: float) -> void:
 	
 	# Si la distance est trop grande (téléportation), aller directement à la cible
 	var distance = position.distance_to(target_position)
-	if distance > 500:  # Seuil de téléportation
+	if distance > 500: # Seuil de téléportation
 		position = target_position
 	else:
 		# Interpoler vers la position cible pour un mouvement fluide
@@ -56,10 +56,10 @@ func _physics_process(delta: float) -> void:
 		if animated_sprite.animation != current_animation:
 			animated_sprite.play(current_animation)
 
-func setup(p_player_id: String, p_player_name: String, p_skin_id: String = "default"):
-	remote_player_id = p_player_id
-	remote_player_name = p_player_name
-	remote_player_skin = p_skin_id
+func setup(p_peer_id: int, p_player_name: String, p_skin_id: String = "default"):
+	peer_id = p_peer_id
+	player_name = p_player_name
+	skin_id = p_skin_id
 	# Initialiser la target_position à la position actuelle pour éviter les téléportations
 	target_position = position
 	if name_label and is_ready:
@@ -85,7 +85,7 @@ func update_state(pos: Vector2, vel: Vector2, anim: String, flip_h: bool):
 
 func play_hurt():
 	if animated_sprite:
-
+		animated_sprite.play("hurt")
 
 func _load_skin(skin_id: String):
 	"""Charge le sprite correspondant au skin du joueur distant"""
@@ -99,7 +99,7 @@ func _load_skin(skin_id: String):
 	if sprite_texture:
 		# Mettre à jour toutes les frames de l'AnimatedSprite2D avec le nouveau sprite
 		_update_animated_sprite_texture(sprite_texture)
-		print("[RemotePlayer] Skin chargé pour ", remote_player_name, ": ", sprite_path)
+		print("[RemotePlayer] Skin chargé pour ", player_name, ": ", sprite_path)
 	else:
 		print("[RemotePlayer] Erreur de chargement du skin: ", sprite_path)
 

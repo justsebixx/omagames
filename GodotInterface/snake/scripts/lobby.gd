@@ -205,6 +205,14 @@ func _server_join_room(room_id: String):
 func _server_leave_room():
 	pass
 
+@rpc("any_peer", "reliable")
+func _server_set_ready(ready_status: bool):
+	pass # Utilisé par Platform, pas Snake
+
+@rpc("any_peer", "reliable")
+func _server_start_game():
+	pass # Utilisé par Platform, pas Snake
+
 # ==================== RELAY RPCs (stubs côté client) ====================
 # Ces fonctions existent ici car Lobby est un autoload partagé.
 # Le serveur les implémente, le client a besoin des déclarations pour les appeler.

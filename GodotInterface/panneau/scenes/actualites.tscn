@@ -1,4 +1,4 @@
-[gd_scene load_steps=49 format=3 uid="uid://crv8o452pvire"]
+[gd_scene format=3 uid="uid://crv8o452pvire"]
 
 [ext_resource type="Script" uid="uid://buir617626qia" path="res://scripts/actualite.gd" id="1_gulsk"]
 [ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="2_x278y"]

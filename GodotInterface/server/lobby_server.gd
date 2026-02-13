@@ -107,10 +107,30 @@ func _server_create_room(room_id: String, game_type: String):
 func _server_join_room(room_id: String):
 	var sender_id = multiplayer.get_remote_sender_id()
 	if rooms.has(room_id):
+		# Envoyer au nouveau joueur la liste des joueurs déjà présents
+		for peer_id in rooms[room_id]["players"]:
+			if players.has(peer_id):
+				_notify_client.rpc_id(sender_id, "player_joined", {
+					"name": players[peer_id].get("name", "?"),
+					"skin_id": players[peer_id].get("skin_id", 0),
+					"ready": players[peer_id].get("ready", false)
+				})
+		
+		# Ajouter le nouveau joueur à la room
 		if not rooms[room_id]["players"].has(sender_id):
 			rooms[room_id]["players"].append(sender_id)
 		player_rooms[sender_id] = room_id
 		print("[Server] ", sender_id, " rejoint room: ", room_id, " (", rooms[room_id]["players"].size(), " joueurs)")
+		
+		# Notifier les autres joueurs qu'un nouveau joueur a rejoint
+		if players.has(sender_id):
+			for peer_id in rooms[room_id]["players"]:
+				if peer_id != sender_id:
+					_notify_client.rpc_id(peer_id, "player_joined", {
+						"name": players[sender_id].get("name", "?"),
+						"skin_id": players[sender_id].get("skin_id", 0),
+						"ready": players[sender_id].get("ready", false)
+					})
 	else:
 		# Créer la room si elle n'existe pas encore
 		rooms[room_id] = {"players": [sender_id], "game_type": "snake"}
@@ -129,6 +149,34 @@ func _server_leave_room():
 				rooms.erase(room_id)
 				print("[Server] Room supprimée: ", room_id)
 		player_rooms.erase(sender_id)
+
+@rpc("any_peer", "reliable")
+func _server_set_ready(ready_status: bool):
+	var sender_id = multiplayer.get_remote_sender_id()
+	if players.has(sender_id):
+		players[sender_id]["ready"] = ready_status
+		print("[Server] ", sender_id, " ready: ", ready_status)
+		# Notifier les autres joueurs de la room
+		if player_rooms.has(sender_id):
+			var room_id = player_rooms[sender_id]
+			if rooms.has(room_id):
+				for peer_id in rooms[room_id]["players"]:
+					if peer_id != sender_id:
+						_notify_client.rpc_id(peer_id, "player_ready", {
+							"name": players[sender_id].get("name", "?"),
+							"ready": ready_status
+						})
+
+@rpc("any_peer", "reliable")
+func _server_start_game():
+	var sender_id = multiplayer.get_remote_sender_id()
+	print("[Server] Démarrage partie demandé par ", sender_id)
+	# Trouver tous les joueurs dans la même room et leur envoyer game_starting
+	if player_rooms.has(sender_id):
+		var room_id = player_rooms[sender_id]
+		if rooms.has(room_id):
+			for peer_id in rooms[room_id]["players"]:
+				_notify_client.rpc_id(peer_id, "game_starting", {})
 
 # ==================== RELAY RPCs ====================
 # Le serveur reçoit les données et les RENVOIE manuellement aux autres joueurs

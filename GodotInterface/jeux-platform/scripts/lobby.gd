@@ -37,14 +37,15 @@ var players_in_room: Array = []  # Stocker les joueurs localement
 var game_starting: bool = false  # Empêche le lancement multiple
 
 func _ready():
-	# Connecter les signaux WebSocket
-	WebSocketClientPlatform.ws_connected.connect(_on_ws_connected)
-	WebSocketClientPlatform.ws_disconnected.connect(_on_ws_disconnected)
-	WebSocketClientPlatform.ws_error.connect(_on_ws_error)
-	WebSocketClientPlatform.player_joined.connect(_on_player_joined)
-	WebSocketClientPlatform.player_left.connect(_on_player_left)
-	WebSocketClientPlatform.player_ready.connect(_on_player_ready)
-	WebSocketClientPlatform.players_list.connect(_on_players_list)
+	# Connecter les signaux Lobby ENet
+	Lobby.ws_connected.connect(_on_ws_connected)
+	Lobby.ws_disconnected.connect(_on_ws_disconnected)
+	Lobby.ws_error.connect(_on_ws_error)
+	Lobby.player_joined.connect(_on_player_joined)
+	Lobby.player_left.connect(_on_player_left)
+	Lobby.player_ready.connect(_on_player_ready)
+	Lobby.players_list.connect(_on_players_list)
+	Lobby.game_starting.connect(_on_game_starting)
 	
 	# Afficher le menu principal au démarrage
 	_show_main_menu()
@@ -94,9 +95,9 @@ func _on_quit_button_pressed():
 	get_tree().quit()
 
 func _on_back_to_main_pressed():
-	if WebSocketClientPlatform.is_ws_connected():
-		WebSocketClientPlatform.leave_room()
-		WebSocketClientPlatform.disconnect_from_server()
+	if Lobby.is_ws_connected():
+		Lobby.leave_room()
+		Lobby.disconnect_from_server()
 	_show_main_menu()
 
 # ==================== PARAMÈTRES AUDIO ====================
@@ -224,26 +225,40 @@ func _on_create_button_pressed():
 		status_label.text = "Veuillez remplir tous les champs"
 		return
 	
-	status_label.text = "Création de la room..."
+	status_label.text = "Connexion au serveur..."
 	join_button.disabled = true
 	create_button.disabled = true
 	
-	var connected = await WebSocketClientPlatform.connect_to_server()
+	# Définir le nom et skin
+	Lobby.set_player_name(player_name)
+	Lobby.set_player_skin(SkinManager.selected_skin_id)
 	
-	if connected:
-		is_host = true  # On est le créateur
-		WebSocketClientPlatform.is_host = true
-		
-		var session_id = str(randi())
-		var player_id = str(randi())
-		
-		WebSocketClientPlatform.join_room(room_id, session_id, player_id, player_name)
-		status_label.text = "Room créée! Vous êtes l'hôte. En attente des joueurs..."
-		ready_button.visible = true
-	else:
+	# Connexion au serveur ENet
+	var err = Lobby.connect_to_server()
+	if err != OK:
 		status_label.text = "Échec de la connexion"
 		join_button.disabled = false
 		create_button.disabled = false
+		return
+	
+	# Attendre connexion
+	await Lobby.ws_connected
+	
+	# Enregistrer le joueur puis créer la room
+	Lobby.register_player(player_name)
+	Lobby.create_room(room_id)
+	
+	# Ajouter le joueur local à la liste
+	players_in_room.append({
+		"name": player_name,
+		"skin_id": SkinManager.selected_skin_id,
+		"ready": false
+	})
+	
+	is_host = true
+	status_label.text = "Room créée! Vous êtes l'hôte. En attente des joueurs..."
+	ready_button.visible = true
+	_update_players_display()
 
 func _on_join_button_pressed():
 	var room_id = room_id_input.text.strip_edges()
@@ -253,33 +268,50 @@ func _on_join_button_pressed():
 		status_label.text = "Veuillez remplir tous les champs"
 		return
 	
-	status_label.text = "Connexion en cours..."
+	status_label.text = "Connexion au serveur..."
 	join_button.disabled = true
 	create_button.disabled = true
 	
-	# Se connecter au serveur WebSocket
-	var connected = await WebSocketClientPlatform.connect_to_server()
+	# Définir le nom et skin
+	Lobby.set_player_name(player_name)
+	Lobby.set_player_skin(SkinManager.selected_skin_id)
 	
-	if connected:
-		is_host = false  # On rejoint, on n'est pas l'hôte
-		WebSocketClientPlatform.is_host = false
-		
-		# Générer un ID de session unique
-		var session_id = str(randi())
-		var player_id = str(randi())
-		
-		# Rejoindre la room
-		WebSocketClientPlatform.join_room(room_id, session_id, player_id, player_name)
-		status_label.text = "Connecté! En attente que l'hôte lance la partie..."
-		ready_button.visible = true
-	else:
+	# Connexion au serveur ENet
+	var err = Lobby.connect_to_server()
+	if err != OK:
 		status_label.text = "Échec de la connexion"
 		join_button.disabled = false
 		create_button.disabled = false
+		return
+	
+	# Attendre connexion
+	await Lobby.ws_connected
+	
+	# Enregistrer le joueur puis rejoindre la room
+	Lobby.register_player(player_name)
+	Lobby.join_room(room_id)
+	
+	# Ajouter le joueur local à la liste
+	players_in_room.append({
+		"name": player_name,
+		"skin_id": SkinManager.selected_skin_id,
+		"ready": false
+	})
+	
+	is_host = false
+	status_label.text = "Connecté! En attente que l'hôte lance la partie..."
+	ready_button.visible = true
+	_update_players_display()
 
 func _on_ready_button_pressed():
 	is_ready = !is_ready
-	WebSocketClientPlatform.set_ready(is_ready)
+	Lobby.set_ready(is_ready)
+	
+	# Mettre à jour le statut local dans players_in_room
+	for player in players_in_room:
+		if player["name"] == Lobby.player_info.get("name", ""):
+			player["ready"] = is_ready
+			break
 	
 	if is_ready:
 		ready_button.text = "Annuler"
@@ -287,6 +319,9 @@ func _on_ready_button_pressed():
 	else:
 		ready_button.text = "Prêt"
 		status_label.text = "Cliquez sur Prêt quand vous êtes prêt"
+	
+	# Mettre à jour l'affichage
+	_update_players_display()
 	
 	# Vérifier si tout le monde est prêt après avoir changé notre statut
 	_verifier_tous_prets()
@@ -304,53 +339,53 @@ func _on_ws_error(message: String):
 	join_button.disabled = false
 
 func _on_player_joined(data: Dictionary):
-	var player_name = data.get("playerName", "Inconnu")
+	var player_name = data.get("name", "Inconnu")
 	status_label.text = player_name + " a rejoint la room"
 	
-	# Mettre à jour la liste locale des joueurs
-	if data.has("players"):
-		players_in_room = data.get("players", [])
+	# Ajouter le joueur à notre liste locale
+	players_in_room.append(data)
 	
-	_update_players_list(data)
+	_update_players_display()
 	_verifier_tous_prets()
 
-func _on_player_left(data: Dictionary):
-	var player_name = data.get("playerName", "Inconnu")
+func _on_player_left(player_name: String):
 	status_label.text = player_name + " a quitté la room"
 	
-	# Mettre à jour la liste locale des joueurs
-	if data.has("players"):
-		players_in_room = data.get("players", [])
+	# Retirer le joueur de la liste locale
+	for i in range(players_in_room.size()):
+		if players_in_room[i].get("name", "") == player_name:
+			players_in_room.remove_at(i)
+			break
 	
-	_update_players_list(data)
+	_update_players_display()
+	_verifier_tous_prets()
 
-func _on_player_ready(data: Dictionary):
-	var player_name = data.get("playerName", "Inconnu")
-	var ready = data.get("isReady", false)
+func _on_player_ready(player_name: String, ready: bool):
 	print("[Lobby] Player ready: ", player_name, " -> ", ready)
 	if ready:
 		status_label.text = player_name + " est prêt!"
 	else:
 		status_label.text = player_name + " n'est plus prêt"
 	
-	# Mettre à jour le statut du joueur dans notre liste locale
-	if data.has("players"):
-		players_in_room = data.get("players", [])
-	else:
-		# Mettre à jour manuellement le joueur dans la liste
-		for i in range(players_in_room.size()):
-			if players_in_room[i].get("playerName", "") == player_name:
-				players_in_room[i]["isReady"] = ready
-				break
+	# Mettre à jour le statut dans la liste locale
+	for i in range(players_in_room.size()):
+		if players_in_room[i].get("name", "") == player_name:
+			players_in_room[i]["ready"] = ready
+			break
 	
 	_update_players_display()
 	_verifier_tous_prets()
 
-func _on_players_list(data: Dictionary):
-	if data.has("players"):
-		players_in_room = data.get("players", [])
-	_update_players_list(data)
+func _on_players_list(players_array: Array):
+	players_in_room = players_array
+	_update_players_display()
 	_verifier_tous_prets()
+
+func _on_game_starting(game_data: Dictionary):
+	if not game_starting:
+		game_starting = true
+		status_label.text = "Démarrage de la partie..."
+		_lancer_partie()
 
 # Vérifier si tous les joueurs sont prêts (approche décentralisée comme Snake)
 func _verifier_tous_prets():
@@ -363,7 +398,7 @@ func _verifier_tous_prets():
 	ready_count = 0
 	
 	for joueur in players_in_room:
-		if joueur.get("isReady", false):
+		if joueur.get("ready", false):
 			ready_count += 1
 		else:
 			tous_prets = false
@@ -397,15 +432,13 @@ func _update_players_display():
 	# Ajouter les joueurs
 	for player in players_in_room:
 		var label = Label.new()
-		var ready_status = " ✓" if player.get("isReady", false) else ""
-		label.text = "• " + player.get("playerName", "Inconnu") + ready_status
+		var ready_status = " ✓" if player.get("ready", false) else ""
+		label.text = "• " + player.get("name", "Inconnu") + ready_status
 		players_list.add_child(label)
 
 func _update_players_list(data: Dictionary):
-	# Mettre à jour depuis data si disponible
-	if data.has("players"):
-		players_in_room = data.get("players", [])
-	_update_players_display()
+	# Supprimer cette fonction, utiliser _update_players_display() directement
+	pass
 
 func _on_start_button_pressed():
 	# Bouton de secours pour l'hôte (force le démarrage)
