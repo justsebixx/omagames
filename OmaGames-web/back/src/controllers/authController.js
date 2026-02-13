@@ -241,8 +241,9 @@ const verifyToken = async (req, res, next) => {
 
 const generateQRSession = async (req, res, next) => {
     try {
+        const QRCode = require('qrcode');
         const sessionId = crypto.randomUUID();
-        const secret = crypto.randomBytes(12).toString('hex'); // 24 hex chars
+        const secret = crypto.randomBytes(12).toString('hex');
         const expiresAt = Date.now() + 5 * 60 * 1000;
 
         qrSessions.set(sessionId, {
@@ -253,14 +254,20 @@ const generateQRSession = async (req, res, next) => {
             token: null
         });
 
-        // Short keys to fit in QR code (max ~134 bytes)
         const qrData = JSON.stringify({
             s: sessionId,
             k: secret,
             h: process.env.BACK_URL || 'http://87.106.90.220:5000'
         });
 
-        res.json({ success: true, sessionId, qrData, expiresIn: 300 });
+        // Générer le QR code en base64 PNG
+        const qrImageBase64 = await QRCode.toDataURL(qrData, {
+            width: 256,
+            margin: 2,
+            color: { dark: '#000000', light: '#ffffff' }
+        });
+
+        res.json({ success: true, sessionId, qrData, qrImage: qrImageBase64, expiresIn: 300 });
     } catch (error) {
         next(error);
     }

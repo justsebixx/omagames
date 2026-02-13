@@ -225,15 +225,21 @@ func _on_qr_generate_response(_result: int, response_code: int, _headers: Packed
 		return
 
 	_qr_session_id = data.get("sessionId", "")
-	var qr_data: String = data.get("qrData", "")
+	var qr_image_b64: String = data.get("qrImage", "")
 
-	if qr_data.is_empty():
+	if qr_image_b64.is_empty():
 		return
 
-	# Générer le QR code en texture
-	var texture := QRCode.generate_texture(qr_data, 4, 2)
-	if texture and qr_texture:
-		qr_texture.texture = texture
+	# Décoder l'image base64 du serveur (format: data:image/png;base64,...)
+	var base64_data: String = qr_image_b64
+	if base64_data.find(",") != -1:
+		base64_data = base64_data.substr(base64_data.find(",") + 1)
+
+	var raw_bytes: PackedByteArray = Marshalls.base64_to_raw(base64_data)
+	var img: Image = Image.new()
+	var err: int = img.load_png_from_buffer(raw_bytes)
+	if err == OK and qr_texture:
+		qr_texture.texture = ImageTexture.create_from_image(img)
 
 	if qr_status_label:
 		qr_status_label.text = "Scannez avec l'app mobile"
