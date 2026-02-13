@@ -32,12 +32,12 @@ if (!API_ADMIN_TOKEN)
 apiClient.interceptors.request.use(
     (config) => {
         console.log(`API Request: ${config.method.toUpperCase()} ${config.url}`);
-        
+
         if (API_ADMIN_TOKEN && !config.url.includes('/auth') && !config.url.includes('/actuator')) {
             config.headers.Authorization = `Bearer ${API_ADMIN_TOKEN}`;
             console.log('  → Token JWT ajouté');
         }
-        
+
         return config;
     },
     (error) => {
@@ -106,7 +106,11 @@ const getAllUtilisateurs = async () => {
 };
 
 const getUtilisateurById = async (id) => {
-    return unwrapOrMock(() => apiClient.get(`/utilisateurs/${id}`).then(r => r.data), null);
+    return unwrapOrMock(() => apiClient.get(`/utilisateurs/${id}`).then(r => r.data?.data || r.data), null);
+};
+
+const getUtilisateurByEmail = async (email) => {
+    return unwrapOrMock(() => apiClient.get(`/utilisateurs/email/${email}`).then(r => r.data?.data || r.data), null);
 };
 
 const createUtilisateur = async (data) => {
@@ -308,6 +312,7 @@ module.exports = {
     // Utilisateurs
     getAllUtilisateurs,
     getUtilisateurById,
+    getUtilisateurByEmail,
     createUtilisateur,
     updateUtilisateur,
     deleteUtilisateur,

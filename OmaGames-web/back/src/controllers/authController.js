@@ -1,4 +1,4 @@
-const { getAllUtilisateurs, createUtilisateur, getUtilisateurById, adminLogin } = require('../services/apiService');
+const { getAllUtilisateurs, createUtilisateur, getUtilisateurById, getUtilisateurByEmail, adminLogin } = require('../services/apiService');
 const { AppError } = require('../middlewares/errorHandler');
 const { sendVerificationCode } = require('../services/emailService');
 const jwt = require('jsonwebtoken');
@@ -310,13 +310,6 @@ const approveQRLogin = async (req, res, next) => {
 
         const mobileToken = authHeader.split(' ')[1];
 
-        let decoded;
-        try {
-            decoded = jwt.verify(mobileToken, process.env.JWT_SECRET);
-        } catch (e) {
-            throw new AppError('Token mobile invalide ou expiré', 401);
-        }
-
         const session = qrSessions.get(sessionId);
         if (!session) {
             throw new AppError('Session QR expirée ou invalide', 404);
@@ -335,16 +328,31 @@ const approveQRLogin = async (req, res, next) => {
             throw new AppError('Session QR déjà utilisée', 409);
         }
 
-        const userId = decoded.userId || decoded.id;
-        let user = null;
+        // Décoder le payload du token mobile (émis par Spring Boot)
+        let decoded;
         try {
-            user = await getUtilisateurById(userId);
+            const payload = mobileToken.split('.')[1];
+            decoded = JSON.parse(Buffer.from(payload, 'base64').toString());
+        } catch (e) {
+            throw new AppError('Token mobile invalide', 401);
+        }
+
+        const userEmail = decoded.sub || decoded.email;
+        if (!userEmail) {
+            throw new AppError('Token mobile invalide (pas d\'email)', 401);
+        }
+
+        // Récupérer l'utilisateur via l'API Spring Boot
+        let user;
+        try {
+            user = await getUtilisateurByEmail(userEmail);
         } catch (e) {
             throw new AppError('Utilisateur non trouvé', 404);
         }
 
+        // Générer un token web pour Godot
         const webToken = jwt.sign(
-            { id: userId, email: decoded.email || user?.email },
+            { id: user.userId || user.id, email: user.email },
             process.env.JWT_SECRET,
             { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
         );
