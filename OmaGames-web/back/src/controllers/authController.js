@@ -5,13 +5,19 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 
 const verificationCodes = new Map();
+const qrSessions = new Map();
 
-// Nettoyer les codes expirés toutes les 5 minutes
+// Nettoyer les codes/sessions expirés toutes les 5 minutes
 setInterval(() => {
     const now = Date.now();
     for (const [email, data] of verificationCodes.entries()) {
         if (now > data.expiresAt) {
             verificationCodes.delete(email);
+        }
+    }
+    for (const [sessionId, data] of qrSessions.entries()) {
+        if (now > data.expiresAt) {
+            qrSessions.delete(sessionId);
         }
     }
 }, 5 * 60 * 1000);
@@ -63,7 +69,7 @@ const register = async (req, res, next) => {
 const requestLoginCode = async (req, res, next) => {
     try {
         const { email, password } = req.body;
-        
+
         console.log('Tentative de connexion:', { email, passwordLength: password?.length });
 
         let user;
@@ -231,10 +237,129 @@ const verifyToken = async (req, res, next) => {
     }
 };
 
+// ==================== QR CODE LOGIN ====================
+
+const generateQRSession = async (req, res, next) => {
+    try {
+        const sessionId = crypto.randomUUID();
+        const secret = crypto.randomBytes(12).toString('hex'); // 24 hex chars
+        const expiresAt = Date.now() + 5 * 60 * 1000;
+
+        qrSessions.set(sessionId, {
+            secret,
+            status: 'pending',
+            expiresAt,
+            user: null,
+            token: null
+        });
+
+        // Short keys to fit in QR code (max ~134 bytes)
+        const qrData = JSON.stringify({
+            s: sessionId,
+            k: secret,
+            h: process.env.BACK_URL || 'http://87.106.90.220:5000'
+        });
+
+        res.json({ success: true, sessionId, qrData, expiresIn: 300 });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const checkQRStatus = async (req, res, next) => {
+    try {
+        const { sessionId } = req.params;
+        const session = qrSessions.get(sessionId);
+
+        if (!session) {
+            return res.json({ success: true, status: 'expired' });
+        }
+
+        if (Date.now() > session.expiresAt) {
+            qrSessions.delete(sessionId);
+            return res.json({ success: true, status: 'expired' });
+        }
+
+        if (session.status === 'approved') {
+            const { token, user } = session;
+            qrSessions.delete(sessionId);
+            return res.json({ success: true, status: 'approved', token, user });
+        }
+
+        res.json({ success: true, status: 'pending' });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const approveQRLogin = async (req, res, next) => {
+    try {
+        const { sessionId, secret } = req.body;
+        const authHeader = req.headers.authorization;
+
+        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+            throw new AppError('Token mobile requis', 401);
+        }
+
+        const mobileToken = authHeader.split(' ')[1];
+
+        let decoded;
+        try {
+            decoded = jwt.verify(mobileToken, process.env.JWT_SECRET);
+        } catch (e) {
+            throw new AppError('Token mobile invalide ou expiré', 401);
+        }
+
+        const session = qrSessions.get(sessionId);
+        if (!session) {
+            throw new AppError('Session QR expirée ou invalide', 404);
+        }
+
+        if (Date.now() > session.expiresAt) {
+            qrSessions.delete(sessionId);
+            throw new AppError('Session QR expirée', 410);
+        }
+
+        if (session.secret !== secret) {
+            throw new AppError('Secret QR invalide', 403);
+        }
+
+        if (session.status !== 'pending') {
+            throw new AppError('Session QR déjà utilisée', 409);
+        }
+
+        const userId = decoded.userId || decoded.id;
+        let user = null;
+        try {
+            user = await getUtilisateurById(userId);
+        } catch (e) {
+            throw new AppError('Utilisateur non trouvé', 404);
+        }
+
+        const webToken = jwt.sign(
+            { id: userId, email: decoded.email || user?.email },
+            process.env.JWT_SECRET,
+            { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
+        );
+
+        if (user) delete user.password;
+        session.status = 'approved';
+        session.token = webToken;
+        session.user = user;
+
+        res.json({ success: true, message: 'Connexion approuvée' });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     register,
     login,
     requestLoginCode,
     verifyLoginCode,
-    verifyToken
+    verifyToken,
+    generateQRSession,
+    checkQRStatus,
+    approveQRLogin
 };
