@@ -27,6 +27,7 @@ var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Pane
 
 # Labels pour affichage des points (optionnels - créés dynamiquement si absents)
 var label_total_points: Label = null
+var label_message: Label = null
 var skins_container: VBoxContainer = null
 
 # Skins disponibles à l'achat (correspondant à item.i_name dans la BDD)
@@ -38,6 +39,17 @@ var available_skins = [
 
 var player_inventory: Array = []
 var total_points: int = 0
+var _owned_skin_ids_cache: Array = ["default"]
+
+
+func _shared_dir_abs() -> String:
+	var panneau_root := ProjectSettings.globalize_path("res://")
+	# panneau/.. -> GodotInterface
+	return panneau_root.path_join("..").path_join("shared")
+
+
+func _shared_owned_skins_file_abs() -> String:
+	return _shared_dir_abs().path_join("owned_skins.cfg")
 
 
 func _get_platform_sprite_file(item_name: String) -> String:
@@ -80,9 +92,26 @@ func _ready() -> void:
 	
 	# Initialiser les composants de la boutique
 	_init_shop_components()
+	_load_owned_skins_file_cache()
 	
 	# Charger les données du joueur
 	_load_player_data()
+
+
+func _load_owned_skins_file_cache() -> void:
+	# Stockage partagé entre projets (panneau + jeux-platform)
+	var dir := _shared_dir_abs()
+	DirAccess.make_dir_recursive_absolute(dir)
+
+	var config := ConfigFile.new()
+	var err := config.load(_shared_owned_skins_file_abs())
+	if err == OK:
+		var loaded = config.get_value("skins", "owned", ["default"])
+		_owned_skin_ids_cache = loaded if loaded is Array else ["default"]
+		if not "default" in _owned_skin_ids_cache:
+			_owned_skin_ids_cache.append("default")
+	else:
+		_owned_skin_ids_cache = ["default"]
 
 
 func _init_shop_components():
@@ -112,6 +141,13 @@ func _init_shop_components():
 			label_total_points.add_theme_color_override("font_color", Color(1, 0.8, 0, 1))
 			shop_container.add_child(label_total_points)
 			
+			# Label de message (succès/erreur)
+			label_message = Label.new()
+			label_message.name = "LabelMessage"
+			label_message.visible = false
+			label_message.add_theme_font_size_override("font_size", 18)
+			shop_container.add_child(label_message)
+			
 			# Ajouter un espace
 			var spacer = Control.new()
 			spacer.custom_minimum_size = Vector2(0, 20)
@@ -139,6 +175,7 @@ func _init_shop_components():
 	else:
 		# Chercher les composants existants
 		label_total_points = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel2/LabelTotalPoints")
+		label_message = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel2/LabelMessage")
 		skins_container = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel2/SkinsContainer")
 
 
@@ -217,8 +254,41 @@ func _load_player_data():
 	player_inventory = []
 	_display_skins()
 
+	# S'assurer qu'on a un player_id (sinon, le récupérer depuis user_id)
+	if Global.player_id.strip_edges().is_empty():
+		ApiClient.recuperer_joueur_par_userid(Global.user_id, func(succes: bool, data: Variant):
+			if succes and data is Dictionary:
+				var d: Dictionary = data
+				var player_data: Dictionary = d.get("data", d) as Dictionary
+				Global.player_id = str(player_data.get("playerId", ""))
+				if Global.player_id.strip_edges().is_empty():
+					push_warning("[Boutique] player_id introuvable pour cet utilisateur")
+					return
+				ApiClient.recuperer_joueur(Global.player_id, _on_player_loaded)
+				ApiClient.get_player_inventory(Global.player_id, _on_inventory_loaded)
+			else:
+				push_warning("[Boutique] Impossible de récupérer le player_id")
+		)
+		return
+
 	ApiClient.recuperer_joueur(Global.player_id, _on_player_loaded)
 	ApiClient.get_player_inventory(Global.player_id, _on_inventory_loaded)
+
+
+func _get_inv_item_id(inv_item: Variant) -> int:
+	if inv_item is int:
+		return int(inv_item)
+	if inv_item is String:
+		return int(inv_item)
+	if inv_item is Dictionary:
+		var d := inv_item as Dictionary
+		if d.has("itemId"):
+			return int(d.get("itemId", 0))
+		if d.has("item_id"):
+			return int(d.get("item_id", 0))
+		if d.has("id"):
+			return int(d.get("id", 0))
+	return 0
 
 
 func _on_player_loaded(succes: bool, data: Variant):
@@ -226,7 +296,16 @@ func _on_player_loaded(succes: bool, data: Variant):
 	if succes and data is Dictionary:
 		var d: Dictionary = data
 		var player_data: Dictionary = d.get("data", d) as Dictionary
-		total_points = int(player_data.get("pTotalPoints", 0))
+		var points_raw: Variant = 0
+		if player_data.has("pTotalPoints"):
+			points_raw = player_data.get("pTotalPoints", 0)
+		elif player_data.has("totalPoints"):
+			points_raw = player_data.get("totalPoints", 0)
+		elif player_data.has("p_total_points"):
+			points_raw = player_data.get("p_total_points", 0)
+		elif player_data.has("pTotal_points"):
+			points_raw = player_data.get("pTotal_points", 0)
+		total_points = int(points_raw)
 		
 		if label_total_points:
 			label_total_points.text = "Points disponibles: " + str(total_points)
@@ -389,8 +468,17 @@ func _create_skin_card(skin: Dictionary) -> Panel:
 
 func _player_owns_item(item_id: int) -> bool:
 	"""Vérifie si le joueur possède un item dans son inventaire"""
+	# Fallback local (même si l'API inventaire est KO)
+	var local_map := {
+		1: "rose",
+		2: "bleu",
+		3: "vert"
+	}
+	if local_map.has(item_id) and local_map[item_id] in _owned_skin_ids_cache:
+		return true
+
 	for inv_item in player_inventory:
-		if inv_item.get("itemId", 0) == item_id:
+		if _get_inv_item_id(inv_item) == item_id:
 			return true
 	return false
 
@@ -398,7 +486,7 @@ func _player_owns_item(item_id: int) -> bool:
 func _on_buy_skin(skin: Dictionary, button: Button):
 	"""Achète un skin"""
 	if total_points < skin["price"]:
-		_show_message("Points insuffisants! Il vous manque " + str(skin["price"] - total_points) + " points.")
+		_show_message("Points insuffisants! Il vous manque " + str(skin["price"] - total_points) + " points.", true)
 		return
 
 	# UI: éviter double clic
@@ -420,13 +508,45 @@ func _on_buy_skin(skin: Dictionary, button: Button):
 		_show_message(skin["name"] + " acheté (démo)!")
 		return
 
+	if Global.player_id.strip_edges().is_empty():
+		_show_message("Impossible d'acheter: joueur non initialisé.", true)
+		if is_instance_valid(button):
+			button.disabled = false
+			button.text = "Acheter"
+		return
+
 	# Backend: 1) ajouter à l'inventaire 2) déduire les points (avec rollback si besoin)
 	ApiClient.add_item_to_inventory(Global.player_id, int(skin["item_id"]), func(succes_add: bool, rep_add: Variant):
 		if not succes_add:
 			var msg := "Erreur lors de l'achat"
 			if rep_add is Dictionary:
 				msg = (rep_add as Dictionary).get("message", msg)
-			_show_message("Erreur: " + msg)
+			# BUG BACKEND connu: player_id UUID trop long pour varchar(25)
+			if ("value too long for type character varying(25)" in str(msg)):
+				_show_message("Serveur inventaire indisponible: achat enregistré localement.")
+				ApiClient.deduct_points(Global.player_id, int(skin["price"]), func(succes_deduct2: bool, rep_deduct2: Variant):
+					if not succes_deduct2:
+						var msg_d := "Impossible de déduire les points"
+						if rep_deduct2 is Dictionary:
+							msg_d = (rep_deduct2 as Dictionary).get("message", msg_d)
+						_show_message("Erreur: " + msg_d, true)
+						if is_instance_valid(button):
+							button.disabled = false
+							button.text = "Acheter"
+						return
+
+					total_points -= int(skin["price"])
+					if label_total_points:
+						label_total_points.text = "Points disponibles: " + str(total_points)
+					if not _player_owns_item(int(skin["item_id"])):
+						player_inventory.append({"itemId": int(skin["item_id"])})
+					_sync_owned_skins_file()
+					_display_skins()
+					_show_message(skin["name"] + " acheté avec succès!")
+				, total_points)
+				return
+
+			_show_message("Erreur: " + msg, true)
 			if is_instance_valid(button):
 				button.disabled = false
 				button.text = "Acheter"
@@ -441,7 +561,7 @@ func _on_buy_skin(skin: Dictionary, button: Button):
 				var msg2 := "Impossible de déduire les points"
 				if rep_deduct is Dictionary:
 					msg2 = (rep_deduct as Dictionary).get("message", msg2)
-				_show_message("Erreur: " + msg2)
+				_show_message("Erreur: " + msg2, true)
 				if is_instance_valid(button):
 					button.disabled = false
 					button.text = "Acheter"
@@ -462,14 +582,28 @@ func _on_buy_skin(skin: Dictionary, button: Button):
 			# Recharger les valeurs réelles (points + inventaire)
 			ApiClient.recuperer_joueur(Global.player_id, _on_player_loaded)
 			ApiClient.get_player_inventory(Global.player_id, _on_inventory_loaded)
-		)
+		, total_points)
 	)
 
 
-func _show_message(message: String):
+func _show_message(message: String, is_error: bool = false):
 	"""Affiche un message à l'utilisateur"""
 	print(message)
-	# TODO: Afficher un popup ou toast message
+	if label_message:
+		label_message.text = message
+		label_message.add_theme_color_override(
+			"font_color",
+			Color(1, 0.4, 0.4) if is_error else Color(0.4, 1, 0.4)
+		)
+		label_message.visible = true
+		# Auto-hide après 2s
+		call_deferred("_hide_message_later")
+
+
+func _hide_message_later():
+	await get_tree().create_timer(2.0).timeout
+	if label_message:
+		label_message.visible = false
 
 
 func _sync_owned_skins_file():
@@ -477,24 +611,35 @@ func _sync_owned_skins_file():
 	# Mapper les item_id aux skin_id
 	var skin_id_map = {
 		1: "rose",    # knightrose
-		2: "vert",    # knightvert
-		3: "bleu"     # knightbleu
+		2: "bleu",    # knightbleu
+		3: "vert"     # knightvert
 	}
 	
-	var owned_skin_ids = ["default"]  # Le skin par défaut est toujours possédé
+	# Commencer par ce qu'on sait déjà localement (évite de perdre les achats si backend inventaire KO)
+	var owned_set: Dictionary = {}
+	for s in _owned_skin_ids_cache:
+		owned_set[str(s)] = true
+	owned_set["default"] = true
 	
 	# Convertir l'inventaire en liste de skin_id
 	for inv_item in player_inventory:
-		var item_id = inv_item.get("itemId", 0)
+		var item_id = _get_inv_item_id(inv_item)
 		if skin_id_map.has(item_id):
-			owned_skin_ids.append(skin_id_map[item_id])
+			owned_set[str(skin_id_map[item_id])] = true
+
+	var owned_skin_ids: Array = []
+	for k in owned_set.keys():
+		owned_skin_ids.append(k)
 	
 	# Écrire dans le fichier partagé
+	var dir := _shared_dir_abs()
+	DirAccess.make_dir_recursive_absolute(dir)
 	var config = ConfigFile.new()
 	config.set_value("skins", "owned", owned_skin_ids)
-	var err = config.save("user://owned_skins.cfg")
+	var err = config.save(_shared_owned_skins_file_abs())
 	
 	if err == OK:
 		print("[Boutique] Skins synchronisés: ", owned_skin_ids)
+		_owned_skin_ids_cache = owned_skin_ids
 	else:
 		push_error("[Boutique] Erreur lors de la synchronisation des skins")

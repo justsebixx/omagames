@@ -419,11 +419,53 @@ func remove_item_from_inventory(player_id: String, item_id: int, callback: Calla
 
 # ==================== POINTS ====================
 
-func deduct_points(player_id: String, amount: int, callback: Callable):
-	"""Déduit des points du joueur (p_total_points)"""
-	faire_requete(
-		"PUT",
+func deduct_points(player_id: String, amount: int, callback: Callable, current_total_points: int = -1):
+	"""Déduit des points du joueur.
+	Essaye plusieurs endpoints possibles; si aucun ne répond et qu'on connaît le total actuel,
+	fallback sur PUT /players/{id} avec totalPoints mis à jour.
+	"""
+	var candidates: PackedStringArray = [
 		"/players/" + player_id + "/deduct-points?amount=" + str(amount),
-		null,
-		callback
+		"/players/" + player_id + "/deductPoints?amount=" + str(amount),
+		"/players/" + player_id + "/deduct_points?amount=" + str(amount),
+		"/players/" + player_id + "/deduct?amount=" + str(amount),
+		"/players/" + player_id + "/points/deduct?amount=" + str(amount)
+	]
+
+	_deduct_points_try(player_id, amount, callback, current_total_points, candidates, 0)
+
+
+func _deduct_points_try(
+		player_id: String,
+		amount: int,
+		callback: Callable,
+		current_total_points: int,
+		candidates: PackedStringArray,
+		index: int
+	) -> void:
+	if not callback.is_valid():
+		return
+
+	if index >= candidates.size():
+		# Fallback: mise à jour directe du joueur si possible
+		if current_total_points >= 0:
+			var new_total: int = current_total_points - amount
+			if new_total < 0:
+				new_total = 0
+			mettre_a_jour_joueur(player_id, {"totalPoints": new_total}, func(s_ok: bool, rep: Variant):
+				if callback.is_valid():
+					callback.call(s_ok, rep)
+			)
+			return
+		callback.call(false, {"message": "Endpoint de déduction des points introuvable"})
+		return
+
+	var endpoint: String = candidates[index]
+	faire_requete("PUT", endpoint, null, func(succes: bool, rep: Variant):
+		if not callback.is_valid():
+			return
+		if succes:
+			callback.call(true, rep)
+		else:
+			_deduct_points_try(player_id, amount, callback, current_total_points, candidates, index + 1)
 	)

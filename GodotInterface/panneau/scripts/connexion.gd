@@ -93,6 +93,7 @@ func _on_connexion_reponse(succes: bool, data: Variant) -> void:
 		var token := str(payload.get("token", root.get("token", "")))
 		if token != "":
 			Global.auth_token = token
+			Global.player_id = str(payload.get("playerId", root.get("playerId", "")))
 			Global.user_id = str(payload.get("userId", root.get("userId", "")))
 			Global.user_email = str(payload.get("email", root.get("email", "")))
 			Global.first_name = str(payload.get("firstName", root.get("firstName", "")))
