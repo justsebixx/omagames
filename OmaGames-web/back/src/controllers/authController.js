@@ -7,7 +7,6 @@ const crypto = require('crypto');
 const verificationCodes = new Map();
 const qrSessions = new Map();
 
-// Nettoyer les codes/sessions expirés toutes les 5 minutes
 setInterval(() => {
     const now = Date.now();
     for (const [email, data] of verificationCodes.entries()) {
@@ -22,7 +21,6 @@ setInterval(() => {
     }
 }, 5 * 60 * 1000);
 
-// Générer un code à 6 chiffres sécurisé
 const generateCode = () => {
     const randomBytes = crypto.randomInt(100000, 1000000);
     return randomBytes.toString();
@@ -32,7 +30,6 @@ const register = async (req, res, next) => {
     try {
         const { username, email, password } = req.body;
 
-        // Vérifier si l'utilisateur existe déjà
         const response = await getAllUtilisateurs();
         const allUsers = response.data || response;
         const existingUser = allUsers.find(u => u.email === email || u.username === username);
@@ -139,19 +136,16 @@ const verifyLoginCode = async (req, res, next) => {
             throw new AppError('Code expiré ou invalide', 401);
         }
 
-        // Vérifier l'expiration
         if (Date.now() > storedData.expiresAt) {
             verificationCodes.delete(email);
             throw new AppError('Code expiré', 401);
         }
 
-        // Limiter les tentatives
         if (storedData.attempts >= 3) {
             verificationCodes.delete(email);
             throw new AppError('Trop de tentatives. Veuillez redemander un code', 429);
         }
 
-        // Vérifier le code
         if (storedData.code !== code) {
             storedData.attempts += 1;
             throw new AppError('Code incorrect', 401);
@@ -329,6 +323,7 @@ const approveQRLogin = async (req, res, next) => {
         }
 
         // Décoder le payload du token mobile (émis par Spring Boot)
+        // Le JWT contient: userId, email, firstName, lastName, sub
         let decoded;
         try {
             const payload = mobileToken.split('.')[1];
@@ -337,32 +332,31 @@ const approveQRLogin = async (req, res, next) => {
             throw new AppError('Token mobile invalide', 401);
         }
 
-        const userIdentifier = decoded.sub || decoded.id || decoded.userId;
-        if (!userIdentifier) {
+        // Vérifier que le token n'est pas expiré
+        if (decoded.exp && decoded.exp * 1000 < Date.now()) {
+            throw new AppError('Token mobile expiré', 401);
+        }
+
+        const userId = decoded.userId || decoded.sub;
+        if (!userId) {
             throw new AppError('Token mobile invalide (pas d\'identifiant)', 401);
         }
 
-        // Récupérer l'utilisateur via l'API Spring Boot (sub = userId UUID)
-        let user;
-        try {
-            user = await getUtilisateurById(userIdentifier);
-            if (!user) throw new Error('null');
-        } catch (e) {
-            // Fallback: essayer par email si sub est un email
-            if (userIdentifier.includes('@')) {
-                user = await getUtilisateurByEmail(userIdentifier);
-            }
-            if (!user) throw new AppError('Utilisateur non trouvé', 404);
-        }
+        // Construire l'objet user à partir du payload JWT
+        const user = {
+            userId: userId,
+            email: decoded.email,
+            firstName: decoded.firstName,
+            lastName: decoded.lastName
+        };
 
         // Générer un token web pour Godot
         const webToken = jwt.sign(
-            { id: user.userId || user.id, email: user.email },
+            { id: userId, email: decoded.email },
             process.env.JWT_SECRET,
             { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
         );
 
-        if (user) delete user.password;
         session.status = 'approved';
         session.token = webToken;
         session.user = user;
