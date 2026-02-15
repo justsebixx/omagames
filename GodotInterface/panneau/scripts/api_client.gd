@@ -28,7 +28,7 @@ func _ready():
 	add_child(http_client)
 	http_client.request_completed.connect(_on_request_completed)
 
-func inscription(email: String, password: String, first_name: String, last_name: String, birth_date: String, phone: String, location: String, callback: Callable, avatar: String = ""):
+func inscription(email: String, password: String, first_name: String, last_name: String, birth_date: String, phone: String, location: String, callback: Callable):
 	var data = {
 		"email": email,
 		"password": password,
@@ -38,8 +38,6 @@ func inscription(email: String, password: String, first_name: String, last_name:
 		"phone": phone,
 		"location": location
 	}
-	if avatar != "":
-		data["avatar"] = avatar
 	faire_requete("POST", "/auth/register", data, callback)
 
 func connexion(email: String, password: String, callback: Callable):
@@ -294,83 +292,134 @@ func _on_request_completed(_result, _response_code, _headers, _body):
 	pass
 
 var texture_avatar_cache: Texture2D = null
-var url_avatar_cache: String = ""
+var avatar_cache_user_id: String = ""
+
+# Téléverse un avatar depuis un fichier local
+func televerser_avatar(user_id: String, file_path: String, callback: Callable):
+	var file = FileAccess.open(file_path, FileAccess.READ)
+	if file == null:
+		print("❌ Impossible d'ouvrir le fichier: ", file_path)
+		callback.call(false, {"message": "Impossible d'ouvrir le fichier"})
+		return
+	
+	var file_data = file.get_buffer(file.get_length())
+	file.close()
+	
+	# Déterminer le content-type
+	var extension = file_path.get_extension().to_lower()
+	var content_type = "image/png"
+	match extension:
+		"jpg", "jpeg":
+			content_type = "image/jpeg"
+		"png":
+			content_type = "image/png"
+		"webp":
+			content_type = "image/webp"
+	
+	# Construire le corps multipart
+	var boundary = "GodotBoundary" + str(randi())
+	var body = PackedByteArray()
+	
+	# Construire le header de la partie
+	var part_header = "--" + boundary + "\r\n"
+	part_header += "Content-Disposition: form-data; name=\"file\"; filename=\"" + file_path.get_file() + "\"\r\n"
+	part_header += "Content-Type: " + content_type + "\r\n"
+	part_header += "\r\n"
+	
+	body.append_array(part_header.to_utf8_buffer())
+	body.append_array(file_data)
+	
+	var part_footer = "\r\n--" + boundary + "--\r\n"
+	body.append_array(part_footer.to_utf8_buffer())
+	
+	# Envoyer la requête
+	var url = URL_BASE + "/utilisateurs/" + user_id + "/avatar"
+	var headers = [
+		"Content-Type: multipart/form-data; boundary=" + boundary
+	]
+	if auth_token != "":
+		headers.append("Authorization: Bearer " + auth_token)
+	
+	print("[API] Upload avatar → ", url)
+	print("[API] Boundary: ", boundary, " | Body size: ", body.size(), " bytes")
+	
+	var http = HTTPRequest.new()
+	add_child(http)
+	
+	http.request_completed.connect(func(_result, response_code, _headers_res, body_res):
+		var succes = response_code == 200 or response_code == 201
+		print("[API] Avatar upload response: ", response_code)
+		if not succes and body_res.size() > 0:
+			print("[API] Response body: ", body_res.get_string_from_utf8())
+		
+		# Invalider le cache
+		if succes:
+			texture_avatar_cache = null
+			avatar_cache_user_id = ""
+		
+		if callback.is_valid():
+			callback.call(succes, {})
+		http.queue_free()
+	)
+	
+	var error = http.request_raw(url, headers, HTTPClient.METHOD_POST, body)
+	if error != OK:
+		print("❌ Erreur envoi avatar: ", error)
+		http.queue_free()
+		callback.call(false, {})
 
 func afficher_mon_avatar(cible_noeud: Control):
 	if utilisateur_actuel == null:
 		return
-
-	if utilisateur_actuel.has("avatar") and utilisateur_actuel["avatar"] != null:
-		_traiter_affichage_avatar(utilisateur_actuel["avatar"], cible_noeud)
-		
-	else:
-		print("Avatar inconnu, récupération du profil complet...")
-		var user_id = str(utilisateur_actuel.get("userId"))
-		
-		recuperer_utilisateur(user_id, func(succes, data):
-			if succes and data:
-				utilisateur_actuel.merge(data, true)
-				
-				if utilisateur_actuel.has("avatar") and utilisateur_actuel["avatar"] != null:
-					_traiter_affichage_avatar(utilisateur_actuel["avatar"], cible_noeud)
-		)
-
-func _traiter_affichage_avatar(url: String, cible_noeud: Control):
-	if url == "": return
-
-	if texture_avatar_cache != null and url == url_avatar_cache:
+	
+	var user_id = str(utilisateur_actuel.get("userId"))
+	if user_id == "":
+		return
+	
+	# Utiliser le cache si disponible
+	if texture_avatar_cache != null and user_id == avatar_cache_user_id:
 		_appliquer_texture(cible_noeud, texture_avatar_cache)
 		return
+	
+	_telecharger_avatar(user_id, cible_noeud)
 
-	_telecharger_et_appliquer(url, cible_noeud)
-
-func _telecharger_et_appliquer(url: String, cible: Control):
+func _telecharger_avatar(user_id: String, cible: Control):
+	var url = URL_BASE + "/utilisateurs/" + user_id + "/avatar"
 	var http = HTTPRequest.new()
 	add_child(http)
 	
 	http.request_completed.connect(func(result, code, headers, body):
-		if code == 200:
+		if code == 200 and body.size() > 0:
 			var img = Image.new()
 			var err = FAILED
 			
-			# 1. TENTATIVE : Charger en JPG
+			# Essayer les différents formats
 			err = img.load_jpg_from_buffer(body)
-			
-			# 2. TENTATIVE : Si échec, essayer en PNG
 			if err != OK:
 				err = img.load_png_from_buffer(body)
-				
-			# 3. TENTATIVE : Si échec, essayer en WebP (fréquent sur le web)
 			if err != OK:
 				err = img.load_webp_from_buffer(body)
 			
-			# VERDICT
 			if err == OK:
 				var texture = ImageTexture.create_from_image(img)
-				
-				# Mise en cache
 				texture_avatar_cache = texture
-				url_avatar_cache = url
-				
-				# Affichage
+				avatar_cache_user_id = user_id
 				_appliquer_texture(cible, texture)
 			else:
-				print("❌ Erreur : Format d'image non reconnu pour ", url)
+				print("❌ Format d'image non reconnu pour l'avatar")
 		else:
-			print("❌ Erreur téléchargement (Code HTTP ", code, ") : ", url)
+			print("ℹ️ Pas d'avatar trouvé (code: ", code, ")")
 		
 		http.queue_free()
 	)
 	
-	# ASTUCE : On ajoute un User-Agent pour éviter d'être bloqué par certains sites
-	var headers = [
-		"User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
-	]
+	var headers = []
+	if auth_token != "":
+		headers.append("Authorization: Bearer " + auth_token)
 	
-	# Lancer la requête avec les headers
 	var error = http.request(url, headers)
 	if error != OK:
-		print("Erreur technique lancement requête")
+		print("❌ Erreur technique lancement requête avatar")
 		http.queue_free()
 
 func _appliquer_texture(cible: Control, texture: Texture2D):
@@ -389,4 +438,22 @@ func _appliquer_texture(cible: Control, texture: Texture2D):
 		
 func charger_image_url(url: String, cible: Control):
 	if url == "" or url == null: return
-	_telecharger_et_appliquer(url, cible)
+	var http = HTTPRequest.new()
+	add_child(http)
+	http.request_completed.connect(func(result, code, headers, body):
+		if code == 200:
+			var img = Image.new()
+			var err = img.load_jpg_from_buffer(body)
+			if err != OK:
+				err = img.load_png_from_buffer(body)
+			if err != OK:
+				err = img.load_webp_from_buffer(body)
+			if err == OK:
+				var texture = ImageTexture.create_from_image(img)
+				_appliquer_texture(cible, texture)
+		http.queue_free()
+	)
+	var headers_arr = []
+	if auth_token != "":
+		headers_arr.append("Authorization: Bearer " + auth_token)
+	http.request(url, headers_arr)
