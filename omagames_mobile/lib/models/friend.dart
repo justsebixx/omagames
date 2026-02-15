@@ -37,18 +37,34 @@ class Friend {
     final friendId = (requesterId == currentUserId) ? receiverId : requesterId;
     final isSender = (requesterId == currentUserId);
 
-    // Parser le statut
-    final statusStr = (json['status']?.toString() ?? 'PENDING').toUpperCase();
+    // Parser le statut (peut être un int ou une string)
+    final statusValue = json['status'];
     FriendStatus status;
-    switch (statusStr) {
-      case 'ACCEPTED':
-        status = FriendStatus.accepted;
-        break;
-      case 'BLOCKED':
-        status = FriendStatus.blocked;
-        break;
-      default:
-        status = FriendStatus.pending;
+    if (statusValue is int) {
+      switch (statusValue) {
+        case 1:
+          status = FriendStatus.accepted;
+          break;
+        case 2:
+          status = FriendStatus.blocked;
+          break;
+        default:
+          status = FriendStatus.pending;
+      }
+    } else {
+      final statusStr = (statusValue?.toString() ?? 'PENDING').toUpperCase();
+      switch (statusStr) {
+        case 'ACCEPTED':
+        case '1':
+          status = FriendStatus.accepted;
+          break;
+        case 'BLOCKED':
+        case '2':
+          status = FriendStatus.blocked;
+          break;
+        default:
+          status = FriendStatus.pending;
+      }
     }
 
     return Friend(
@@ -67,17 +83,33 @@ class Friend {
   }
 
   factory Friend.fromJson(Map<String, dynamic> json) {
-    final statusStr = (json['status']?.toString() ?? 'pending').toLowerCase();
+    final statusValue = json['status'];
     FriendStatus status;
-    switch (statusStr) {
-      case 'accepted':
-        status = FriendStatus.accepted;
-        break;
-      case 'blocked':
-        status = FriendStatus.blocked;
-        break;
-      default:
-        status = FriendStatus.pending;
+    if (statusValue is int) {
+      switch (statusValue) {
+        case 1:
+          status = FriendStatus.accepted;
+          break;
+        case 2:
+          status = FriendStatus.blocked;
+          break;
+        default:
+          status = FriendStatus.pending;
+      }
+    } else {
+      final statusStr = (statusValue?.toString() ?? 'pending').toLowerCase();
+      switch (statusStr) {
+        case 'accepted':
+        case '1':
+          status = FriendStatus.accepted;
+          break;
+        case 'blocked':
+        case '2':
+          status = FriendStatus.blocked;
+          break;
+        default:
+          status = FriendStatus.pending;
+      }
     }
 
     return Friend(

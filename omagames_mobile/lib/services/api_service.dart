@@ -239,10 +239,10 @@ class ApiService {
   }
 
   /// Bloquer un utilisateur via la relation d'amitié
-  Future<ApiResponse> blockFriendship(int friendshipId) async {
+  Future<ApiResponse> blockFriendship(int friendshipId, String blockerUserId) async {
     try {
       final response = await http.put(
-        Uri.parse('$baseUrl/friendships/$friendshipId/block'),
+        Uri.parse('$baseUrl/friendships/$friendshipId/block?blockerUserId=$blockerUserId'),
         headers: _headers,
       );
 
@@ -329,7 +329,23 @@ class ApiService {
       );
     }
   }
+  /// Récupère les utilisateurs bloqués
+  Future<ApiResponse> getBlockedFriendships(String userId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/friendships/blocked/$userId'),
+        headers: _headers,
+      );
 
+      return _parseResponse(response);
+    } catch (e) {
+      return ApiResponse(
+        success: false,
+        message: 'Erreur de récupération des utilisateurs bloqués: $e',
+        data: null,
+      );
+    }
+  }
   // ==================== QR Code Login ====================
 
   /// Approuve une session QR scannée depuis l'app mobile
