@@ -274,12 +274,20 @@ class FriendProvider extends ChangeNotifier {
         return false;
       }
 
-      // Vérifier si déjà ami
+      // Vérifier si déjà ami ou bloqué
       final alreadyFriend =
           _friends.any((f) => f.id == receiverUserId) ||
           _pendingFriends.any((f) => f.id == receiverUserId);
       if (alreadyFriend) {
         _error = 'Cet utilisateur est déjà dans votre liste';
+        _isLoading = false;
+        notifyListeners();
+        return false;
+      }
+
+      final isBlocked = _blockedUsers.any((f) => f.id == receiverUserId);
+      if (isBlocked) {
+        _error = 'Cet utilisateur est bloqué. Débloquez-le d\'abord.';
         _isLoading = false;
         notifyListeners();
         return false;
@@ -434,5 +442,10 @@ class FriendProvider extends ChangeNotifier {
   void clearError() {
     _error = null;
     notifyListeners();
+  }
+
+  /// Vérifie si un utilisateur est bloqué (par moi ou me bloque)
+  bool isUserBlocked(String userId) {
+    return _blockedUsers.any((f) => f.id == userId);
   }
 }

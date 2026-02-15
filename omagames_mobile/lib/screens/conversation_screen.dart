@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/chat_provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/friend_provider.dart';
 import '../models/message.dart';
 import '../theme/app_theme.dart';
 
@@ -141,6 +142,40 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   Widget _buildMessageInput() {
+    final isBlocked = context.watch<FriendProvider>().isUserBlocked(widget.friendId);
+
+    if (isBlocked) {
+      return Container(
+        padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 16,
+          bottom: MediaQuery.of(context).padding.bottom + 16,
+        ),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardTheme.color,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, -5),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.block_rounded, color: Colors.grey[500], size: 20),
+            const SizedBox(width: 8),
+            Text(
+              'Utilisateur bloqué',
+              style: TextStyle(color: Colors.grey[500], fontStyle: FontStyle.italic),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
       padding: EdgeInsets.only(
         left: 16,
