@@ -135,25 +135,21 @@ func creer_ui():
 	label_fin_jeu.text = "Fin du jeu"
 	label_fin_jeu.add_theme_font_size_override("font_size", 64)
 	label_fin_jeu.add_theme_color_override("font_color", Color.WHITE)
-	label_fin_jeu.set_anchors_preset(Control.PRESET_CENTER)
-	label_fin_jeu.set_position(Vector2(-150, -200))
+	label_fin_jeu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label_fin_jeu.set_size(Vector2(FENETRE_LARGEUR, 80))
 	label_fin_jeu.visible = false
 	add_child(label_fin_jeu)
 	
 	btn_rejouer = Button.new()
 	btn_rejouer.text = "REJOUER"
-	btn_rejouer.set_anchors_preset(Control.PRESET_CENTER)
-	btn_rejouer.set_position(Vector2(900, 50))
-	btn_rejouer.set_size(Vector2(120, 50))
+	btn_rejouer.set_size(Vector2(200, 60))
 	btn_rejouer.pressed.connect(_on_rejouer_pressed)
 	btn_rejouer.visible = false
 	add_child(btn_rejouer)
 	
 	btn_menu = Button.new()
 	btn_menu.text = "MENU"
-	btn_menu.set_anchors_preset(Control.PRESET_CENTER)
-	btn_menu.set_position(Vector2(80, -50))
-	btn_menu.set_size(Vector2(120, 50))
+	btn_menu.set_size(Vector2(200, 60))
 	btn_menu.pressed.connect(_on_menu_pressed)
 	btn_menu.visible = false
 	add_child(btn_menu)
@@ -407,7 +403,7 @@ func fin_de_partie(raison: String = "", perdant: int = 0):
 			afficher_ecran_fin_partie()
 	else:
 		label_fin_jeu.text = "Game Over! Score: " + str(score)
-		label_fin_jeu.position = Vector2(650, 150)
+		centrer_ui_fin()
 		label_fin_jeu.visible = true
 		btn_rejouer.text = "REJOUER"
 		btn_rejouer.visible = true
@@ -415,7 +411,7 @@ func fin_de_partie(raison: String = "", perdant: int = 0):
 
 func afficher_ecran_fin_round(vainqueur: String):
 	label_fin_jeu.text = vainqueur + " gagne ce round!"
-	label_fin_jeu.position = Vector2(650, 150)
+	centrer_ui_fin()
 	label_fin_jeu.visible = true
 	btn_rejouer.text = "ROUND SUIVANT"
 	btn_rejouer.visible = true
@@ -424,12 +420,23 @@ func afficher_ecran_fin_round(vainqueur: String):
 func afficher_ecran_fin_partie():
 	var vainqueur_final = round_manager.obtenir_vainqueur()
 	label_fin_jeu.text = vainqueur_final + " remporte la partie!"
-	label_fin_jeu.position = Vector2(650, 150)
+	centrer_ui_fin()
 	label_fin_jeu.visible = true
 	btn_rejouer.text = "NOUVELLE PARTIE"
 	btn_rejouer.visible = true
 	btn_menu.visible = true
 	round_manager.masquer_labels()
+
+func centrer_ui_fin():
+	var taille_fenetre = get_viewport().get_visible_rect().size
+	if taille_fenetre.x <= 0 or taille_fenetre.y <= 0:
+		taille_fenetre = Vector2(FENETRE_LARGEUR, FENETRE_HAUTEUR)
+	var centre_x = taille_fenetre.x / 2.0
+	var centre_y = taille_fenetre.y / 2.0
+	label_fin_jeu.set_size(Vector2(taille_fenetre.x, 80))
+	label_fin_jeu.position = Vector2(0, centre_y - 150)
+	btn_rejouer.position = Vector2(centre_x - 100, centre_y - 30)
+	btn_menu.position = Vector2(centre_x - 100, centre_y + 50)
 
 func _draw():
 	for x in range(colonnes):
