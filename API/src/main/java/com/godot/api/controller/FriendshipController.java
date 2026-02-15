@@ -47,14 +47,22 @@ public class FriendshipController {
     }
 
     @PutMapping("/{idFriendship}/block")
-    public ResponseEntity<ApiResponse<Friendship>> blockUser(@PathVariable Integer idFriendship) {
+    public ResponseEntity<ApiResponse<Friendship>> blockUser(
+            @PathVariable Integer idFriendship,
+            @RequestParam UUID blockerUserId) {
         try {
-            Friendship friendship = friendshipService.blockUser(idFriendship);
+            Friendship friendship = friendshipService.blockUser(idFriendship, blockerUserId);
             return ResponseEntity.ok(ApiResponse.success("Utilisateur bloqué", friendship));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.error(e.getMessage()));
         }
+    }
+
+    @GetMapping("/blocked/{userId}")
+    public ResponseEntity<ApiResponse<List<Friendship>>> getBlockedUsers(@PathVariable UUID userId) {
+        List<Friendship> friendships = friendshipService.getBlockedUsers(userId);
+        return ResponseEntity.ok(ApiResponse.success(friendships));
     }
 
     @GetMapping("/sent/{userId}")

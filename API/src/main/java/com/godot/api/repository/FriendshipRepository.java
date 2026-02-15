@@ -24,6 +24,9 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Integer>
     
     @Query("SELECT f FROM Friendship f WHERE f.userIdRequester = :userId AND f.status = 0")
     List<Friendship> findSentPendingRequests(@Param("userId") UUID userId);
+
+    @Query("SELECT f FROM Friendship f WHERE f.blockedBy = :userId AND f.status = 2")
+    List<Friendship> findBlockedByUser(@Param("userId") UUID userId);
     
     boolean existsByUserIdRequesterAndUserIdReceiver(UUID userIdRequester, UUID userIdReceiver);
 }

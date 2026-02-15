@@ -38,6 +38,9 @@ public class Friendship {
     @Column(name = "f_status")
     private Integer status = 0;
 
+    @Column(name = "f_blocked_by", length = 25)
+    private UUID blockedBy;
+
     @PrePersist
     protected void onCreate() {
         if (creationDate == null) {

@@ -50,12 +50,17 @@ public class FriendshipService {
     }
 
     @Transactional
-    public Friendship blockUser(Integer idFriendship) {
+    public Friendship blockUser(Integer idFriendship, UUID blockerUserId) {
         Friendship friendship = friendshipRepository.findById(idFriendship)
                 .orElseThrow(() -> new ResourceNotFoundException("Demande d'amitié non trouvée avec l'ID: " + idFriendship));
         
-        friendship.setStatus(0);
+        friendship.setStatus(2); // 2 = blocked
+        friendship.setBlockedBy(blockerUserId);
         return friendshipRepository.save(friendship);
+    }
+
+    public List<Friendship> getBlockedUsers(UUID userId) {
+        return friendshipRepository.findBlockedByUser(userId);
     }
 
     public List<Friendship> getFriendshipsSent(UUID userId) {
