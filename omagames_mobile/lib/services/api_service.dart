@@ -329,6 +329,24 @@ class ApiService {
       );
     }
   }
+  /// Vérifie si un blocage existe entre deux utilisateurs (dans les deux sens)
+  Future<ApiResponse> isBlockedBetween(String userId1, String userId2) async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/friendships/is-blocked?userId1=$userId1&userId2=$userId2'),
+        headers: _headers,
+      );
+
+      return _parseResponse(response);
+    } catch (e) {
+      return ApiResponse(
+        success: false,
+        message: 'Erreur de vérification: $e',
+        data: null,
+      );
+    }
+  }
+
   /// Récupère les utilisateurs bloqués
   Future<ApiResponse> getBlockedFriendships(String userId) async {
     try {

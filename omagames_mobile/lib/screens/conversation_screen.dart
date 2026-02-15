@@ -25,6 +25,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   Timer? _pollingTimer;
+  bool _isBlocked = false;
 
   @override
   void initState() {
@@ -40,12 +41,25 @@ class _ConversationScreenState extends State<ConversationScreen> {
       
       chatProvider.loadConversation(widget.friendId);
       chatProvider.markAsRead(widget.friendId);
+
+      // Vérifier si un blocage existe entre les deux utilisateurs
+      _checkBlocked();
       
       // Démarrer le polling pour recharger la conversation toutes les 2 secondes
       _pollingTimer = Timer.periodic(const Duration(seconds: 2), (_) {
         chatProvider.loadConversation(widget.friendId);
       });
     });
+  }
+
+  Future<void> _checkBlocked() async {
+    final friendProvider = context.read<FriendProvider>();
+    final blocked = await friendProvider.isBlockedBetween(widget.friendId);
+    if (mounted && blocked != _isBlocked) {
+      setState(() {
+        _isBlocked = blocked;
+      });
+    }
   }
 
   @override
@@ -58,6 +72,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   void _sendMessage() async {
     if (_messageController.text.trim().isEmpty) return;
+    if (_isBlocked) return;
     
     final message = _messageController.text;
     _messageController.clear();
@@ -142,9 +157,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   Widget _buildMessageInput() {
-    final isBlocked = context.watch<FriendProvider>().isUserBlocked(widget.friendId);
-
-    if (isBlocked) {
+    if (_isBlocked) {
       return Container(
         padding: EdgeInsets.only(
           left: 16,

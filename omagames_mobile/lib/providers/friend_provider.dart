@@ -444,8 +444,25 @@ class FriendProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Vérifie si un utilisateur est bloqué (par moi ou me bloque)
+  /// Vérifie si un utilisateur est bloqué (par moi)
   bool isUserBlocked(String userId) {
     return _blockedUsers.any((f) => f.id == userId);
+  }
+
+  /// Vérifie si un blocage existe entre moi et l'autre utilisateur (dans les 2 sens)
+  Future<bool> isBlockedBetween(String otherUserId) async {
+    if (_currentUserId == null || _apiService == null) return false;
+
+    // Vérification locale d'abord (si je l'ai bloqué)
+    if (_blockedUsers.any((f) => f.id == otherUserId)) return true;
+
+    // Vérification API (si lui m'a bloqué)
+    try {
+      final response = await _apiService!.isBlockedBetween(_currentUserId!, otherUserId);
+      if (response.success && response.data != null) {
+        return response.data == true;
+      }
+    } catch (_) {}
+    return false;
   }
 }
