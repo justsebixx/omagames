@@ -47,6 +47,9 @@ func _ready():
 	Lobby.players_list.connect(_on_players_list)
 	Lobby.game_starting.connect(_on_game_starting)
 	
+	# Connecter le signal de chargement des skins
+	SkinManager.skins_loaded.connect(_on_skins_loaded)
+	
 	# Afficher le menu principal au démarrage
 	_show_main_menu()
 	
@@ -55,6 +58,9 @@ func _ready():
 	
 	# Initialiser la sélection de skin
 	_init_skin_selection()
+	
+	# Synchroniser le skin dans le Lobby avec celui de SkinManager
+	Lobby.set_player_skin(SkinManager.selected_skin_id)
 
 # ==================== NAVIGATION ENTRE LES MENUS ====================
 
@@ -149,6 +155,14 @@ func _on_sfx_slider_changed(value: float):
 
 # ==================== SÉLECTION DE SKIN ====================
 
+func _on_skins_loaded():
+	"""Appelé quand les skins sont chargés depuis la BD"""
+	print("[Lobby] Skins chargés depuis la BD, rafraîchissement de la sélection")
+	_refresh_skin_selection()
+	# Synchroniser le skin avec le Lobby
+	Lobby.set_player_skin(SkinManager.selected_skin_id)
+
+
 func _init_skin_selection():
 	"""Initialise les boutons de sélection de skin"""
 	if not skin_buttons_container:
@@ -181,9 +195,25 @@ func _init_skin_selection():
 	_update_skin_preview()
 
 
+func _refresh_skin_selection():
+	"""Rafraîchit la sélection de skin (nettoie et recrée)"""
+	if not skin_buttons_container:
+		return
+	
+	# Nettoyer les boutons existants
+	for child in skin_buttons_container.get_children():
+		child.queue_free()
+	
+	# Réinitialiser
+	_init_skin_selection()
+
+
 func _on_skin_button_pressed(skin_id: String):
 	"""Appelé quand on clique sur un bouton de skin"""
 	SkinManager.set_selected_skin(skin_id)
+	
+	# Mettre à jour le skin dans le lobby (pour le multijoueur)
+	Lobby.set_player_skin(skin_id)
 	
 	# Mettre à jour les couleurs des boutons
 	_update_skin_buttons()

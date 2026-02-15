@@ -20,6 +20,8 @@ config/features=PackedStringArray("4.6", "Forward Plus")
 
 [autoload]
 
+Global="*res://scripts/global.gd"
+ApiClient="*res://scripts/api_client.gd"
 Music="*res://scenes/music.tscn"
 Lobby="*res://scripts/lobby_enet.gd"
 MultiplayerManager="*res://scripts/multiplayer_manager.gd"

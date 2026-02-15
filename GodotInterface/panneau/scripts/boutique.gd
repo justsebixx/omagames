@@ -39,17 +39,6 @@ var available_skins = [
 
 var player_inventory: Array = []
 var total_points: int = 0
-var _owned_skin_ids_cache: Array = ["default"]
-
-
-func _shared_dir_abs() -> String:
-	var panneau_root := ProjectSettings.globalize_path("res://")
-	# panneau/.. -> GodotInterface
-	return panneau_root.path_join("..").path_join("shared")
-
-
-func _shared_owned_skins_file_abs() -> String:
-	return _shared_dir_abs().path_join("owned_skins.cfg")
 
 
 func _get_platform_sprite_file(item_name: String) -> String:
@@ -92,26 +81,9 @@ func _ready() -> void:
 	
 	# Initialiser les composants de la boutique
 	_init_shop_components()
-	_load_owned_skins_file_cache()
 	
 	# Charger les données du joueur
 	_load_player_data()
-
-
-func _load_owned_skins_file_cache() -> void:
-	# Stockage partagé entre projets (panneau + jeux-platform)
-	var dir := _shared_dir_abs()
-	DirAccess.make_dir_recursive_absolute(dir)
-
-	var config := ConfigFile.new()
-	var err := config.load(_shared_owned_skins_file_abs())
-	if err == OK:
-		var loaded = config.get_value("skins", "owned", ["default"])
-		_owned_skin_ids_cache = loaded if loaded is Array else ["default"]
-		if not "default" in _owned_skin_ids_cache:
-			_owned_skin_ids_cache.append("default")
-	else:
-		_owned_skin_ids_cache = ["default"]
 
 
 func _init_shop_components():
@@ -345,7 +317,6 @@ func _on_inventory_loaded(succes: bool, data: Variant):
 	else:
 		player_inventory = []
 
-	_sync_owned_skins_file()
 	_display_skins()
 
 
@@ -483,15 +454,6 @@ func _create_skin_card(skin: Dictionary) -> Panel:
 
 func _player_owns_item(item_id: int) -> bool:
 	"""Vérifie si le joueur possède un item dans son inventaire"""
-	# Fallback local (même si l'API inventaire est KO)
-	var local_map := {
-		1: "rose",
-		2: "bleu",
-		3: "vert"
-	}
-	if local_map.has(item_id) and local_map[item_id] in _owned_skin_ids_cache:
-		return true
-
 	for inv_item in player_inventory:
 		if _get_inv_item_id(inv_item) == item_id:
 			return true
@@ -518,7 +480,6 @@ func _on_buy_skin(skin: Dictionary, button: Button):
 		var already := _player_owns_item(int(skin["item_id"]))
 		if not already:
 			player_inventory.append({"itemId": int(skin["item_id"])})
-		_sync_owned_skins_file()
 		_display_skins()
 		_show_message(skin["name"] + " acheté (démo)!")
 		return
@@ -555,7 +516,6 @@ func _on_buy_skin(skin: Dictionary, button: Button):
 						label_total_points.text = "Points disponibles: " + str(total_points)
 					if not _player_owns_item(int(skin["item_id"])):
 						player_inventory.append({"itemId": int(skin["item_id"])})
-					_sync_owned_skins_file()
 					_display_skins()
 					_show_message(skin["name"] + " acheté avec succès!")
 				, total_points)
@@ -590,7 +550,7 @@ func _on_buy_skin(skin: Dictionary, button: Button):
 				label_total_points.text = "Points disponibles: " + str(total_points)
 			if not _player_owns_item(int(skin["item_id"])):
 				player_inventory.append({"itemId": int(skin["item_id"])})
-			_sync_owned_skins_file()
+
 			_display_skins()
 			_show_message(skin["name"] + " acheté avec succès!")
 
@@ -619,42 +579,3 @@ func _hide_message_later():
 	await get_tree().create_timer(2.0).timeout
 	if label_message:
 		label_message.visible = false
-
-
-func _sync_owned_skins_file():
-	"""Synchronise le fichier owned_skins.cfg pour le jeu platform"""
-	# Mapper les item_id aux skin_id
-	var skin_id_map = {
-		1: "rose",    # knightrose
-		2: "bleu",    # knightbleu
-		3: "vert"     # knightvert
-	}
-	
-	# Commencer par ce qu'on sait déjà localement (évite de perdre les achats si backend inventaire KO)
-	var owned_set: Dictionary = {}
-	for s in _owned_skin_ids_cache:
-		owned_set[str(s)] = true
-	owned_set["default"] = true
-	
-	# Convertir l'inventaire en liste de skin_id
-	for inv_item in player_inventory:
-		var item_id = _get_inv_item_id(inv_item)
-		if skin_id_map.has(item_id):
-			owned_set[str(skin_id_map[item_id])] = true
-
-	var owned_skin_ids: Array = []
-	for k in owned_set.keys():
-		owned_skin_ids.append(k)
-	
-	# Écrire dans le fichier partagé
-	var dir := _shared_dir_abs()
-	DirAccess.make_dir_recursive_absolute(dir)
-	var config = ConfigFile.new()
-	config.set_value("skins", "owned", owned_skin_ids)
-	var err = config.save(_shared_owned_skins_file_abs())
-	
-	if err == OK:
-		print("[Boutique] Skins synchronisés: ", owned_skin_ids)
-		_owned_skin_ids_cache = owned_skin_ids
-	else:
-		push_error("[Boutique] Erreur lors de la synchronisation des skins")

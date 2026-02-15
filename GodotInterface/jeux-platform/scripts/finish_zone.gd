@@ -149,11 +149,11 @@ func _create_finish_ui() -> CanvasLayer:
 	ranking_list.add_theme_constant_override("separation", 5)
 	ranking_container.add_child(ranking_list)
 	
-	# Bouton Quitter
+	# Bouton Retour au menu
 	var quit_button = Button.new()
 	quit_button.name = "QuitButton"
-	quit_button.text = "Quitter"
-	quit_button.custom_minimum_size = Vector2(150, 40)
+	quit_button.text = "Retour au menu"
+	quit_button.custom_minimum_size = Vector2(200, 40)
 	quit_button.pressed.connect(_on_quit_pressed)
 	quit_button.process_mode = Node.PROCESS_MODE_ALWAYS
 	vbox.add_child(quit_button)
@@ -224,4 +224,5 @@ func _on_quit_pressed():
 		Lobby.disconnect_from_server()
 		MultiplayerManager.stop_multiplayer()
 	
-	get_tree().quit()
+	# Retourner au menu lobby
+	get_tree().change_scene_to_file("res://scenes/lobby.tscn")
