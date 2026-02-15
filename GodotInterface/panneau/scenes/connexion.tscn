@@ -256,10 +256,10 @@ offset_bottom = 316.0
 
 [node name="QRCodeTexture" type="TextureRect" parent="connexionFrame" unique_id=1914344265]
 layout_mode = 0
-offset_left = 460.0
-offset_top = 60.0
-offset_right = 640.0
-offset_bottom = 240.0
+offset_left = 471.0
+offset_top = 105.0
+offset_right = 651.0
+offset_bottom = 285.0
 expand_mode = 1
 stretch_mode = 5
 
