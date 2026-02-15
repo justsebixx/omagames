@@ -29,6 +29,7 @@ const generateCode = () => {
 const register = async (req, res, next) => {
     try {
         const { username, email, password } = req.body;
+
         const response = await getAllUtilisateurs();
         const allUsers = response.data || response;
         const existingUser = allUsers.find(u => u.email === email || u.username === username);

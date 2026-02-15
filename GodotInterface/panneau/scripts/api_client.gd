@@ -256,7 +256,7 @@ func faire_requete(methode: String, endpoint: String, data = null, callback: Cal
 		print("[API] Response body: ", body_res.get_string_from_utf8())
 
 		var reponse = null
-		var succes = response_code == 200 or response_code == 201
+		var succes: bool = response_code in [200, 201, 204]
 		
 		if body_res.size() > 0:
 			var json = JSON.new()
@@ -264,23 +264,30 @@ func faire_requete(methode: String, endpoint: String, data = null, callback: Cal
 			if parse_result == OK:
 				var raw_data = json.data
 				if raw_data is Dictionary:
-					if succes and raw_data.has("data"):
-						# Succès : retourner les données
-						reponse = raw_data.get("data")
-					elif not succes:
+					if not succes:
 						# Échec : retourner le message d'erreur
 						reponse = {
 							"message": raw_data.get("message", "Erreur inconnue"),
 							"success": false
 						}
 					else:
+						# Succès : conserver la structure de réponse (souvent ApiResponse)
 						reponse = raw_data
 				else:
 					reponse = raw_data
+			else:
+				reponse = {
+					"message": "Réponse JSON invalide",
+					"success": false
+				}
+		else:
+			# Pas de body (204 par ex.)
+			reponse = {"success": succes}
+
+		if reponse is Dictionary:
+			(reponse as Dictionary)["_status_code"] = response_code
 
 		if callback.is_valid():
-			if reponse == null:
-				reponse = {}
 			callback.call(succes, reponse)
 
 		requete.queue_free()

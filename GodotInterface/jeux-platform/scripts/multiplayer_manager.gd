@@ -31,12 +31,12 @@ var finished_players: Dictionary = {}  # Joueurs ayant fini le niveau
 
 func _send_game_state(data: Dictionary):
 	"""Envoie l'état du jeu au serveur pour relay"""
-	if Lobby.is_ws_connected():
+	if is_multiplayer_active and Lobby.is_ws_connected():
 		Lobby.relay_game_state.rpc_id(1, data)
 
 func _send_game_event(event_type: String, data: Dictionary):
 	"""Envoie un événement de jeu au serveur pour relay"""
-	if Lobby.is_ws_connected():
+	if is_multiplayer_active and Lobby.is_ws_connected():
 		Lobby.relay_game_event.rpc_id(1, event_type, data)
 
 func _ready():

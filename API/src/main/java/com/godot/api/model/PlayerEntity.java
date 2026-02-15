@@ -19,10 +19,10 @@ import java.util.UUID;
 public class PlayerEntity {
 
     @Id
-    @Column(name = "player_id", length = 25)
+    @Column(name = "player_id", length = 36)
     private UUID playerId;
 
-    @Column(name = "p_user_id", nullable = false, unique = true, length = 25)
+    @Column(name = "p_user_id", nullable = false, unique = true, length = 36)
     private UUID userId;
 
     @Column(name = "p_username", nullable = false, unique = true, length = 15)
@@ -39,6 +39,12 @@ public class PlayerEntity {
 
     @Column(name = "p_ingame", nullable = false)
     private Boolean inGame = false;
+
+    @Column(name = "p_total_points")
+    private Integer totalPoints = 0;
+
+    @Column(name = "p_total_score")
+    private Integer totalScore = 0;
 
     @PrePersist
     protected void onCreate() {

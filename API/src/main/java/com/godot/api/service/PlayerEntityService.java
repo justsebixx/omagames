@@ -62,7 +62,7 @@ public class PlayerEntityService {
     @Transactional
     public PlayerEntity updatePlayer(UUID playerId, PlayerEntity player) {
         PlayerEntity existingPlayer = getPlayerById(playerId);
-        
+
         if (player.getUsername() != null && !player.getUsername().equals(existingPlayer.getUsername())) {
             if (playerEntityRepository.existsByUsername(player.getUsername())) {
                 throw new DuplicateResourceException("Username déjà utilisé");
@@ -78,7 +78,13 @@ public class PlayerEntityService {
         if (player.getInGame() != null) {
             existingPlayer.setInGame(player.getInGame());
         }
-        
+        if (player.getTotalPoints() != null) {
+            existingPlayer.setTotalPoints(player.getTotalPoints());
+        }
+        if (player.getTotalScore() != null) {
+            existingPlayer.setTotalScore(player.getTotalScore());
+        }
+
         return playerEntityRepository.save(existingPlayer);
     }
 
@@ -86,6 +92,18 @@ public class PlayerEntityService {
     public PlayerEntity setInGame(UUID playerId, Boolean inGame) {
         PlayerEntity player = getPlayerById(playerId);
         player.setInGame(inGame);
+        return playerEntityRepository.save(player);
+    }
+
+    @Transactional
+    public PlayerEntity deductPoints(UUID playerId, int amount) {
+        PlayerEntity player = getPlayerById(playerId);
+        int currentPoints = player.getTotalPoints() != null ? player.getTotalPoints() : 0;
+        if (currentPoints < amount) {
+            throw new IllegalArgumentException(
+                    "Points insuffisants. Disponible: " + currentPoints + ", requis: " + amount);
+        }
+        player.setTotalPoints(currentPoints - amount);
         return playerEntityRepository.save(player);
     }
 

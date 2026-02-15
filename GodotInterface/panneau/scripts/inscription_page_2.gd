@@ -33,8 +33,22 @@ func _ready() -> void:
 	if lbl_err:
 		lbl_err.visible = false
 
+	_restore_from_global()
+
+
+func _restore_from_global() -> void:
+	if pseudo:
+		pseudo.text = Global.inscription_pseudo
+		_set_red_border(pseudo, pseudo.text.strip_edges().is_empty())
+		pseudo.caret_column = pseudo.text.length()
+
+
+func _save_to_global() -> void:
+	Global.inscription_pseudo = pseudo.text.strip_edges()
+
 
 func _on_retour() -> void:
+	_save_to_global()
 	var err := get_tree().change_scene_to_file(SIGNUP_SCENE)
 	if err != OK:
 		push_error("change_scene error: %s" % err)
@@ -62,7 +76,7 @@ func _on_suivant() -> void:
 	if lbl_err:
 		lbl_err.visible = false
 
-	Global.inscription_pseudo = pseudo.text.strip_edges()
+	_save_to_global()
 
 	var err := get_tree().change_scene_to_file(INSCRIPTION_PAGE2_SCENE)
 	if err != OK:
