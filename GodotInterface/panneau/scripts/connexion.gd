@@ -76,7 +76,7 @@ func _on_connexion_pressed() -> void:
 	ApiClient.connexion(email, password, _on_connexion_reponse)
 
 
-func _on_connexion_reponse(succes: bool, data) -> void:
+func _on_connexion_reponse(succes: bool, data: Variant) -> void:
 	desactiver_boutons(false)
 
 	print("=== CONNEXION REPONSE ===")
@@ -84,27 +84,41 @@ func _on_connexion_reponse(succes: bool, data) -> void:
 	print("Data: ", data)
 	print("=========================")
 
-	if succes and data is Dictionary and data.has("token"):
-		Global.auth_token = data.get("token", "")
-		Global.user_id = str(data.get("userId", ""))
-		Global.user_email = data.get("email", "")
-		Global.first_name = data.get("firstName", "")
-		Global.last_name = data.get("lastName", "")
-		Global.username = (
-			Global.first_name if Global.first_name != "" else Global.user_email.split("@")[0]
-		)
+	if succes and data is Dictionary:
+		var root: Dictionary = data
+		var payload: Dictionary = root
+		if root.has("data") and root["data"] is Dictionary:
+			payload = root["data"] as Dictionary
 
-		ApiClient.utilisateur_actuel = data
-		ApiClient.set_auth_token(Global.auth_token)
+		var token := str(payload.get("token", root.get("token", "")))
+		if token != "":
+			Global.auth_token = token
+			Global.player_id = str(payload.get("playerId", root.get("playerId", "")))
+			Global.user_id = str(payload.get("userId", root.get("userId", "")))
+			Global.user_email = str(payload.get("email", root.get("email", "")))
+			Global.first_name = str(payload.get("firstName", root.get("firstName", "")))
+			Global.last_name = str(payload.get("lastName", root.get("lastName", "")))
+			Global.username = (
+				Global.first_name if Global.first_name != "" else Global.user_email.split("@")[0]
+			)
 
-		afficher_succes("Connecté ! Bienvenue " + Global.username)
-		await get_tree().create_timer(1.0).timeout
-		get_tree().change_scene_to_file(HOME_SCENE)
-	else:
-		var message = "Email ou mot de passe incorrect"
-		if data is Dictionary and data.has("message"):
-			message = data.get("message")
-		afficher_erreur(message)
+			ApiClient.utilisateur_actuel = payload
+			ApiClient.set_auth_token(Global.auth_token)
+
+			afficher_succes("Connecté ! Bienvenue " + Global.username)
+			await get_tree().create_timer(1.0).timeout
+			get_tree().change_scene_to_file(HOME_SCENE)
+			return
+
+		# Succès HTTP mais format inattendu (évite d'afficher "Connexion réussie" en rouge)
+		push_warning("Réponse de connexion inattendue: %s" % str(root))
+		afficher_erreur("Connexion impossible : réponse invalide")
+		return
+
+	var message = "Email ou mot de passe incorrect"
+	if data is Dictionary and (data as Dictionary).has("message"):
+		message = str((data as Dictionary).get("message"))
+	afficher_erreur(message)
 
 
 func _on_text_changed(_t: String, le: LineEdit) -> void:

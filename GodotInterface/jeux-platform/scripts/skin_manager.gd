@@ -30,12 +30,29 @@ var available_skins: Array = [
 # Skin actuellement sélectionné par le joueur local
 var selected_skin_id: String = "default"
 
+# Skins possédés par le joueur (synchronisé avec l'inventaire du panneau)
+var owned_skins: Array = ["default"]  # Le skin par défaut est toujours possédé
+
 # Stockage des skins des autres joueurs (pour le multijoueur)
 # Clé: player_id, Valeur: skin_id
 var player_skins: Dictionary = {}
 
+const SKIN_SETTINGS_FILE := "user://skin_settings.cfg"
+
+
+func _shared_dir_abs() -> String:
+	var platform_root := ProjectSettings.globalize_path("res://")
+	# jeux-platform/.. -> GodotInterface
+	return platform_root.path_join("..").path_join("shared")
+
+
+func _shared_owned_skins_file_abs() -> String:
+	return _shared_dir_abs().path_join("owned_skins.cfg")
+
 
 func _ready():
+	# Charger les skins possédés depuis le fichier partagé
+	_load_owned_skins()
 	# Charger le skin sauvegardé si disponible
 	_load_saved_skin()
 
@@ -49,8 +66,26 @@ func get_selected_skin() -> Dictionary:
 	return available_skins[0]
 
 
+func get_available_skins_for_player() -> Array:
+	"""Retourne la liste de skins accessibles (possédés)."""
+	var accessible_skins: Array = []
+	for skin in available_skins:
+		if skin is Dictionary and (skin as Dictionary).get("id", "") in owned_skins:
+			accessible_skins.append(skin)
+	return accessible_skins
+
+
+func player_owns_skin(skin_id: String) -> bool:
+	"""Vérifie si le joueur possède un skin"""
+	return skin_id in owned_skins
+
+
 func set_selected_skin(skin_id: String) -> void:
 	"""Définit le skin sélectionné"""
+	if not player_owns_skin(skin_id):
+		print("[SkinManager] Skin non possédé: ", skin_id)
+		return
+
 	# Vérifier que le skin existe
 	for skin in available_skins:
 		if skin["id"] == skin_id:
@@ -89,16 +124,55 @@ func _save_skin() -> void:
 	"""Sauvegarde le skin sélectionné"""
 	var config = ConfigFile.new()
 	config.set_value("player", "skin", selected_skin_id)
-	config.save("user://skin_settings.cfg")
+	config.save(SKIN_SETTINGS_FILE)
 
 
 func _load_saved_skin() -> void:
-	"""Charge le skin sauvegardé"""
+	"""Charge le skin sélectionné depuis le disque."""
 	var config = ConfigFile.new()
-	var err = config.load("user://skin_settings.cfg")
-	
+	var err := config.load(SKIN_SETTINGS_FILE)
 	if err == OK:
-		selected_skin_id = config.get_value("player", "skin", "default")
-		print("[SkinManager] Skin chargé: ", selected_skin_id)
+		var loaded_skin := str(config.get_value("player", "skin", "default"))
+		if player_owns_skin(loaded_skin):
+			selected_skin_id = loaded_skin
+		else:
+			selected_skin_id = "default"
 	else:
 		selected_skin_id = "default"
+
+	print("[SkinManager] Skin chargé: ", selected_skin_id)
+
+
+func _load_owned_skins() -> void:
+	"""Charge les skins possédés depuis le fichier partagé"""
+	DirAccess.make_dir_recursive_absolute(_shared_dir_abs())
+	var config = ConfigFile.new()
+	var err := config.load(_shared_owned_skins_file_abs())
+	
+	if err == OK:
+		var loaded = config.get_value("skins", "owned", ["default"])
+		owned_skins = loaded if loaded is Array else ["default"]
+		if not "default" in owned_skins:
+			owned_skins.append("default")
+		print("[SkinManager] Skins possédés chargés: ", owned_skins)
+	else:
+		owned_skins = ["default"]
+		print("[SkinManager] Aucun fichier de skins possédés, utilisation du défaut")
+
+
+func sync_owned_skins(skins_list: Array) -> void:
+	"""Synchronise les skins possédés (appelé après achat)"""
+	owned_skins = skins_list
+	if not "default" in owned_skins:
+		owned_skins.append("default")
+	
+	# Sauvegarder
+	DirAccess.make_dir_recursive_absolute(_shared_dir_abs())
+	var config = ConfigFile.new()
+	config.set_value("skins", "owned", owned_skins)
+	config.save(_shared_owned_skins_file_abs())
+	print("[SkinManager] Skins possédés synchronisés: ", owned_skins)
+	# Si le skin sélectionné n'est plus possédé, retour au défaut
+	if not player_owns_skin(selected_skin_id):
+		selected_skin_id = "default"
+		_save_skin()

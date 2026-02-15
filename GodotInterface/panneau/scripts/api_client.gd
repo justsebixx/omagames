@@ -258,7 +258,7 @@ func faire_requete(methode: String, endpoint: String, data = null, callback: Cal
 		print("[API] Response body: ", body_res.get_string_from_utf8())
 
 		var reponse = null
-		var succes = response_code == 200 or response_code == 201
+		var succes: bool = response_code in [200, 201, 204]
 		
 		if body_res.size() > 0:
 			var json = JSON.new()
@@ -266,23 +266,30 @@ func faire_requete(methode: String, endpoint: String, data = null, callback: Cal
 			if parse_result == OK:
 				var raw_data = json.data
 				if raw_data is Dictionary:
-					if succes and raw_data.has("data"):
-						# Succès : retourner les données
-						reponse = raw_data.get("data")
-					elif not succes:
+					if not succes:
 						# Échec : retourner le message d'erreur
 						reponse = {
 							"message": raw_data.get("message", "Erreur inconnue"),
 							"success": false
 						}
 					else:
+						# Succès : conserver la structure de réponse (souvent ApiResponse)
 						reponse = raw_data
 				else:
 					reponse = raw_data
+			else:
+				reponse = {
+					"message": "Réponse JSON invalide",
+					"success": false
+				}
+		else:
+			# Pas de body (204 par ex.)
+			reponse = {"success": succes}
+
+		if reponse is Dictionary:
+			(reponse as Dictionary)["_status_code"] = response_code
 
 		if callback.is_valid():
-			if reponse == null:
-				reponse = {}
 			callback.call(succes, reponse)
 
 		requete.queue_free()
@@ -308,8 +315,8 @@ func afficher_mon_avatar(cible_noeud: Control):
 		var user_id = str(utilisateur_actuel.get("userId"))
 		
 		recuperer_utilisateur(user_id, func(succes, data):
-			if succes and data:
-				utilisateur_actuel.merge(data, true)
+			if succes and data is Dictionary and data.has("data"):
+				utilisateur_actuel.merge(data["data"], true)
 				
 				if utilisateur_actuel.has("avatar") and utilisateur_actuel["avatar"] != null:
 					_traiter_affichage_avatar(utilisateur_actuel["avatar"], cible_noeud)
@@ -328,7 +335,7 @@ func _telecharger_et_appliquer(url: String, cible: Control):
 	var http = HTTPRequest.new()
 	add_child(http)
 	
-	http.request_completed.connect(func(result, code, headers, body):
+	http.request_completed.connect(func(_result, code, _headers, body):
 		if code == 200:
 			var img = Image.new()
 			var err = FAILED
@@ -390,3 +397,75 @@ func _appliquer_texture(cible: Control, texture: Texture2D):
 func charger_image_url(url: String, cible: Control):
 	if url == "" or url == null: return
 	_telecharger_et_appliquer(url, cible)
+
+# ==================== INVENTAIRE ====================
+
+func get_player_inventory(player_id: String, callback: Callable):
+	"""Récupère l'inventaire du joueur"""
+	faire_requete("GET", "/inventory/player/" + player_id, null, callback)
+
+func player_has_item(player_id: String, item_id: int, callback: Callable):
+	"""Vérifie si le joueur possède un item"""
+	faire_requete("GET", "/inventory/player/" + player_id + "/has/" + str(item_id), null, callback)
+
+func add_item_to_inventory(player_id: String, item_id: int, callback: Callable):
+	"""Ajoute un item à l'inventaire du joueur (achat)"""
+	faire_requete("POST", "/inventory?playerId=" + player_id + "&itemId=" + str(item_id), null, callback)
+
+func remove_item_from_inventory(player_id: String, item_id: int, callback: Callable):
+	"""Retire un item de l'inventaire du joueur"""
+	faire_requete("DELETE", "/inventory/player/" + player_id + "/item/" + str(item_id), null, callback)
+
+
+# ==================== POINTS ====================
+
+func deduct_points(player_id: String, amount: int, callback: Callable, current_total_points: int = -1):
+	"""Déduit des points du joueur.
+	Essaye plusieurs endpoints possibles; si aucun ne répond et qu'on connaît le total actuel,
+	fallback sur PUT /players/{id} avec totalPoints mis à jour.
+	"""
+	var candidates: PackedStringArray = [
+		"/players/" + player_id + "/deduct-points?amount=" + str(amount),
+		"/players/" + player_id + "/deductPoints?amount=" + str(amount),
+		"/players/" + player_id + "/deduct_points?amount=" + str(amount),
+		"/players/" + player_id + "/deduct?amount=" + str(amount),
+		"/players/" + player_id + "/points/deduct?amount=" + str(amount)
+	]
+
+	_deduct_points_try(player_id, amount, callback, current_total_points, candidates, 0)
+
+
+func _deduct_points_try(
+		player_id: String,
+		amount: int,
+		callback: Callable,
+		current_total_points: int,
+		candidates: PackedStringArray,
+		index: int
+	) -> void:
+	if not callback.is_valid():
+		return
+
+	if index >= candidates.size():
+		# Fallback: mise à jour directe du joueur si possible
+		if current_total_points >= 0:
+			var new_total: int = current_total_points - amount
+			if new_total < 0:
+				new_total = 0
+			mettre_a_jour_joueur(player_id, {"totalPoints": new_total}, func(s_ok: bool, rep: Variant):
+				if callback.is_valid():
+					callback.call(s_ok, rep)
+			)
+			return
+		callback.call(false, {"message": "Endpoint de déduction des points introuvable"})
+		return
+
+	var endpoint: String = candidates[index]
+	faire_requete("PUT", endpoint, null, func(succes: bool, rep: Variant):
+		if not callback.is_valid():
+			return
+		if succes:
+			callback.call(true, rep)
+		else:
+			_deduct_points_try(player_id, amount, callback, current_total_points, candidates, index + 1)
+	)
