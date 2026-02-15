@@ -2,13 +2,13 @@ enum FriendStatus { pending, accepted, blocked }
 
 class Friend {
   final String id; // userId de l'ami
-  final int friendshipId; // ID de la relation d'amitié côté API
+  final int friendshipId;
   final String username;
   final String? avatarUrl;
   final FriendStatus status;
   final bool isOnline;
   final bool
-  isSender; // true si c'est l'utilisateur courant qui a envoyé la demande
+  isSender; 
   final DateTime addedAt;
 
   Friend({
@@ -66,7 +66,6 @@ class Friend {
     );
   }
 
-  /// Parse générique depuis JSON
   factory Friend.fromJson(Map<String, dynamic> json) {
     final statusStr = (json['status']?.toString() ?? 'pending').toLowerCase();
     FriendStatus status;

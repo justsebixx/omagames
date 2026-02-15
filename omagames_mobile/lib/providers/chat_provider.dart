@@ -112,10 +112,10 @@ class ChatProvider extends ChangeNotifier {
   }
 
   Future<bool> sendMessage(String receiverId, String receiverName, String content) async {
-    debugPrint('📤 Tentative envoi message: userId=$_currentUserId, userName=$_currentUserName');
+    debugPrint('Tentative envoi message: userId=$_currentUserId, userName=$_currentUserName');
     
     if (content.trim().isEmpty || _currentUserId == null || _currentUserName == null) {
-      debugPrint('❌ Envoi annulé: contenu vide ou user non défini');
+      debugPrint('Envoi annulé: contenu vide ou user non défini');
       return false;
     }
 
@@ -140,13 +140,13 @@ class ChatProvider extends ChangeNotifier {
         await loadConversation(receiverId);
         await loadAllConversations();
         notifyListeners();
-        debugPrint('✅ Message envoyé et conversation rechargée');
+        debugPrint('Message envoyé et conversation rechargée');
         return true;
       }
-      debugPrint('❌ Échec serveur: ${response.message}');
+      debugPrint('Échec serveur: ${response.message}');
       return false;
     } catch (e) {
-      debugPrint('❌ Erreur envoi message: $e');
+      debugPrint('Erreur envoi message: $e');
       return false;
     }
   }

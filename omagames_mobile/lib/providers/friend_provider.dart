@@ -27,7 +27,6 @@ class FriendProvider extends ChangeNotifier {
     }
   }
 
-  /// Charge tous les amis et demandes depuis l'API
   Future<void> loadFriends() async {
     if (_currentUserId == null || _apiService == null) return;
 
@@ -36,7 +35,6 @@ class FriendProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Appels parallèles pour les amis acceptés, en attente (reçues) et envoyées
       final results = await Future.wait([
         _apiService!.getAcceptedFriendships(_currentUserId!),
         _apiService!.getPendingRequests(_currentUserId!),
@@ -47,7 +45,6 @@ class FriendProvider extends ChangeNotifier {
       final pendingResponse = results[1];
       final sentResponse = results[2];
 
-      // Parser les amis acceptés
       if (acceptedResponse.success && acceptedResponse.data != null) {
         final List<dynamic> acceptedData = acceptedResponse.data is List
             ? acceptedResponse.data
@@ -58,7 +55,6 @@ class FriendProvider extends ChangeNotifier {
         _friends = [];
       }
 
-      // Parser les demandes en attente (reçues + envoyées)
       final List<Friend> allPending = [];
 
       // 1. Demandes reçues
@@ -78,7 +74,6 @@ class FriendProvider extends ChangeNotifier {
             : [sentResponse.data];
 
         final sent = await _parseFriendships(sentData);
-        // Éviter les doublons (au cas où l'API renvoie la même amitié dans les deux listes)
         for (final s in sent) {
           if (!allPending.any((p) => p.friendshipId == s.friendshipId)) {
             allPending.add(s);
@@ -98,7 +93,6 @@ class FriendProvider extends ChangeNotifier {
     }
   }
 
-  /// Parse une liste de Friendship JSON et récupère les usernames
   Future<List<Friend>> _parseFriendships(List<dynamic> friendshipsData) async {
     final List<Friend> friends = [];
 
@@ -112,7 +106,6 @@ class FriendProvider extends ChangeNotifier {
           ? receiverId
           : requesterId;
 
-      // Récupérer le username de l'ami
       String friendUsername = 'Utilisateur';
       String? friendAvatarUrl;
 
@@ -131,7 +124,7 @@ class FriendProvider extends ChangeNotifier {
           }
         }
       } catch (_) {
-        // Fallback : garder le username par défaut
+        
       }
 
       friends.add(
@@ -147,7 +140,6 @@ class FriendProvider extends ChangeNotifier {
     return friends;
   }
 
-  /// Envoyer une demande d'amitié par UUID du receiver
   Future<bool> sendFriendRequest(String receiverUserId) async {
     if (_currentUserId == null || _apiService == null) return false;
 
@@ -182,7 +174,6 @@ class FriendProvider extends ChangeNotifier {
     }
   }
 
-  /// Ajouter un ami par username, email, userTag ou UUID
   Future<bool> addFriend(String input) async {
     if (_currentUserId == null || _apiService == null) {
       _error = 'Erreur: non connecté. Veuillez vous reconnecter.';
@@ -207,7 +198,6 @@ class FriendProvider extends ChangeNotifier {
     try {
       String? receiverUserId;
 
-      // Stratégie 1 : Si l'input ressemble à un UUID, l'utiliser directement
       final uuidRegex = RegExp(
         r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
       );
@@ -215,7 +205,6 @@ class FriendProvider extends ChangeNotifier {
         receiverUserId = searchInput;
       }
 
-      // Stratégie 2 : Recherche par username via players
       if (receiverUserId == null) {
         final playerResponse = await _apiService!.getPlayerByUsername(
           searchInput,
@@ -245,7 +234,6 @@ class FriendProvider extends ChangeNotifier {
         }
       }
 
-      // Stratégie 4 : Recherche par email via utilisateurs
       if (receiverUserId == null && searchInput.contains('@')) {
         final emailResponse = await _apiService!.getUserByEmail(searchInput);
         if (emailResponse.success && emailResponse.data != null) {
@@ -314,7 +302,6 @@ class FriendProvider extends ChangeNotifier {
   Future<void> acceptFriend(String friendId) async {
     if (_apiService == null) return;
 
-    // Trouver la demande par le friendId (userId de l'ami)
     final friend = _pendingFriends.firstWhere(
       (f) => f.id == friendId,
       orElse: () => Friend(
@@ -345,7 +332,6 @@ class FriendProvider extends ChangeNotifier {
   Future<void> removeFriend(String friendId) async {
     if (_apiService == null) return;
 
-    // Chercher dans les amis et les demandes en attente
     Friend? friend;
     try {
       friend = _friends.firstWhere((f) => f.id == friendId);
