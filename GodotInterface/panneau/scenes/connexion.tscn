@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://bxfek42xvgtqt"]
+[gd_scene format=3 uid="uid://bxfek42xvgtqt"]
 
 [ext_resource type="Script" uid="uid://f75tyrmowou6" path="res://scripts/connexion.gd" id="1_y6500"]
 [ext_resource type="Texture2D" uid="uid://chpuqf3dwsooy" path="res://assets/fond1.jpg" id="2_e83lw"]
@@ -103,7 +103,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[node name="Control" type="Control"]
+[node name="Control" type="Control" unique_id=617191981]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -112,7 +112,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_y6500")
 
-[node name="Fond" type="TextureRect" parent="."]
+[node name="Fond" type="TextureRect" parent="." unique_id=1497125573]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -123,7 +123,7 @@ texture = ExtResource("2_e83lw")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="connexionFrame" type="Panel" parent="."]
+[node name="connexionFrame" type="Panel" parent="." unique_id=1028678686]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -135,7 +135,7 @@ offset_bottom = 552.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ua1h7")
 
-[node name="LabelConnexion" type="Label" parent="connexionFrame"]
+[node name="LabelConnexion" type="Label" parent="connexionFrame" unique_id=1951703946]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -149,7 +149,7 @@ theme_override_font_sizes/font_size = 25
 text = "CONNEXION"
 label_settings = SubResource("LabelSettings_u8h63")
 
-[node name="LabelAdresseMail" type="Label" parent="connexionFrame"]
+[node name="LabelAdresseMail" type="Label" parent="connexionFrame" unique_id=1305919930]
 layout_mode = 0
 offset_left = 68.0
 offset_top = 118.0
@@ -157,7 +157,7 @@ offset_right = 185.0
 offset_bottom = 141.0
 text = "Adresse email :"
 
-[node name="LabelAdresseMail2" type="Label" parent="connexionFrame"]
+[node name="LabelAdresseMail2" type="Label" parent="connexionFrame" unique_id=2022818351]
 layout_mode = 0
 offset_left = 68.0
 offset_top = 197.0
@@ -165,7 +165,7 @@ offset_right = 185.0
 offset_bottom = 220.0
 text = "Mot de passe :"
 
-[node name="ButtonSeConnecter" type="Button" parent="connexionFrame"]
+[node name="ButtonSeConnecter" type="Button" parent="connexionFrame" unique_id=1916006927]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -185,7 +185,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_b6sqd")
 theme_override_styles/focus = SubResource("StyleBoxFlat_e83lw")
 text = "Se connecter"
 
-[node name="ButtonInscription" type="Button" parent="connexionFrame"]
+[node name="ButtonInscription" type="Button" parent="connexionFrame" unique_id=1116384763]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -205,7 +205,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_py11h")
 theme_override_styles/focus = SubResource("StyleBoxFlat_qjffc")
 text = "S’inscrire"
 
-[node name="LabelOuQRcode" type="Label" parent="connexionFrame"]
+[node name="LabelOuQRcode" type="Label" parent="connexionFrame" unique_id=1179942945]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -218,7 +218,7 @@ grow_horizontal = 2
 theme_override_font_sizes/font_size = 25
 text = "OU"
 
-[node name="LineEditAdresseMail" type="LineEdit" parent="connexionFrame"]
+[node name="LineEditAdresseMail" type="LineEdit" parent="connexionFrame" unique_id=1792108075]
 layout_mode = 0
 offset_left = 60.0
 offset_top = 142.0
@@ -233,7 +233,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_y6500")
 placeholder_text = "exemple@exemple.com"
 caret_blink = true
 
-[node name="LineEditMotDePasse" type="LineEdit" parent="connexionFrame"]
+[node name="LineEditMotDePasse" type="LineEdit" parent="connexionFrame" unique_id=1922695078]
 layout_mode = 0
 offset_left = 60.0
 offset_top = 221.0
@@ -247,14 +247,14 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_u8h63")
 placeholder_text = "MotDePasse"
 caret_blink = true
 
-[node name="LabelErreur" type="Label" parent="connexionFrame"]
+[node name="LabelErreur" type="Label" parent="connexionFrame" unique_id=734774879]
 layout_mode = 0
 offset_left = 398.0
 offset_top = 293.0
 offset_right = 666.0
 offset_bottom = 316.0
 
-[node name="QRCodeTexture" type="TextureRect" parent="connexionFrame"]
+[node name="QRCodeTexture" type="TextureRect" parent="connexionFrame" unique_id=1914344265]
 layout_mode = 0
 offset_left = 460.0
 offset_top = 60.0
@@ -263,17 +263,7 @@ offset_bottom = 240.0
 expand_mode = 1
 stretch_mode = 5
 
-[node name="LabelQRStatus" type="Label" parent="connexionFrame"]
-layout_mode = 0
-offset_left = 430.0
-offset_top = 248.0
-offset_right = 670.0
-offset_bottom = 280.0
-horizontal_alignment = 1
-text = "Scannez avec l'app mobile"
-autowrap_mode = 2
-
-[node name="Logo2" type="Sprite2D" parent="."]
+[node name="Logo2" type="Sprite2D" parent="." unique_id=784865662]
 position = Vector2(564, 96.5)
 scale = Vector2(0.2304688, 0.21777342)
 texture = ExtResource("3_qjffc")

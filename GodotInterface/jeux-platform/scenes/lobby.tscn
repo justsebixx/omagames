@@ -163,6 +163,8 @@ text = "Joueurs dans la room:"
 [node name="PlayersList" type="VBoxContainer" parent="MultiplayerMenu"]
 layout_mode = 2
 
+
+
 [node name="BackButton" type="Button" parent="MultiplayerMenu"]
 layout_mode = 2
 text = "Retour"
@@ -250,6 +252,45 @@ horizontal_alignment = 2
 layout_mode = 2
 text = "Retour"
 
+[node name="ChatPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -210.0
+offset_right = 410.0
+offset_bottom = -10.0
+grow_vertical = 0
+
+[node name="ChatVBox" type="VBoxContainer" parent="ChatPanel"]
+layout_mode = 2
+
+[node name="ChatLabel" type="Label" parent="ChatPanel/ChatVBox"]
+layout_mode = 2
+text = "Chat:"
+theme_override_font_sizes/font_size = 14
+
+[node name="ChatLog" type="RichTextLabel" parent="ChatPanel/ChatVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+scroll_following = true
+text = ""
+
+[node name="ChatInputContainer" type="HBoxContainer" parent="ChatPanel/ChatVBox"]
+layout_mode = 2
+
+[node name="ChatInput" type="LineEdit" parent="ChatPanel/ChatVBox/ChatInputContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Appuyez sur T pour écrire..."
+
+[node name="SendButton" type="Button" parent="ChatPanel/ChatVBox/ChatInputContainer"]
+layout_mode = 2
+text = "Envoyer"
+
 [connection signal="pressed" from="MainMenu/SoloButton" to="." method="_on_solo_button_pressed"]
 [connection signal="pressed" from="MainMenu/TutorialButton" to="." method="_on_tutorial_button_pressed"]
 [connection signal="pressed" from="MainMenu/MultiplayerButton" to="." method="_on_multiplayer_button_pressed"]
@@ -264,3 +305,5 @@ text = "Retour"
 [connection signal="value_changed" from="SettingsMenu/MusicContainer/MusicSlider" to="." method="_on_music_slider_changed"]
 [connection signal="value_changed" from="SettingsMenu/SFXContainer/SFXSlider" to="." method="_on_sfx_slider_changed"]
 [connection signal="pressed" from="SettingsMenu/BackButton" to="." method="_on_back_to_main_pressed"]
+[connection signal="pressed" from="ChatPanel/ChatVBox/ChatInputContainer/SendButton" to="." method="_on_send_chat_pressed"]
+[connection signal="text_submitted" from="ChatPanel/ChatVBox/ChatInputContainer/ChatInput" to="." method="_on_chat_input_submitted"]
