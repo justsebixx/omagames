@@ -1,12 +1,12 @@
-const { getAllUtilisateurs, createUtilisateur, getUtilisateurById, adminLogin } = require('../services/apiService');
+const { getAllUtilisateurs, createUtilisateur, getUtilisateurById, getUtilisateurByEmail, adminLogin } = require('../services/apiService');
 const { AppError } = require('../middlewares/errorHandler');
 const { sendVerificationCode } = require('../services/emailService');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 
 const verificationCodes = new Map();
+const qrSessions = new Map();
 
-// Nettoyer les codes expirés toutes les 5 minutes
 setInterval(() => {
     const now = Date.now();
     for (const [email, data] of verificationCodes.entries()) {
@@ -14,9 +14,13 @@ setInterval(() => {
             verificationCodes.delete(email);
         }
     }
+    for (const [sessionId, data] of qrSessions.entries()) {
+        if (now > data.expiresAt) {
+            qrSessions.delete(sessionId);
+        }
+    }
 }, 5 * 60 * 1000);
 
-// Générer un code à 6 chiffres sécurisé
 const generateCode = () => {
     const randomBytes = crypto.randomInt(100000, 1000000);
     return randomBytes.toString();
@@ -26,7 +30,6 @@ const register = async (req, res, next) => {
     try {
         const { username, email, password } = req.body;
 
-        // Vérifier si l'utilisateur existe déjà
         const response = await getAllUtilisateurs();
         const allUsers = response.data || response;
         const existingUser = allUsers.find(u => u.email === email || u.username === username);
@@ -63,7 +66,7 @@ const register = async (req, res, next) => {
 const requestLoginCode = async (req, res, next) => {
     try {
         const { email, password } = req.body;
-        
+
         console.log('Tentative de connexion:', { email, passwordLength: password?.length });
 
         let user;
@@ -133,19 +136,16 @@ const verifyLoginCode = async (req, res, next) => {
             throw new AppError('Code expiré ou invalide', 401);
         }
 
-        // Vérifier l'expiration
         if (Date.now() > storedData.expiresAt) {
             verificationCodes.delete(email);
             throw new AppError('Code expiré', 401);
         }
 
-        // Limiter les tentatives
         if (storedData.attempts >= 3) {
             verificationCodes.delete(email);
             throw new AppError('Trop de tentatives. Veuillez redemander un code', 429);
         }
 
-        // Vérifier le code
         if (storedData.code !== code) {
             storedData.attempts += 1;
             throw new AppError('Code incorrect', 401);
@@ -231,10 +231,149 @@ const verifyToken = async (req, res, next) => {
     }
 };
 
+// ==================== QR CODE LOGIN ====================
+
+const generateQRSession = async (req, res, next) => {
+    try {
+        const QRCode = require('qrcode');
+        const sessionId = crypto.randomUUID();
+        const secret = crypto.randomBytes(12).toString('hex');
+        const expiresAt = Date.now() + 5 * 60 * 1000;
+
+        qrSessions.set(sessionId, {
+            secret,
+            status: 'pending',
+            expiresAt,
+            user: null,
+            token: null
+        });
+
+        const qrData = JSON.stringify({
+            s: sessionId,
+            k: secret,
+            h: process.env.BACK_URL || 'http://87.106.90.220:5000'
+        });
+
+        // Générer le QR code en base64 PNG
+        const qrImageBase64 = await QRCode.toDataURL(qrData, {
+            width: 256,
+            margin: 2,
+            color: { dark: '#000000', light: '#ffffff' }
+        });
+
+        res.json({ success: true, sessionId, qrData, qrImage: qrImageBase64, expiresIn: 300 });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const checkQRStatus = async (req, res, next) => {
+    try {
+        const { sessionId } = req.params;
+        const session = qrSessions.get(sessionId);
+
+        if (!session) {
+            return res.json({ success: true, status: 'expired' });
+        }
+
+        if (Date.now() > session.expiresAt) {
+            qrSessions.delete(sessionId);
+            return res.json({ success: true, status: 'expired' });
+        }
+
+        if (session.status === 'approved') {
+            const { token, user } = session;
+            qrSessions.delete(sessionId);
+            return res.json({ success: true, status: 'approved', token, user });
+        }
+
+        res.json({ success: true, status: 'pending' });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const approveQRLogin = async (req, res, next) => {
+    try {
+        const { sessionId, secret } = req.body;
+        const authHeader = req.headers.authorization;
+
+        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+            throw new AppError('Token mobile requis', 401);
+        }
+
+        const mobileToken = authHeader.split(' ')[1];
+
+        const session = qrSessions.get(sessionId);
+        if (!session) {
+            throw new AppError('Session QR expirée ou invalide', 404);
+        }
+
+        if (Date.now() > session.expiresAt) {
+            qrSessions.delete(sessionId);
+            throw new AppError('Session QR expirée', 410);
+        }
+
+        if (session.secret !== secret) {
+            throw new AppError('Secret QR invalide', 403);
+        }
+
+        if (session.status !== 'pending') {
+            throw new AppError('Session QR déjà utilisée', 409);
+        }
+
+        // Décoder le payload du token mobile (émis par Spring Boot)
+        // Le JWT contient: userId, email, firstName, lastName, sub
+        let decoded;
+        try {
+            const payload = mobileToken.split('.')[1];
+            decoded = JSON.parse(Buffer.from(payload, 'base64').toString());
+        } catch (e) {
+            throw new AppError('Token mobile invalide', 401);
+        }
+
+        // Vérifier que le token n'est pas expiré
+        if (decoded.exp && decoded.exp * 1000 < Date.now()) {
+            throw new AppError('Token mobile expiré', 401);
+        }
+
+        const userId = decoded.userId || decoded.sub;
+        if (!userId) {
+            throw new AppError('Token mobile invalide (pas d\'identifiant)', 401);
+        }
+
+        // Construire l'objet user à partir du payload JWT
+        const user = {
+            userId: userId,
+            email: decoded.email,
+            firstName: decoded.firstName,
+            lastName: decoded.lastName
+        };
+
+        // Générer un token web pour Godot
+        const webToken = jwt.sign(
+            { id: userId, email: decoded.email },
+            process.env.JWT_SECRET,
+            { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
+        );
+
+        session.status = 'approved';
+        session.token = webToken;
+        session.user = user;
+
+        res.json({ success: true, message: 'Connexion approuvée' });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     register,
     login,
     requestLoginCode,
     verifyLoginCode,
-    verifyToken
+    verifyToken,
+    generateQRSession,
+    checkQRStatus,
+    approveQRLogin
 };

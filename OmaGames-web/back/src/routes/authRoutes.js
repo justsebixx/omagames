@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { register, login, requestLoginCode, verifyLoginCode, verifyToken } = require('../controllers/authController');
+const { register, login, requestLoginCode, verifyLoginCode, verifyToken, generateQRSession, checkQRStatus, approveQRLogin } = require('../controllers/authController');
 const { validateRequired } = require('../middlewares/validator');
 const { asyncHandler } = require('../middlewares/errorHandler');
 const authMiddleware = require('../middlewares/authMiddleware');
@@ -37,5 +37,10 @@ router.post(
 
 // Vérifier si connecté
 router.get('/verify', authMiddleware, asyncHandler(verifyToken));
+
+// --- QR Code Login ---
+router.post('/qr/generate', asyncHandler(generateQRSession));
+router.get('/qr/status/:sessionId', asyncHandler(checkQRStatus));
+router.post('/qr/approve', validateRequired(['sessionId', 'secret']), asyncHandler(approveQRLogin));
 
 module.exports = router;

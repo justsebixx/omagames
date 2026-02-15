@@ -21,6 +21,8 @@ extends Control
 @onready var start_button: Button = $MultiplayerMenu/StartButton
 @onready var status_label: Label = $MultiplayerMenu/StatusLabel
 @onready var players_list: VBoxContainer = $MultiplayerMenu/PlayersList
+@onready var chat_overlay = $ChatOverlay
+
 
 # Sliders paramètres
 @onready var master_slider: HSlider = $SettingsMenu/MasterContainer/MasterSlider
@@ -31,10 +33,10 @@ extends Control
 @onready var sfx_value: Label = $SettingsMenu/SFXContainer/SFXValue
 
 var is_ready: bool = false
-var is_host: bool = false  # True si c'est le créateur de la room
+var is_host: bool = false # True si c'est le créateur de la room
 var ready_count: int = 0
-var players_in_room: Array = []  # Stocker les joueurs localement
-var game_starting: bool = false  # Empêche le lancement multiple
+var players_in_room: Array = [] # Stocker les joueurs localement
+var game_starting: bool = false # Empêche le lancement multiple
 
 func _ready():
 	# Connecter les signaux Lobby ENet
@@ -46,6 +48,7 @@ func _ready():
 	Lobby.player_ready.connect(_on_player_ready)
 	Lobby.players_list.connect(_on_players_list)
 	Lobby.game_starting.connect(_on_game_starting)
+
 	
 	# Connecter le signal de chargement des skins
 	SkinManager.skins_loaded.connect(_on_skins_loaded)
@@ -68,11 +71,15 @@ func _show_main_menu():
 	main_menu.visible = true
 	multiplayer_menu.visible = false
 	settings_menu.visible = false
+	chat_overlay.visible = false
+
 
 func _show_multiplayer_menu():
 	main_menu.visible = false
 	multiplayer_menu.visible = true
 	settings_menu.visible = false
+	chat_overlay.visible = true
+
 	ready_button.visible = false
 	start_button.visible = false
 	status_label.text = "Entrez un nom et un ID de room"
@@ -81,6 +88,7 @@ func _show_settings_menu():
 	main_menu.visible = false
 	multiplayer_menu.visible = false
 	settings_menu.visible = true
+	chat_overlay.visible = false
 	_init_audio_settings()
 
 # ==================== BOUTONS MENU PRINCIPAL ====================
@@ -232,11 +240,10 @@ func _update_skin_buttons():
 	
 	for i in range(min(buttons.size(), accessible_skins.size())):
 		var button = buttons[i]
-		if button is Button:
-			if accessible_skins[i]["id"] == SkinManager.selected_skin_id:
-				button.modulate = Color(1.0, 1.0, 0.7)  # Jaune pâle pour le sélectionné
-			else:
-				button.modulate = Color(1.0, 1.0, 1.0)  # Blanc pour les autres
+		if skins[i]["id"] == SkinManager.selected_skin_id:
+			button.modulate = Color(1.0, 1.0, 0.7) # Jaune pâle pour le sélectionné
+		else:
+			button.modulate = Color(1.0, 1.0, 1.0) # Blanc pour les autres
 
 
 func _update_skin_preview():
@@ -253,7 +260,7 @@ func _update_skin_preview():
 		# Créer une AtlasTexture pour n'afficher qu'une seule frame (idle, première frame)
 		var atlas = AtlasTexture.new()
 		atlas.atlas = full_texture
-		atlas.region = Rect2(0, 0, 32, 32)  # Première frame du knight (32x32 pixels)
+		atlas.region = Rect2(0, 0, 32, 32) # Première frame du knight (32x32 pixels)
 		skin_preview.texture = atlas
 
 # ==================== MULTIJOUEUR ====================

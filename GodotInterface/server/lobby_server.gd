@@ -178,6 +178,24 @@ func _server_start_game():
 			for peer_id in rooms[room_id]["players"]:
 				_notify_client.rpc_id(peer_id, "game_starting", {})
 
+# ==================== CHAT ====================
+
+@rpc("any_peer", "reliable")
+func _server_send_chat_message(message: String):
+	var sender_id = multiplayer.get_remote_sender_id()
+	if not player_rooms.has(sender_id):
+		return
+	var room_id = player_rooms[sender_id]
+	if not rooms.has(room_id):
+		return
+	var sender_name = players.get(sender_id, {}).get("name", "?")
+	print("[Server] Chat de ", sender_name, ": ", message)
+	for peer_id in rooms[room_id]["players"]:
+		_notify_client.rpc_id(peer_id, "chat_message", {
+			"sender": sender_name,
+			"message": message
+		})
+
 # ==================== RELAY RPCs ====================
 # Le serveur reçoit les données et les RENVOIE manuellement aux autres joueurs
 # de la même room. Godot server_relay ne suffit pas quand on utilise rpc_id(1, ...).

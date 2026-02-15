@@ -25,6 +25,7 @@ signal player_left(player_name)
 signal player_ready(player_name, ready_status)
 signal players_list(players_array)
 signal game_starting(game_data)
+signal chat_message_received(sender_name, message)
 
 # Dictionnaire des joueurs : peer_id -> {name, score, skin_id, ready, ...}
 var players: Dictionary = {}
@@ -129,6 +130,14 @@ func start_game():
 		_server_start_game.rpc_id(1)
 		print("[Lobby] Démarrage partie...")
 
+func send_chat_message(message: String):
+	"""Envoie un message chat aux joueurs de la room"""
+	if message.strip_edges().is_empty():
+		return
+	if is_ws_connected():
+		_server_send_chat_message.rpc_id(1, message)
+		print("[Lobby] Chat envoyé: ", message)
+
 # ==================== SIGNAUX MULTIPLAYER ====================
 
 func _on_player_connected(id: int):
@@ -232,6 +241,10 @@ func _server_set_ready(ready_status: bool):
 func _server_start_game():
 	pass # Implémenté côté serveur
 
+@rpc("any_peer", "reliable")
+func _server_send_chat_message(message: String):
+	pass # Implémenté côté serveur
+
 # ==================== RELAY RPCs ====================
 
 @rpc("any_peer", "unreliable")
@@ -270,6 +283,9 @@ func _notify_client(event_type: String, data: Variant):
 			print("[Lobby] Room rejointe")
 		"game_starting":
 			game_starting.emit(data if typeof(data) == TYPE_DICTIONARY else {})
+		"chat_message":
+			if typeof(data) == TYPE_DICTIONARY:
+				chat_message_received.emit(data.get("sender", "?"), data.get("message", ""))
 		_:
 			print("[Lobby] Event non géré: ", event_type)
 

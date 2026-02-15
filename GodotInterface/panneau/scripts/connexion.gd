@@ -3,6 +3,7 @@ extends Control
 
 const INSCRIPTION1_SCENE := "res://scenes/inscription-page1.tscn"
 const HOME_SCENE := "res://scenes/home.tscn"
+const QR_BACKEND_URL := "http://87.106.90.220:5000/api"
 
 const ERR_COLOR := Color(1, 0.25, 0.25)
 const ERR_WIDTH := 2
@@ -14,8 +15,12 @@ const STATES: PackedStringArray = ["normal", "hover", "focus"]
 @onready var input_email: LineEdit = $connexionFrame/LineEditAdresseMail
 @onready var input_password: LineEdit = $connexionFrame/LineEditMotDePasse
 @onready var lbl_err: Label = $connexionFrame/LabelErreur
+@onready var qr_texture: TextureRect = $connexionFrame/QRCodeTexture
+@onready var qr_status_label: Label = $connexionFrame/LabelQRStatus
 
 var _orig: Dictionary = {}
+var _qr_session_id: String = ""
+var _qr_poll_timer: Timer = null
 
 
 func _ready() -> void:
@@ -37,6 +42,9 @@ func _ready() -> void:
 
 	if lbl_err:
 		lbl_err.visible = false
+
+	# Démarrer la génération du QR code
+	_generate_qr_session()
 
 
 func _on_inscription_pressed() -> void:
@@ -192,3 +200,151 @@ func afficher_succes(message: String) -> void:
 		lbl_err.text = message
 		lbl_err.add_theme_color_override("font_color", Color(0.4, 1, 0.4))
 		lbl_err.visible = true
+
+
+# ==================== QR CODE LOGIN ====================
+
+func _generate_qr_session() -> void:
+	if qr_status_label:
+		qr_status_label.text = "Chargement du QR code..."
+
+	var http := HTTPRequest.new()
+	add_child(http)
+	http.request_completed.connect(_on_qr_generate_response.bind(http))
+	http.request(
+		QR_BACKEND_URL + "/auth/qr/generate",
+		["Content-Type: application/json"],
+		HTTPClient.METHOD_POST,
+		"{}"
+	)
+
+
+func _on_qr_generate_response(_result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray, http: HTTPRequest) -> void:
+	http.queue_free()
+
+	if response_code != 200:
+		if qr_status_label:
+			qr_status_label.text = "Erreur de connexion au serveur"
+		# Réessayer après 5s
+		await get_tree().create_timer(5.0).timeout
+		_generate_qr_session()
+		return
+
+	var json := JSON.new()
+	if json.parse(body.get_string_from_utf8()) != OK:
+		return
+
+	var data: Dictionary = json.data
+	if not data.get("success", false):
+		return
+
+	_qr_session_id = data.get("sessionId", "")
+	var qr_image_b64: String = data.get("qrImage", "")
+
+	if qr_image_b64.is_empty():
+		return
+
+	# Décoder l'image base64 du serveur (format: data:image/png;base64,...)
+	var base64_data: String = qr_image_b64
+	if base64_data.find(",") != -1:
+		base64_data = base64_data.substr(base64_data.find(",") + 1)
+
+	var raw_bytes: PackedByteArray = Marshalls.base64_to_raw(base64_data)
+	var img: Image = Image.new()
+	var err: int = img.load_png_from_buffer(raw_bytes)
+	if err == OK and qr_texture:
+		qr_texture.texture = ImageTexture.create_from_image(img)
+
+	if qr_status_label:
+		qr_status_label.text = "Scannez avec l'app mobile"
+
+	# Démarrer le polling
+	_start_qr_polling()
+
+
+func _start_qr_polling() -> void:
+	# Arrêter le timer précédent
+	if _qr_poll_timer and is_instance_valid(_qr_poll_timer):
+		_qr_poll_timer.stop()
+		_qr_poll_timer.queue_free()
+
+	_qr_poll_timer = Timer.new()
+	_qr_poll_timer.wait_time = 2.0
+	_qr_poll_timer.autostart = true
+	_qr_poll_timer.timeout.connect(_poll_qr_status)
+	add_child(_qr_poll_timer)
+
+
+func _poll_qr_status() -> void:
+	if _qr_session_id.is_empty():
+		return
+
+	var http := HTTPRequest.new()
+	add_child(http)
+	http.request_completed.connect(_on_qr_status_response.bind(http))
+	http.request(
+		QR_BACKEND_URL + "/auth/qr/status/" + _qr_session_id,
+		[],
+		HTTPClient.METHOD_GET
+	)
+
+
+func _on_qr_status_response(_result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray, http: HTTPRequest) -> void:
+	http.queue_free()
+
+	if response_code != 200:
+		return
+
+	var json := JSON.new()
+	if json.parse(body.get_string_from_utf8()) != OK:
+		return
+
+	var data: Dictionary = json.data
+	var status: String = data.get("status", "")
+
+	match status:
+		"approved":
+			_stop_qr_polling()
+			_on_qr_approved(data)
+		"expired":
+			_stop_qr_polling()
+			_generate_qr_session() # Regénérer
+		"pending":
+			pass # Continuer le polling
+
+
+func _on_qr_approved(data: Dictionary) -> void:
+	var token: String = data.get("token", "")
+	var user: Dictionary = data.get("user", {})
+
+	if token.is_empty():
+		afficher_erreur("Erreur: token manquant")
+		return
+
+	# Stocker les données utilisateur
+	Global.auth_token = token
+	Global.user_id = str(user.get("userId", ""))
+	Global.user_email = user.get("email", "")
+	Global.first_name = user.get("firstName", "")
+	Global.last_name = user.get("lastName", "")
+	Global.username = (
+		Global.first_name if Global.first_name != "" else Global.user_email.split("@")[0]
+	)
+
+	ApiClient.utilisateur_actuel = user
+	ApiClient.set_auth_token(Global.auth_token)
+
+	if qr_status_label:
+		qr_status_label.add_theme_color_override("font_color", Color(0.4, 1, 0.4))
+		qr_status_label.text = "Connecté ! Bienvenue " + Global.username
+
+	afficher_succes("Connecté via QR ! Bienvenue " + Global.username)
+	await get_tree().create_timer(1.0).timeout
+	get_tree().change_scene_to_file(HOME_SCENE)
+
+
+func _stop_qr_polling() -> void:
+	if _qr_poll_timer and is_instance_valid(_qr_poll_timer):
+		_qr_poll_timer.stop()
+		_qr_poll_timer.queue_free()
+		_qr_poll_timer = null

@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://byygkqur1fu87"]
+[gd_scene load_steps=4 format=3 uid="uid://byygkqur1fu87"]
 
 [ext_resource type="Script" uid="uid://b3b0wpj5itomt" path="res://scripts/lobby.gd" id="1_lobby"]
 [ext_resource type="Texture2D" uid="uid://m543wm3op7un" path="res://assets/fondplatform.png" id="2_5gu6x"]
+[ext_resource type="PackedScene" path="res://scenes/chat_overlay.tscn" id="3_chat"]
 
 [node name="Lobby" type="Control"]
 layout_mode = 3
@@ -163,6 +164,8 @@ text = "Joueurs dans la room:"
 [node name="PlayersList" type="VBoxContainer" parent="MultiplayerMenu"]
 layout_mode = 2
 
+
+
 [node name="BackButton" type="Button" parent="MultiplayerMenu"]
 layout_mode = 2
 text = "Retour"
@@ -249,6 +252,9 @@ horizontal_alignment = 2
 [node name="BackButton" type="Button" parent="SettingsMenu"]
 layout_mode = 2
 text = "Retour"
+
+[node name="ChatOverlay" parent="." instance=ExtResource("3_chat")]
+visible = false
 
 [connection signal="pressed" from="MainMenu/SoloButton" to="." method="_on_solo_button_pressed"]
 [connection signal="pressed" from="MainMenu/TutorialButton" to="." method="_on_tutorial_button_pressed"]
