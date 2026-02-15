@@ -5,11 +5,15 @@ var refresh_timer: Timer
 var heartbeat_timer: Timer
 var joueurs_dans_room = []
 var is_ready = false
+var enet_connected = false
 
 func _ready():
 	redis_client = get_node("/root/RedisClient")
 	creer_interface()
 	charger_joueurs()
+	
+	# Se connecter au serveur ENet pour le chat et le multiplayer
+	_connect_to_enet()
 	
 	refresh_timer = Timer.new()
 	refresh_timer.wait_time = 1.5
@@ -28,6 +32,41 @@ func _exit_tree():
 		refresh_timer.stop()
 	if heartbeat_timer:
 		heartbeat_timer.stop()
+	# Déconnexion ENet
+	if enet_connected and has_node("/root/Lobby"):
+		Lobby.leave_enet_room()
+		Lobby.disconnect_from_game()
+
+func _connect_to_enet():
+	"""Se connecte au serveur ENet pour le chat et le multiplayer"""
+	if not has_node("/root/Lobby"):
+		print("[SalleAttente] Erreur: Lobby autoload introuvable")
+		return
+	
+	Lobby.set_player_name(Global.username if Global.username != "" else "Joueur")
+	print("[SalleAttente] Connexion au serveur ENet...")
+	
+	var result = Lobby.join_game()
+	if result == OK:
+		# Attendre la confirmation de connexion
+		await Lobby.connection_succeeded
+		print("[SalleAttente] Connecté au serveur ENet!")
+		enet_connected = true
+		
+		# Enregistrer le joueur sur le serveur
+		Lobby.register_on_server(Global.username)
+		
+		# Rejoindre la room ENet
+		await get_tree().create_timer(0.3).timeout
+		if Global.is_host:
+			print("[SalleAttente] Création room ENet: ", Global.current_room_id)
+			Lobby.create_enet_room(Global.current_room_id, "snake")
+		else:
+			print("[SalleAttente] Rejoindre room ENet: ", Global.current_room_id)
+			Lobby.join_enet_room(Global.current_room_id)
+	else:
+		print("[SalleAttente] Erreur connexion ENet: ", result)
+		enet_connected = false
 
 func creer_interface():
 	var fond = ColorRect.new()
@@ -326,42 +365,8 @@ func afficher_message(msg: String):
 		label_statut.text = msg
 
 func lancer_partie():
-	# Configurer le nom du joueur pour ENet
-	if has_node("/root/Lobby"):
-		Lobby.set_player_name(Global.username if Global.username != "" else "Joueur")
-		
-		afficher_message("Connexion au serveur...")
-		
-		# Se connecter au serveur ENet
-		var result = Lobby.join_game()
-		
-		if result == OK:
-			# Attendre la confirmation de connexion
-			await Lobby.connection_succeeded
-			afficher_message("Connecté! Rejoindre la room...")
-			
-			# Enregistrer le joueur sur le serveur
-			Lobby.register_on_server(Global.username)
-			
-			# Créer ou rejoindre la room ENet basée sur Global.current_room_id
-			await get_tree().create_timer(0.3).timeout
-			
-			if Global.is_host:
-				Lobby.create_enet_room(Global.current_room_id, "snake")
-			else:
-				Lobby.join_enet_room(Global.current_room_id)
-			
-			await get_tree().create_timer(0.5).timeout
-			afficher_message("Lancement de la partie...")
-			
-			Global.mode_jeu = "en_ligne"
-			Global.game_mode = "en_ligne"
-			get_tree().change_scene_to_file("res://scenes/game.tscn")
-		else:
-			afficher_message("Erreur: Impossible de se connecter au serveur")
-			print("[SalleAttente] Erreur connexion ENet: ", result)
-	else:
-		# Fallback si Lobby n'existe pas (ne devrait pas arriver)
-		Global.mode_jeu = "en_ligne"
-		Global.game_mode = "en_ligne"
-		get_tree().change_scene_to_file("res://scenes/game.tscn")
+	# La connexion ENet est déjà établie, on lance directement le jeu
+	afficher_message("Lancement de la partie...")
+	Global.mode_jeu = "en_ligne"
+	Global.game_mode = "en_ligne"
+	get_tree().change_scene_to_file("res://scenes/game.tscn")
