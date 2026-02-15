@@ -298,14 +298,29 @@ func _on_player_loaded(succes: bool, data: Variant):
 		var player_data: Dictionary = d.get("data", d) as Dictionary
 		var points_raw: Variant = 0
 		if player_data.has("pTotalPoints"):
-			points_raw = player_data.get("pTotalPoints", 0)
+			var v = player_data.get("pTotalPoints")
+			if v != null: points_raw = v
 		elif player_data.has("totalPoints"):
-			points_raw = player_data.get("totalPoints", 0)
+			var v = player_data.get("totalPoints")
+			if v != null: points_raw = v
 		elif player_data.has("p_total_points"):
-			points_raw = player_data.get("p_total_points", 0)
+			var v = player_data.get("p_total_points")
+			if v != null: points_raw = v
 		elif player_data.has("pTotal_points"):
-			points_raw = player_data.get("pTotal_points", 0)
+			var v = player_data.get("pTotal_points")
+			if v != null: points_raw = v
+		
 		total_points = int(points_raw)
+		
+		# Fallback: total_score handling
+		var score_raw: Variant = 0
+		if player_data.has("totalScore"):
+			var v = player_data.get("totalScore")
+			if v != null: score_raw = v
+		elif player_data.has("p_total_score"):
+			var v = player_data.get("p_total_score")
+			if v != null: score_raw = v
+		# ... (logic for score if needed later)
 		
 		if label_total_points:
 			label_total_points.text = "Points disponibles: " + str(total_points)

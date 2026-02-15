@@ -19,7 +19,7 @@ import java.time.LocalDate;
 public class PlayerInventory {
 
     @Id
-    @Column(name = "pi_player_id", length = 25)
+    @Column(name = "pi_player_id", length = 36)
     private String playerId;
 
     @Id

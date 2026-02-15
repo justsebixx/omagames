@@ -115,6 +115,22 @@ public class PlayerEntityController {
         }
     }
 
+    @PutMapping("/{playerId}/deduct-points")
+    public ResponseEntity<ApiResponse<PlayerEntity>> deductPoints(
+            @PathVariable UUID playerId,
+            @RequestParam int amount) {
+        try {
+            PlayerEntity updated = playerEntityService.deductPoints(playerId, amount);
+            return ResponseEntity.ok(ApiResponse.success("Points déduits", updated));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.error(e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ApiResponse.error(e.getMessage()));
+        }
+    }
+
     @DeleteMapping("/{playerId}")
     public ResponseEntity<ApiResponse<Void>> deletePlayer(@PathVariable UUID playerId) {
         try {
