@@ -21,12 +21,8 @@ extends Control
 @onready var start_button: Button = $MultiplayerMenu/StartButton
 @onready var status_label: Label = $MultiplayerMenu/StatusLabel
 @onready var players_list: VBoxContainer = $MultiplayerMenu/PlayersList
+@onready var chat_overlay = $ChatOverlay
 
-# Éléments du chat
-@onready var chat_panel: PanelContainer = $ChatPanel
-@onready var chat_log: RichTextLabel = $ChatPanel/ChatVBox/ChatLog
-@onready var chat_input: LineEdit = $ChatPanel/ChatVBox/ChatInputContainer/ChatInput
-@onready var send_button: Button = $ChatPanel/ChatVBox/ChatInputContainer/SendButton
 
 # Sliders paramètres
 @onready var master_slider: HSlider = $SettingsMenu/MasterContainer/MasterSlider
@@ -52,7 +48,7 @@ func _ready():
 	Lobby.player_ready.connect(_on_player_ready)
 	Lobby.players_list.connect(_on_players_list)
 	Lobby.game_starting.connect(_on_game_starting)
-	Lobby.chat_message_received.connect(_on_chat_message_received)
+
 	
 	# Afficher le menu principal au démarrage
 	_show_main_menu()
@@ -69,13 +65,15 @@ func _show_main_menu():
 	main_menu.visible = true
 	multiplayer_menu.visible = false
 	settings_menu.visible = false
-	chat_panel.visible = false
+	chat_overlay.visible = false
+
 
 func _show_multiplayer_menu():
 	main_menu.visible = false
 	multiplayer_menu.visible = true
 	settings_menu.visible = false
-	chat_panel.visible = true
+	chat_overlay.visible = true
+
 	ready_button.visible = false
 	start_button.visible = false
 	status_label.text = "Entrez un nom et un ID de room"
@@ -84,6 +82,7 @@ func _show_settings_menu():
 	main_menu.visible = false
 	multiplayer_menu.visible = false
 	settings_menu.visible = true
+	chat_overlay.visible = false
 	_init_audio_settings()
 
 # ==================== BOUTONS MENU PRINCIPAL ====================
@@ -456,38 +455,3 @@ func _on_start_button_pressed():
 		game_starting = true
 		status_label.text = "Lancement forcé par l'hôte..."
 		_lancer_partie()
-
-# ==================== CHAT ====================
-
-func _unhandled_input(event: InputEvent):
-	# Touche T pour ouvrir le chat (seulement si le menu multijoueur est visible)
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_T or event.physical_keycode == KEY_T:
-			if multiplayer_menu.visible and not chat_input.has_focus():
-				chat_input.grab_focus()
-				get_viewport().set_input_as_handled()
-		if event.keycode == KEY_ESCAPE:
-			if chat_input.has_focus():
-				chat_input.release_focus()
-				get_viewport().set_input_as_handled()
-
-func _on_send_chat_pressed():
-	"""Bouton Envoyer cliqué"""
-	_send_chat()
-
-func _on_chat_input_submitted(_text: String):
-	"""Entrée pressée dans le champ de chat"""
-	_send_chat()
-
-func _send_chat():
-	"""Envoie le message chat"""
-	var message = chat_input.text.strip_edges()
-	if message.is_empty():
-		return
-	Lobby.send_chat_message(message)
-	chat_input.text = ""
-	chat_input.grab_focus()
-
-func _on_chat_message_received(sender_name: String, message: String):
-	"""Affiche un message reçu dans le chat"""
-	chat_log.append_text("[b]" + sender_name + ":[/b] " + message + "\n")

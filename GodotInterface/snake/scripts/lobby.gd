@@ -15,6 +15,7 @@ signal connection_failed
 signal connection_succeeded
 signal game_state_received(data)
 signal game_event_received(event_type, data)
+signal chat_message_received(sender_name, message)
 
 # Dictionnaire des joueurs : peer_id -> {name, score, ...}
 var players: Dictionary = {}
@@ -213,6 +214,18 @@ func _server_set_ready(ready_status: bool):
 func _server_start_game():
 	pass # Utilisé par Platform, pas Snake
 
+@rpc("any_peer", "reliable")
+func _server_send_chat_message(message: String):
+	pass # Implémenté côté serveur
+
+func send_chat_message(message: String):
+	"""Envoie un message chat aux joueurs de la room"""
+	if message.strip_edges().is_empty():
+		return
+	if multiplayer.multiplayer_peer and multiplayer.get_unique_id() != 0:
+		_server_send_chat_message.rpc_id(1, message)
+		print("[Lobby] Chat envoyé: ", message)
+
 # ==================== RELAY RPCs (stubs côté client) ====================
 # Ces fonctions existent ici car Lobby est un autoload partagé.
 # Le serveur les implémente, le client a besoin des déclarations pour les appeler.
@@ -231,6 +244,10 @@ func relay_game_event(event_type: String, data: Dictionary):
 func _notify_client(event_type: String, data: Variant):
 	"""Notification envoyée par le serveur"""
 	print("[Lobby] Notification serveur: ", event_type, " - ", data)
+	match event_type:
+		"chat_message":
+			if typeof(data) == TYPE_DICTIONARY:
+				chat_message_received.emit(data.get("sender", "?"), data.get("message", ""))
 
 @rpc("authority", "unreliable")
 func _receive_game_state(data: Dictionary):

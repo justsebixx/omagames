@@ -1,4 +1,4 @@
-[gd_scene load_steps=47 format=4 uid="uid://6o5k88glwfrd"]
+[gd_scene load_steps=48 format=4 uid="uid://6o5k88glwfrd"]
 
 [ext_resource type="Script" uid="uid://6qwjne71rt7g" path="res://scripts/game_manager.gd" id="1_gee14"]
 [ext_resource type="PackedScene" uid="uid://0ov1xc7t3wie" path="res://scenes/player.tscn" id="1_uwrxv"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dgrpas87ucyh8" path="res://scenes/platformbleu.tscn" id="4_lbhrr"]
 [ext_resource type="PackedScene" uid="uid://4r2gpc7cocuw" path="res://scenes/coin.tscn" id="5_iywne"]
 [ext_resource type="PackedScene" uid="uid://bq7sq02hk8rbq" path="res://scenes/killzone.tscn" id="6_p57ef"]
+[ext_resource type="PackedScene" path="res://scenes/chat_overlay.tscn" id="21_chat"]
 [ext_resource type="PackedScene" uid="uid://g0n06f27qhwp" path="res://scenes/slime.tscn" id="7_u5sy4"]
 [ext_resource type="PackedScene" uid="uid://dr53nogqi6sqp" path="res://scenes/boule_feu.tscn" id="8_ir15t"]
 [ext_resource type="Texture2D" uid="uid://vnmix1o7qk1" path="res://assets/sprites/coeur.png" id="9_0tnpc"]
@@ -1021,3 +1022,5 @@ position = Vector2(1866, -116)
 
 [node name="PauseMenu" parent="." instance=ExtResource("20_pause")]
 visible = false
+
+[node name="ChatOverlay" parent="." instance=ExtResource("21_chat")]
