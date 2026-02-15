@@ -170,6 +170,69 @@ func _ready() -> void:
 	if lbl_err:
 		lbl_err.visible = false
 
+	_restore_from_global()
+
+
+func _save_to_global() -> void:
+	Global.inscription_nom = nom.text.strip_edges()
+	Global.inscription_prenom = prenom.text.strip_edges()
+	Global.inscription_date_naissance = _format_date_for_api(date_na.text.strip_edges())
+	Global.inscription_telephone = tel.text.strip_edges()
+	Global.inscription_localisation = _country_to_region(_current_iso)
+	Global.inscription_country_iso = _current_iso
+
+
+func _date_for_display(date_str: String) -> String:
+	# Convertit YYYY-MM-DD -> JJ/MM/AAAA si possible
+	var parts := date_str.split("-")
+	if parts.size() == 3 and parts[0].length() == 4 and parts[1].length() == 2 and parts[2].length() == 2:
+		return parts[2] + "/" + parts[1] + "/" + parts[0]
+	return date_str
+
+
+func _restore_phone_from_global(saved_text: String) -> void:
+	var s := saved_text.strip_edges()
+	if s.is_empty():
+		return
+
+	var prefix := _phone_prefix()
+	var digits := _digits_only(s)
+	var cc_digits := _digits_only(_country_cc(_current_iso))
+	if digits.begins_with(cc_digits):
+		digits = digits.substr(cc_digits.length(), digits.length() - cc_digits.length())
+
+	var mask: String = _country_mask(_current_iso)
+	var masked := _apply_mask(mask, digits)
+
+	_updating_phone = true
+	tel.text = prefix + masked if digits.length() > 0 else prefix
+	tel.caret_column = tel.text.length()
+	_last_text = tel.text
+	_updating_phone = false
+
+
+func _restore_from_global() -> void:
+	# Pays/phone d'abord (car _apply_country() réinitialise le téléphone)
+	var iso := Global.inscription_country_iso
+	if iso == "":
+		iso = "FR"
+	var idx := country_ob.get_item_index(_iso_to_meta(iso))
+	if idx >= 0:
+		country_ob.select(idx)
+		_apply_country(iso)
+
+	if nom:
+		nom.text = Global.inscription_nom
+		nom.caret_column = nom.text.length()
+	if prenom:
+		prenom.text = Global.inscription_prenom
+		prenom.caret_column = prenom.text.length()
+	if date_na:
+		date_na.text = _date_for_display(Global.inscription_date_naissance)
+		date_na.caret_column = date_na.text.length()
+	if tel:
+		_restore_phone_from_global(Global.inscription_telephone)
+
 
 func _is_digit_cp(cp: int) -> bool:
 	return cp >= 48 && cp <= 57  # '0'..'9'
@@ -239,6 +302,7 @@ func _on_date_text_changed(_new_text: String) -> void:
 
 
 func _on_retour() -> void:
+	_save_to_global()
 	var err := get_tree().change_scene_to_file(CONNEXION_SCENE)
 	if err != OK:
 		push_error("change_scene error: %s" % err)
@@ -284,12 +348,7 @@ func _on_suivant() -> void:
 	if lbl_err:
 		lbl_err.visible = false
 
-	# Sauvegarder les données dans Global
-	Global.inscription_nom = nom.text.strip_edges()
-	Global.inscription_prenom = prenom.text.strip_edges()
-	Global.inscription_date_naissance = _format_date_for_api(date_na.text.strip_edges())
-	Global.inscription_telephone = tel.text.strip_edges()
-	Global.inscription_localisation = _country_to_region(_current_iso)
+	_save_to_global()
 
 	var err := get_tree().change_scene_to_file(INSCRIPTION_PAGE2_SCENE)
 	if err != OK:

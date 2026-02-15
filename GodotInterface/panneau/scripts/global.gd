@@ -19,7 +19,10 @@ var inscription_telephone: String = ""
 var inscription_localisation: String = ""
 var inscription_pseudo: String = ""
 var inscription_email: String = ""
+var inscription_email_confirm: String = ""
 var inscription_password: String = ""
+var inscription_password_confirm: String = ""
+var inscription_country_iso: String = ""  # pour restaurer l'UI (OptionButton)
 
 
 func _ready():
@@ -34,7 +37,10 @@ func clear_inscription_data():
 	inscription_localisation = ""
 	inscription_pseudo = ""
 	inscription_email = ""
+	inscription_email_confirm = ""
 	inscription_password = ""
+	inscription_password_confirm = ""
+	inscription_country_iso = ""
 
 
 func logout():
