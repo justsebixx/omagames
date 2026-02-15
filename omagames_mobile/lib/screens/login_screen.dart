@@ -104,35 +104,18 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   Widget _buildHeader() {
     return Column(
       children: [
-        Container(
-          width: 100,
-          height: 100,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: AppTheme.primaryColor.withValues(alpha: 0.4),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: const Icon(
-            Icons.gamepad_rounded,
-            size: 50,
-            color: Colors.white,
-          ),
+        // Logo Omagames
+        Image.asset(
+          'assets/images/logo.png',
+          width: 120,
+          height: 120,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 32),
         Text(
           'Omagames',
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
             fontWeight: FontWeight.bold,
+            fontSize: 32,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),

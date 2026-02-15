@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  // Colors - Omagames Brand
-  static const Color primaryColor = Color(0xFF6C63FF);
-  static const Color secondaryColor = Color(0xFF00D9FF);
-  static const Color accentColor = Color(0xFFFF6B6B);
+  // Colors - Omagames Brand (Pink/Magenta Neon Style)
+  static const Color primaryColor = Color(0xFFFF006E);
+  static const Color secondaryColor = Color(0xFFFF66B3);
+  static const Color accentColor = Color(0xFFFF1493);
   
   // Light Theme Colors
   static const Color lightBackground = Color(0xFFF8F9FA);
@@ -13,8 +13,8 @@ class AppTheme {
   static const Color lightTextSecondary = Color(0xFF6B7280);
   
   // Dark Theme Colors
-  static const Color darkBackground = Color(0xFF0F0F1A);
-  static const Color darkSurface = Color(0xFF1A1A2E);
+  static const Color darkBackground = Color(0xFF0A0A0F);
+  static const Color darkSurface = Color(0xFF15151F);
   static const Color darkText = Color(0xFFFFFFFF);
   static const Color darkTextSecondary = Color(0xFF9CA3AF);
 

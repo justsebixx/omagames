@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/chat_provider.dart';
@@ -22,6 +23,7 @@ class ConversationScreen extends StatefulWidget {
 class _ConversationScreenState extends State<ConversationScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  Timer? _pollingTimer;
 
   @override
   void initState() {
@@ -37,11 +39,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
       
       chatProvider.loadConversation(widget.friendId);
       chatProvider.markAsRead(widget.friendId);
+      
+      // Démarrer le polling pour recharger la conversation toutes les 2 secondes
+      _pollingTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+        chatProvider.loadConversation(widget.friendId);
+      });
     });
   }
 
   @override
   void dispose() {
+    _pollingTimer?.cancel();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
