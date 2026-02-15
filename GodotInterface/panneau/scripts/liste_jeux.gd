@@ -30,7 +30,7 @@ var btn_profiljoueur: Button = $ScrollContainer/MarginContainer/VBoxContainer/Pa
 @onready
 var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonParamètres
 
-var jeux_container: VBoxContainer
+var games_container: HBoxContainer
 
 
 func _ready() -> void:
@@ -54,72 +54,123 @@ func _ready() -> void:
 	btn_accueil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_actualite.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
-	_creer_liste_jeux()
+	_creer_cartes_jeux_like_home()
 
 
-func _creer_liste_jeux() -> void:
-	var panel = $ScrollContainer/MarginContainer/VBoxContainer/Panel
+func _creer_cartes_jeux_like_home() -> void:
+	var panel: Control = $ScrollContainer/MarginContainer/VBoxContainer/Panel
 
-	jeux_container = VBoxContainer.new()
-	jeux_container.name = "JeuxContainer"
-	jeux_container.position = Vector2(230, 220)
-	jeux_container.add_theme_constant_override("separation", 20)
-	panel.add_child(jeux_container)
+	# Nettoyer ce que la page "Jeux" avait avant (pour avoir la même chose que Home)
+	var old_title := panel.get_node_or_null("LabelisteJeux")
+	if old_title:
+		old_title.queue_free()
+	var old_search := panel.get_node_or_null("LineEditRechercher")
+	if old_search:
+		old_search.queue_free()
+	var old_line := panel.get_node_or_null("Line1")
+	if old_line:
+		old_line.queue_free()
+	var old_container := panel.get_node_or_null("JeuxContainer")
+	if old_container:
+		old_container.queue_free()
 
-	_ajouter_jeu("Snake", "Mode ligne disponible.", _on_snake_pressed)
-	_ajouter_jeu("Platform", "Mode ligne disponible.", _on_platform_pressed)
+	# Titre (même position/texte que Home)
+	var games_title = panel.get_node_or_null("GamesTitle")
+	if games_title == null:
+		games_title = Label.new()
+		games_title.name = "GamesTitle"
+		games_title.position = Vector2(236, 190)
+		games_title.add_theme_font_size_override("font_size", 20)
+		games_title.text = "Nos Jeux Disponibles"
+		panel.add_child(games_title)
+
+	# Container des cartes (même que Home)
+	games_container = panel.get_node_or_null("GamesContainer") as HBoxContainer
+	if games_container == null:
+		games_container = HBoxContainer.new()
+		games_container.name = "GamesContainer"
+		games_container.position = Vector2(230, 240)
+		games_container.custom_minimum_size = Vector2(740, 360)
+		games_container.add_theme_constant_override("separation", 30)
+		games_container.alignment = BoxContainer.ALIGNMENT_CENTER
+		panel.add_child(games_container)
+	else:
+		for child in games_container.get_children():
+			child.queue_free()
+
+	_creer_carte_jeu("Platformer", "Jeu de plateforme multijoueur", "res://assets/imageplatform.png", _on_platform_pressed)
+	_creer_carte_jeu("Snake", "Jeu classique Snake en ligne", "res://assets/snake.png", _on_snake_pressed)
 
 
-func _ajouter_jeu(nom: String, description: String, callback: Callable) -> void:
-	var jeu_panel = Panel.new()
-	jeu_panel.custom_minimum_size = Vector2(700, 100)
+func _creer_carte_jeu(nom: String, description: String, image_path: String, callback: Callable) -> void:
+	var game_card = Panel.new()
+	game_card.custom_minimum_size = Vector2(340, 360)
 
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.15, 0.15, 0.15, 1)
-	style.border_color = Color(0.3, 0.5, 0.3, 1)
-	style.set_border_width_all(2)
-	style.corner_radius_top_left = 10
-	style.corner_radius_top_right = 10
-	style.corner_radius_bottom_left = 10
-	style.corner_radius_bottom_right = 10
-	jeu_panel.add_theme_stylebox_override("panel", style)
+	style.bg_color = Color(0.056, 0.056, 0.056, 1.0)
+	style.border_color = Color(0.2, 0.6, 0.3, 1)
+	style.set_border_width_all(3)
+	style.corner_radius_top_left = 15
+	style.corner_radius_top_right = 15
+	style.corner_radius_bottom_left = 15
+	style.corner_radius_bottom_right = 15
+	style.shadow_color = Color(0, 0, 0, 0.5)
+	style.shadow_size = 8
+	game_card.add_theme_stylebox_override("panel", style)
+
+	var texture_rect = TextureRect.new()
+	texture_rect.texture = load(image_path)
+	texture_rect.position = Vector2(20, 20)
+	texture_rect.custom_minimum_size = Vector2(300, 180)
+	texture_rect.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	texture_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	game_card.add_child(texture_rect)
 
 	var label_nom = Label.new()
 	label_nom.text = nom
-	label_nom.position = Vector2(20, 15)
-	label_nom.add_theme_font_size_override("font_size", 22)
-	label_nom.add_theme_color_override("font_color", Color(0.4, 0.8, 0.4, 1))
-	jeu_panel.add_child(label_nom)
+	label_nom.position = Vector2(20, 215)
+	label_nom.add_theme_font_size_override("font_size", 28)
+	label_nom.add_theme_color_override("font_color", Color(0.85, 0.9, 1, 1))
+	game_card.add_child(label_nom)
 
 	var label_desc = Label.new()
 	label_desc.text = description
-	label_desc.position = Vector2(20, 45)
+	label_desc.position = Vector2(20, 250)
+	label_desc.custom_minimum_size = Vector2(300, 40)
+	label_desc.autowrap_mode = TextServer.AUTOWRAP_WORD
 	label_desc.add_theme_font_size_override("font_size", 14)
-	label_desc.add_theme_color_override("font_color", Color(0.8, 0.8, 0.8, 1))
-	jeu_panel.add_child(label_desc)
+	label_desc.add_theme_color_override("font_color", Color(0.7, 0.7, 0.75, 1))
+	game_card.add_child(label_desc)
 
 	var btn_jouer = Button.new()
 	btn_jouer.text = "JOUER"
-	btn_jouer.position = Vector2(580, 30)
-	btn_jouer.custom_minimum_size = Vector2(100, 40)
+	btn_jouer.position = Vector2(100, 300)
+	btn_jouer.custom_minimum_size = Vector2(140, 45)
 	btn_jouer.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 	var btn_style = StyleBoxFlat.new()
-	btn_style.bg_color = Color(0.2, 0.5, 0.2, 1)
-	btn_style.corner_radius_top_left = 8
-	btn_style.corner_radius_top_right = 8
-	btn_style.corner_radius_bottom_left = 8
-	btn_style.corner_radius_bottom_right = 8
+	btn_style.bg_color = Color(0.2, 0.6, 0.3, 1)
+	# Même corner radius que le bouton vert de base (Home)
+	btn_style.corner_radius_top_left = 10
+	btn_style.corner_radius_top_right = 10
+	btn_style.corner_radius_bottom_left = 10
+	btn_style.corner_radius_bottom_right = 10
 	btn_jouer.add_theme_stylebox_override("normal", btn_style)
+	btn_jouer.add_theme_stylebox_override("focus", btn_style.duplicate())
+	btn_jouer.add_theme_font_size_override("font_size", 18)
 
 	var btn_style_hover = btn_style.duplicate()
-	btn_style_hover.bg_color = Color(0.3, 0.6, 0.3, 1)
+	btn_style_hover.bg_color = Color(0.25, 0.7, 0.35, 1)
 	btn_jouer.add_theme_stylebox_override("hover", btn_style_hover)
 
-	btn_jouer.pressed.connect(callback)
-	jeu_panel.add_child(btn_jouer)
+	var btn_style_pressed = btn_style.duplicate()
+	btn_style_pressed.bg_color = Color(0.15, 0.5, 0.25, 1)
+	btn_jouer.add_theme_stylebox_override("pressed", btn_style_pressed)
 
-	jeux_container.add_child(jeu_panel)
+	btn_jouer.pressed.connect(callback)
+	game_card.add_child(btn_jouer)
+
+	games_container.add_child(game_card)
 
 
 func _on_snake_pressed() -> void:

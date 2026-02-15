@@ -58,14 +58,40 @@ func _ready() -> void:
 	if lbl_err:
 		lbl_err.visible = false
 
+	_restore_from_global()
+
 	_restore_all_borders()
 
+
+func _restore_from_global() -> void:
+	if mail:
+		mail.text = Global.inscription_email
+		mail.caret_column = mail.text.length()
+	if confmail:
+		confmail.text = Global.inscription_email_confirm if Global.inscription_email_confirm != "" else Global.inscription_email
+		confmail.caret_column = confmail.text.length()
+	if MDP:
+		MDP.text = Global.inscription_password
+		MDP.caret_column = MDP.text.length()
+	if confMDP:
+		confMDP.text = Global.inscription_password_confirm if Global.inscription_password_confirm != "" else Global.inscription_password
+		confMDP.caret_column = confMDP.text.length()
+
+
+func _save_to_global() -> void:
+	Global.inscription_email = mail.text.strip_edges()
+	Global.inscription_email_confirm = confmail.text.strip_edges()
+	Global.inscription_password = MDP.text
+	Global.inscription_password_confirm = confMDP.text
+
 func _on_retour() -> void:
+	_save_to_global()
 	var err := get_tree().change_scene_to_file(INSCRIPTION_PAGE2_SCENE)
 	if err != OK:
 		push_error("change_scene error: %s" % err)
 
 func _on_suivant() -> void:
+	_save_to_global()
 	_show_errors = true
 
 	var empties: Array[LineEdit] = []
@@ -88,7 +114,8 @@ func _on_suivant() -> void:
 		return
 
 	if lbl_err: lbl_err.visible = false
-	
+
+	# Normaliser ce qui part à l'API (les champs principaux)
 	Global.inscription_email = mail.text.strip_edges()
 	Global.inscription_password = MDP.text
 	

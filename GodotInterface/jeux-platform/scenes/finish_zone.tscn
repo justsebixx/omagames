@@ -1,22 +1,23 @@
-[gd_scene load_steps=3 format=3 uid="uid://c5m0ux6vexeke"]
+[gd_scene format=3 uid="uid://c5m0ux6vexeke"]
 
 [ext_resource type="Script" uid="uid://cyes6r1ghtc8v" path="res://scripts/finish_zone.gd" id="1_finish"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_finish"]
-size = Vector2(64, 128)
+size = Vector2(79, 128)
 
-[node name="FinishZone" type="Area2D"]
+[node name="FinishZone" type="Area2D" unique_id=1721195972]
 collision_mask = 2
 script = ExtResource("1_finish")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=714261712]
+position = Vector2(1.5, 0)
 shape = SubResource("RectangleShape2D_finish")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=67610560]
 modulate = Color(0, 1, 0, 0.5)
 scale = Vector2(2, 4)
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=817475131]
 offset_left = -30.0
 offset_top = -35.0
 offset_right = 32.0

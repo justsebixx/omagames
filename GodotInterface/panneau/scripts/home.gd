@@ -183,6 +183,14 @@ func _creer_carte_jeu(nom: String, description: String, image_path: String, call
 	btn_style.corner_radius_bottom_left = 10
 	btn_style.corner_radius_bottom_right = 10
 	btn_jouer.add_theme_stylebox_override("normal", btn_style)
+	
+	# Focus: contour blanc avec le même border-radius
+	var btn_style_focus = btn_style.duplicate()
+	btn_style_focus.draw_center = false
+	btn_style_focus.anti_aliasing = true
+	btn_style_focus.border_color = Color(1, 1, 1, 1)
+	btn_style_focus.set_border_width_all(2)
+	btn_jouer.add_theme_stylebox_override("focus", btn_style_focus)
 	btn_jouer.add_theme_font_size_override("font_size", 18)
 	
 	var btn_style_hover = btn_style.duplicate()
