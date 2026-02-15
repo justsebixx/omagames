@@ -159,6 +159,10 @@ func recuperer_joueur_par_usertag(user_tag: String, callback: Callable):
 
 func recuperer_joueur_par_userid(user_id: String, callback: Callable):
 	faire_requete("GET", "/players/user/" + user_id, null, callback)
+
+func get_player_inventory(player_id: String, callback: Callable):
+	"""Récupère l'inventaire du joueur"""
+	faire_requete("GET", "/inventory/player/" + player_id, null, callback)
 		
 func mettre_a_jour_joueur(player_id: String, data: Dictionary, callback: Callable):
 	faire_requete("PUT", "/players/" + player_id, data, callback)
@@ -375,7 +379,7 @@ func televerser_avatar(user_id: String, file_path: String, callback: Callable):
 		http.queue_free()
 		callback.call(false, {})
 
-func afficher_mon_avatar(cible_noeud: Control):
+func afficher_mon_avatar(cible_noeud: Node):
 	if utilisateur_actuel == null:
 		return
 	
@@ -390,7 +394,7 @@ func afficher_mon_avatar(cible_noeud: Control):
 	
 	_telecharger_avatar(user_id, cible_noeud)
 
-func _telecharger_avatar(user_id: String, cible: Control):
+func _telecharger_avatar(user_id: String, cible: Node):
 	var url = URL_BASE + "/utilisateurs/" + user_id + "/avatar"
 	var http = HTTPRequest.new()
 	add_child(http)
@@ -417,7 +421,7 @@ func _telecharger_avatar(user_id: String, cible: Control):
 		else:
 			print("ℹ️ Pas d'avatar trouvé (code: ", code, ")")
 		
-		http.queue_free()
+			http.queue_free()
 	)
 	
 	var headers = []
@@ -429,7 +433,7 @@ func _telecharger_avatar(user_id: String, cible: Control):
 		print("❌ Erreur technique lancement requête avatar")
 		http.queue_free()
 
-func _appliquer_texture(cible: Control, texture: Texture2D):
+func _appliquer_texture(cible: Node, texture: Texture2D):
 	if not is_instance_valid(cible): return
 		
 	if cible is TextureRect:
@@ -442,6 +446,8 @@ func _appliquer_texture(cible: Control, texture: Texture2D):
 		cible.texture_focused = texture
 		cible.ignore_texture_size = true
 		cible.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	elif cible is Sprite2D:
+		(cible as Sprite2D).texture = texture
 		
 func charger_image_url(url: String, cible: Control):
 	if url == "" or url == null: return

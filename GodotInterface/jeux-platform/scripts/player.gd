@@ -119,7 +119,8 @@ func die():
 	
 	# En mode solo/didacticiel, recharger très vite la scène (comme relancer la partie)
 	if not MultiplayerManager.is_multiplayer_active:
-		# Sécurité : si un killzone a ralenti le temps, on le remet normal avant reload
+		# Sécurité : si une fin de niveau a mis en pause / ralenti le temps, on reset avant reload
+		get_tree().paused = false
 		Engine.time_scale = 1.0
 		# Nettoyer d'éventuels états multi (pièces déjà collectées, etc.)
 		MultiplayerManager.stop_multiplayer()

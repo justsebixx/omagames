@@ -39,7 +39,11 @@ var games_container: HBoxContainer
 func _ready() -> void:
 	ApiClient.afficher_mon_avatar(btn_profils)
 
-	btn_panier.pressed.connect(_on_panier_pressed)
+	_hide_panier_actualite_search()
+	
+	if btn_panier:
+		btn_panier.pressed.connect(_on_panier_pressed)
+	
 	btn_profils.pressed.connect(_on_profils_pressed)
 	btn_jeux.pressed.connect(_on_jeux_pressed)
 	btn_boutique.pressed.connect(_on_boutique_pressed)
@@ -60,6 +64,37 @@ func _ready() -> void:
 	btn_parametres.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_accueil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_actualite.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+func _hide_panier_actualite_search() -> void:
+	var panel := get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel")
+	if panel == null:
+		return
+
+	var n = panel.get_node_or_null("ButtonPanier")
+	if n and n is CanvasItem:
+		(n as CanvasItem).visible = false
+		if n is Control:
+			(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	n = panel.get_node_or_null("Shoppingcart")
+	if n and n is CanvasItem:
+		(n as CanvasItem).visible = false
+
+	n = panel.get_node_or_null("ButtonActualites")
+	if n and n is CanvasItem:
+		(n as CanvasItem).visible = false
+		if n is Control:
+			(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	n = panel.get_node_or_null("LogoActualités")
+	if n and n is CanvasItem:
+		(n as CanvasItem).visible = false
+
+	n = panel.get_node_or_null("LineEditRechercher")
+	if n and n is CanvasItem:
+		(n as CanvasItem).visible = false
+		if n is Control:
+			(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	
 
 func _on_actualite_pressed() -> void:

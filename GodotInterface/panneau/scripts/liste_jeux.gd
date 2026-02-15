@@ -15,10 +15,10 @@ const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
 const SNAKE_PROJECT_PATH := "../snake"
 const PLATFORM_PROJECT_PATH := "../jeux-platform"
 
-@onready var btn_panier: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier
+@onready var btn_panier: Button = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier") as Button
 @onready var btn_accueil: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAccueil
 @onready
-var btn_actualite: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonActualites
+var btn_actualite: Button = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonActualites") as Button
 @onready
 var btn_profils: TextureButton = $ScrollContainer/MarginContainer/VBoxContainer/Panel/TextureButtonProfil
 @onready var btn_jeux: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonJeux
@@ -33,8 +33,25 @@ var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Pane
 var games_container: HBoxContainer
 
 
+func _hide_panier_actualite_search() -> void:
+	var panel := get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel")
+	if panel == null:
+		return
+
+	for node_name in ["ButtonPanier", "Shoppingcart", "ButtonActualites", "LogoActualités", "LineEditRechercher"]:
+		var n := (panel as Node).get_node_or_null(node_name)
+		if n == null:
+			continue
+		if n is CanvasItem:
+			(n as CanvasItem).visible = false
+		if n is Control:
+			(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
 func _ready() -> void:
-	btn_panier.pressed.connect(_on_panier_pressed)
+	_hide_panier_actualite_search()
+	ApiClient.afficher_mon_avatar(btn_profils)
+
 	btn_profils.pressed.connect(_on_profils_pressed)
 	btn_jeux.pressed.connect(_on_jeux_pressed)
 	btn_boutique.pressed.connect(_on_boutique_pressed)
@@ -42,9 +59,7 @@ func _ready() -> void:
 	btn_profiljoueur.pressed.connect(_on_profiljoueur_pressed)
 	btn_parametres.pressed.connect(_on_parametres_pressed)
 	btn_accueil.pressed.connect(_on_accueil_pressed)
-	btn_actualite.pressed.connect(_on_actualite_pressed)
 
-	btn_panier.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_profils.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_jeux.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_boutique.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -52,7 +67,6 @@ func _ready() -> void:
 	btn_profiljoueur.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_parametres.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_accueil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	btn_actualite.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 	_creer_cartes_jeux_like_home()
 

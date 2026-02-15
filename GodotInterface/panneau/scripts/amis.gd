@@ -17,9 +17,9 @@ const FRIEND_CARD_SCENE = preload("res://scenes/friend_card.tscn")
 @onready var requests_grid = $ScrollContainer/MarginContainer/VBoxContainer/Panel/RequestsGrid
 @onready var btn_profils = $ScrollContainer/MarginContainer/VBoxContainer/Panel/TextureButtonProfil
 
-@onready var btn_panier = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier
+@onready var btn_panier: Button = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier") as Button
 @onready var btn_accueil = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAccueil
-@onready var btn_actualite = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonActualites
+@onready var btn_actualite: Button = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonActualites") as Button
 @onready var btn_jeux = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonJeux
 @onready var btn_boutique = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonBoutique
 @onready var btn_amis = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAmis
@@ -27,7 +27,23 @@ const FRIEND_CARD_SCENE = preload("res://scenes/friend_card.tscn")
 @onready var btn_parametres = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonParamètres
 @onready var btn_ajouter = $ScrollContainer/MarginContainer/VBoxContainer/Panel/BtnAjouter
 
+
+func _hide_panier_actualite_search() -> void:
+	var panel := get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel")
+	if panel == null:
+		return
+
+	for node_name in ["ButtonPanier", "Shoppingcart", "ButtonActualites", "LogoActualités", "LineEditRechercher"]:
+		var n := (panel as Node).get_node_or_null(node_name)
+		if n == null:
+			continue
+		if n is CanvasItem:
+			(n as CanvasItem).visible = false
+		if n is Control:
+			(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 func _ready() -> void:
+	_hide_panier_actualite_search()
 	ApiClient.afficher_mon_avatar(btn_profils)
 	_setup_navigation()
 	_charger_liste_amis()
@@ -155,7 +171,8 @@ func _on_voir_profil(user_id: String, username: String):
 	get_tree().change_scene_to_file(PROFIL_AMI_SCENE)
 
 func _setup_navigation() -> void:
-	btn_panier.pressed.connect(func(): _nav(PANIER))
+	if btn_panier:
+		btn_panier.pressed.connect(func(): _nav(PANIER))
 	btn_profils.pressed.connect(func(): _nav(PROFIL_UTILISATEUR_SCENE))
 	btn_jeux.pressed.connect(func(): _nav(JEUX))
 	btn_boutique.pressed.connect(func(): _nav(BOUTIQUE))
@@ -163,10 +180,13 @@ func _setup_navigation() -> void:
 	btn_profiljoueur.pressed.connect(func(): _nav(PROFIL_JOUEUR_SCENE))
 	btn_parametres.pressed.connect(func(): _nav(PARAMETRES))
 	btn_accueil.pressed.connect(func(): _nav(HOME))
-	btn_actualite.pressed.connect(func(): _nav(ACTUALITE))
+	if btn_actualite:
+		btn_actualite.pressed.connect(func(): _nav(ACTUALITE))
 	
-	var btns = [btn_panier, btn_profils, btn_jeux, btn_boutique, btn_amis, btn_profiljoueur, btn_parametres, btn_accueil, btn_actualite]
-	for b in btns: if b: b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var btns = [btn_profils, btn_jeux, btn_boutique, btn_amis, btn_profiljoueur, btn_parametres, btn_accueil]
+	for b in btns:
+		if b:
+			b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 func _nav(path: String):
 	get_tree().change_scene_to_file(path)

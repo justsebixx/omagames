@@ -12,10 +12,10 @@ const ACTUALITE = "res://scenes/actualite.tscn"
 const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
 
 # Boutons normaux
-@onready var btn_panier: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier
+@onready var btn_panier: Button = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier") as Button
 @onready var btn_accueil: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAccueil
 @onready
-var btn_actualite: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonActualites
+var btn_actualite: Button = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonActualites") as Button
 @onready
 var btn_profils: TextureButton = $ScrollContainer/MarginContainer/VBoxContainer/Panel/TextureButtonProfil
 @onready var btn_jeux: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonJeux
@@ -31,15 +31,116 @@ var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Pane
 @onready
 var label_pseudo: Label = $ScrollContainer/MarginContainer/VBoxContainer/Panel/LabelPseudoJoueur
 
+@onready var photo_joueur: Sprite2D = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/PhotoJoueur") as Sprite2D
+
+var _center_avatar_target: TextureRect = null
+
+
+func _setup_center_avatar() -> void:
+	# Le Sprite2D PhotoJoueur sert de repère (position/scale) dans la scène.
+	var panel: Control = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel") as Control
+	if panel == null or photo_joueur == null:
+		return
+	if photo_joueur.texture == null:
+		return
+
+	# Empêcher double création si _ready() est rappelé.
+	var existing: Node = (panel as Node).get_node_or_null("AvatarFrame")
+	if existing != null:
+		_center_avatar_target = (existing as Node).get_node_or_null("AvatarImage") as TextureRect
+		if _center_avatar_target:
+			photo_joueur.visible = false
+		return
+
+	var tex_size: Vector2 = (photo_joueur.texture as Texture2D).get_size()
+	var size: Vector2 = Vector2(tex_size.x * photo_joueur.scale.x, tex_size.y * photo_joueur.scale.y)
+	# Assurer un carré (nécessaire pour un masque circulaire propre)
+	var side: float = max(size.x, size.y)
+	size = Vector2(side, side)
+
+	# Le Sprite2D est centré; le Control utilise top-left
+	var top_left: Vector2 = photo_joueur.position - (size * 0.5)
+
+	# Cadre rond (bordure) via Panel + StyleBoxFlat
+	var frame: Panel = Panel.new()
+	frame.name = "AvatarFrame"
+	frame.position = top_left
+	frame.size = size
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0, 0, 0, 0)
+	sb.border_color = Color(1, 1, 1, 0.25)
+	sb.set_border_width_all(3)
+	var r: int = int(side * 0.5)
+	sb.corner_radius_top_left = r
+	sb.corner_radius_top_right = r
+	sb.corner_radius_bottom_left = r
+	sb.corner_radius_bottom_right = r
+	frame.add_theme_stylebox_override("panel", sb)
+	panel.add_child(frame)
+
+	# Image avatar (recadrée en cercle via shader)
+	var avatar: TextureRect = TextureRect.new()
+	avatar.name = "AvatarImage"
+	avatar.position = Vector2.ZERO
+	avatar.size = size
+	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var shader: Shader = Shader.new()
+	shader.code = """
+shader_type canvas_item;
+
+uniform float radius = 0.5;
+uniform float feather = 0.01;
+
+void fragment() {
+	vec2 p = UV - vec2(0.5);
+	float d = length(p);
+	float mask = 1.0 - smoothstep(radius - feather, radius, d);
+	vec4 col = texture(TEXTURE, UV);
+	COLOR = vec4(col.rgb, col.a * mask);
+}
+"""
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = shader
+	avatar.material = mat
+	frame.add_child(avatar)
+
+	_center_avatar_target = avatar
+	photo_joueur.visible = false
+
 # Label pour le score total (optionnel - peut ne pas exister dans la scène)
 var label_total_score: Label = null
+
+
+func _hide_panier_actualite_search() -> void:
+	var panel: Node = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel")
+	if panel == null:
+		return
+
+	for node_name: String in ["ButtonPanier", "Shoppingcart", "ButtonActualites", "LogoActualités", "LineEditRechercher"]:
+		var n: Node = (panel as Node).get_node_or_null(node_name)
+		if n == null:
+			continue
+		if n is CanvasItem:
+			(n as CanvasItem).visible = false
+		if n is Control:
+			(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 # Liste de tous les boutons normaux
 
 
 func _ready() -> void:
 	# Connexion du bouton profil à sa fonction dédiée
-	btn_panier.pressed.connect(_on_panier_pressed)
+	_hide_panier_actualite_search()
+	_setup_center_avatar()
+	ApiClient.afficher_mon_avatar(btn_profils)
+	if _center_avatar_target:
+		ApiClient.afficher_mon_avatar(_center_avatar_target)
+
 	btn_profils.pressed.connect(_on_profils_pressed)
 	btn_jeux.pressed.connect(_on_jeux_pressed)
 	btn_boutique.pressed.connect(_on_boutique_pressed)
@@ -47,9 +148,7 @@ func _ready() -> void:
 	btn_profiljoueur.pressed.connect(_on_profiljoueur_pressed)
 	btn_parametres.pressed.connect(_on_parametres_pressed)
 	btn_accueil.pressed.connect(_on_accueil_pressed)
-	btn_actualite.pressed.connect(_on_actualite_pressed)
 
-	btn_panier.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_profils.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_jeux.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_boutique.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -57,7 +156,6 @@ func _ready() -> void:
 	btn_profiljoueur.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_parametres.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_accueil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	btn_actualite.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 	# Chercher le label de score (optionnel)
 	label_total_score = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/LabelTotalScore")
