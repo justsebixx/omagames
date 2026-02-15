@@ -21,7 +21,7 @@ func _on_trigger_body_entered(body):
 		activated = true
 		
 		# Notifier le serveur
-		if WebSocketClientPlatform.is_ws_connected():
+		if MultiplayerManager.is_multiplayer_active:
 			MultiplayerManager.notify_block_destroyed(block_id)
 		
 		start_fall_sequence()

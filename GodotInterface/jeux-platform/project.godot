@@ -8,16 +8,20 @@
 
 config_version=5
 
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
 [application]
 
 config/name="jeux-platform"
 run/main_scene="uid://byygkqur1fu87"
-config/features=PackedStringArray("4.5", "Forward Plus")
+config/features=PackedStringArray("4.6", "Forward Plus")
 
 [autoload]
 
 Music="*res://scenes/music.tscn"
-WebSocketClientPlatform="*res://scripts/websocket_client_platform.gd"
+Lobby="*res://scripts/lobby_enet.gd"
 MultiplayerManager="*res://scripts/multiplayer_manager.gd"
 SkinManager="*res://scripts/skin_manager.gd"
 
