@@ -51,6 +51,12 @@ var _orig_focus:  Dictionary = {}
 @onready var label_alerte: Label = get_node_or_null(BASE + "LabelAlerte") as Label
 @onready var option_pays: OptionButton = get_node_or_null(BASE + "OptionButtonPays") as OptionButton
 
+# Avatar upload
+var avatar_preview: TextureRect = null
+var btn_changer_photo: Button = null
+var file_dialog: FileDialog = null
+var avatar_status_label: Label = null
+
 # Liste des pays disponibles
 const PAYS_LIST := ["France", "Belgique", "Suisse", "Canada", "Luxembourg", "Monaco", "Maroc", "Tunisie", "Algérie", "Sénégal", "Côte d'Ivoire", "Allemagne", "Espagne", "Italie", "Portugal", "Royaume-Uni", "États-Unis", "Autre"]
 
@@ -66,6 +72,7 @@ func _ready() -> void:
 
 	_ensure_warning_label()
 	_initialiser_option_pays()
+	_creer_bouton_avatar()
 	_charger_donnees_profil()
 	ApiClient.afficher_mon_avatar(btn_profils)	
 	label_alerte.visible = false 
@@ -244,6 +251,168 @@ func _on_save_complete() -> void:
 			label_alerte.add_theme_color_override("font_color", Color(1.0, 0.2, 0.2))  # Rouge
 			label_alerte.text = "❌ Erreur: " + ", ".join(_save_errors)
 			label_alerte.visible = true
+
+# ——— Bouton Avatar Upload ———
+func _creer_bouton_avatar() -> void:
+	var panel = get_node(BASE.trim_suffix("/"))
+	if panel == null:
+		push_warning("Panel introuvable pour le bouton avatar")
+		return
+	
+	# Conteneur horizontal pour aperçu + bouton
+	var hbox = HBoxContainer.new()
+	hbox.name = "AvatarContainer"
+	hbox.position = Vector2(537, 340)
+	hbox.set("theme_override_constants/separation", 16)
+	panel.add_child(hbox)
+	
+	# Aperçu de l'avatar (rond avec clip)
+	avatar_preview = TextureRect.new()
+	avatar_preview.name = "AvatarPreview"
+	avatar_preview.custom_minimum_size = Vector2(80, 80)
+	avatar_preview.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	avatar_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	
+	# Style arrondi pour l'aperçu
+	var clip_style = StyleBoxFlat.new()
+	clip_style.bg_color = Color(0.18, 0.18, 0.18)
+	clip_style.set_corner_radius_all(40)
+	avatar_preview.add_theme_stylebox_override("panel", clip_style)
+	hbox.add_child(avatar_preview)
+	
+	# Conteneur vertical pour bouton + label status
+	var vbox = VBoxContainer.new()
+	vbox.set("theme_override_constants/separation", 6)
+	hbox.add_child(vbox)
+	
+	# Bouton stylisé "Changer la photo"
+	btn_changer_photo = Button.new()
+	btn_changer_photo.name = "ButtonChangerPhoto"
+	btn_changer_photo.text = "  📷  Changer la photo"
+	btn_changer_photo.custom_minimum_size = Vector2(200, 40)
+	btn_changer_photo.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	
+	# Style normal — gradient bleu-violet premium
+	var style_normal = StyleBoxFlat.new()
+	style_normal.bg_color = Color(0.25, 0.45, 0.85)
+	style_normal.set_corner_radius_all(12)
+	style_normal.set_border_width_all(0)
+	style_normal.content_margin_left = 16.0
+	style_normal.content_margin_right = 16.0
+	style_normal.content_margin_top = 8.0
+	style_normal.content_margin_bottom = 8.0
+	btn_changer_photo.add_theme_stylebox_override("normal", style_normal)
+	
+	# Style hover — plus lumineux
+	var style_hover = StyleBoxFlat.new()
+	style_hover.bg_color = Color(0.35, 0.55, 0.95)
+	style_hover.set_corner_radius_all(12)
+	style_hover.content_margin_left = 16.0
+	style_hover.content_margin_right = 16.0
+	style_hover.content_margin_top = 8.0
+	style_hover.content_margin_bottom = 8.0
+	btn_changer_photo.add_theme_stylebox_override("hover", style_hover)
+	
+	# Style pressed — plus sombre
+	var style_pressed = StyleBoxFlat.new()
+	style_pressed.bg_color = Color(0.18, 0.35, 0.7)
+	style_pressed.set_corner_radius_all(12)
+	style_pressed.content_margin_left = 16.0
+	style_pressed.content_margin_right = 16.0
+	style_pressed.content_margin_top = 8.0
+	style_pressed.content_margin_bottom = 8.0
+	btn_changer_photo.add_theme_stylebox_override("pressed", style_pressed)
+	
+	# Style focus
+	var style_focus = StyleBoxFlat.new()
+	style_focus.bg_color = Color(0.25, 0.45, 0.85)
+	style_focus.set_corner_radius_all(12)
+	style_focus.set_border_width_all(2)
+	style_focus.border_color = Color(0.5, 0.7, 1.0)
+	style_focus.content_margin_left = 16.0
+	style_focus.content_margin_right = 16.0
+	style_focus.content_margin_top = 8.0
+	style_focus.content_margin_bottom = 8.0
+	btn_changer_photo.add_theme_stylebox_override("focus", style_focus)
+	
+	btn_changer_photo.add_theme_font_size_override("font_size", 14)
+	btn_changer_photo.add_theme_color_override("font_color", Color(1, 1, 1))
+	btn_changer_photo.add_theme_color_override("font_hover_color", Color(1, 1, 1))
+	btn_changer_photo.add_theme_color_override("font_pressed_color", Color(0.85, 0.85, 0.85))
+	
+	btn_changer_photo.pressed.connect(_on_changer_photo_pressed)
+	vbox.add_child(btn_changer_photo)
+	
+	# Label de statut (sous le bouton)
+	avatar_status_label = Label.new()
+	avatar_status_label.name = "AvatarStatusLabel"
+	avatar_status_label.add_theme_font_size_override("font_size", 11)
+	avatar_status_label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
+	avatar_status_label.text = "PNG, JPG ou WEBP · 5 Mo max"
+	vbox.add_child(avatar_status_label)
+	
+	# FileDialog (caché, s'ouvre au clic)
+	file_dialog = FileDialog.new()
+	file_dialog.name = "FileDialogAvatar"
+	file_dialog.title = "Choisir une photo de profil"
+	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	file_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	file_dialog.filters = PackedStringArray(["*.png ; Images PNG", "*.jpg ; Images JPG", "*.jpeg ; Images JPEG", "*.webp ; Images WebP"])
+	file_dialog.size = Vector2(700, 500)
+	file_dialog.file_selected.connect(_on_photo_selectionnee)
+	add_child(file_dialog)
+	
+	# Charger l'aperçu de l'avatar existant
+	_charger_apercu_avatar()
+
+func _on_changer_photo_pressed() -> void:
+	file_dialog.popup_centered()
+
+func _on_photo_selectionnee(path: String) -> void:
+	if path == "":
+		return
+	
+	# Afficher le chargement
+	avatar_status_label.add_theme_color_override("font_color", Color(0.8, 0.7, 0.2))
+	avatar_status_label.text = "⏳ Téléversement en cours..."
+	btn_changer_photo.disabled = true
+	
+	var user = ApiClient.utilisateur_actuel
+	if user == null:
+		avatar_status_label.add_theme_color_override("font_color", Color(1.0, 0.2, 0.2))
+		avatar_status_label.text = "❌ Non connecté"
+		btn_changer_photo.disabled = false
+		return
+	
+	var user_id = str(user.get("userId"))
+	
+	ApiClient.televerser_avatar(user_id, path, func(succes, _data):
+		btn_changer_photo.disabled = false
+		if succes:
+			avatar_status_label.add_theme_color_override("font_color", Color(0.2, 0.8, 0.2))
+			avatar_status_label.text = "✅ Photo mise à jour !"
+			
+			# Rafraîchir l'aperçu
+			_charger_apercu_avatar()
+			ApiClient.afficher_mon_avatar(btn_profils)
+			
+			# Remettre le texte par défaut après 3s
+			await get_tree().create_timer(3.0).timeout
+			if is_instance_valid(avatar_status_label):
+				avatar_status_label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
+				avatar_status_label.text = "PNG, JPG ou WEBP · 5 Mo max"
+		else:
+			avatar_status_label.add_theme_color_override("font_color", Color(1.0, 0.2, 0.2))
+			avatar_status_label.text = "❌ Erreur lors du téléversement"
+	)
+
+func _charger_apercu_avatar() -> void:
+	if avatar_preview == null:
+		return
+	var user = ApiClient.utilisateur_actuel
+	if user == null:
+		return
+	ApiClient.afficher_mon_avatar(avatar_preview)
 
 # ——— Initialisation du bouton pays ———
 func _initialiser_option_pays() -> void:
