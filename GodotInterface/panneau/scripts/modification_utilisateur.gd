@@ -10,6 +10,7 @@ const AMIS = "res://scenes/amis.tscn"
 const PANIER = "res://scenes/panier.tscn"
 const ACTUALITE = "res://scenes/actualite.tscn"
 const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
+const CONNEXION := "res://scenes/connexion.tscn"
 
 
 @onready var button_sauvegarde: Button = \
@@ -48,6 +49,7 @@ var _orig_focus:  Dictionary = {}
 @onready var btn_amis: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAmis
 @onready var btn_profiljoueur: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonProfilJoueur
 @onready var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonParamètres
+@onready var btn_deconnexion: Button = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonDeconnexion") as Button
 @onready var label_alerte: Label = get_node_or_null(BASE + "LabelAlerte") as Label
 @onready var option_pays: OptionButton = get_node_or_null(BASE + "OptionButtonPays") as OptionButton
 
@@ -101,6 +103,8 @@ func _ready() -> void:
 	btn_profiljoueur.pressed.connect(_on_profiljoueur_pressed)
 	btn_parametres.pressed.connect(_on_parametres_pressed)
 	btn_accueil.pressed.connect(_on_accueil_pressed)
+	if btn_deconnexion:
+		btn_deconnexion.pressed.connect(_on_deconnexion_pressed)
 	
 	btn_profils.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_jeux.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -109,6 +113,8 @@ func _ready() -> void:
 	btn_profiljoueur.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_parametres.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_accueil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if btn_deconnexion:
+		btn_deconnexion.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 
 
@@ -551,6 +557,12 @@ func _on_jeux_pressed() -> void:
 
 func _on_parametres_pressed() -> void:
 	var err = get_tree().change_scene_to_file(PARAMETRES)
+	if err != OK:
+		push_error("Erreur lors du changement de scène: %s" % err)
+
+func _on_deconnexion_pressed() -> void:
+	Global.logout()
+	var err = get_tree().change_scene_to_file(CONNEXION)
 	if err != OK:
 		push_error("Erreur lors du changement de scène: %s" % err)
 

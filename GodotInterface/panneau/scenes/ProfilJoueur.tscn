@@ -637,3 +637,14 @@ text = "Paramètres"
 [node name="LogoParamètres" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(21, 606)
 texture = ExtResource("15_7uouu")
+
+[node name="ButtonDeconnexion" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_top = 531.0
+offset_right = 156.0
+offset_bottom = 566.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_a78tj")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_dqrhx")
+theme_override_styles/hover = SubResource("StyleBoxFlat_rdndc")
+theme_override_styles/focus = SubResource("StyleBoxFlat_mg6ev")
+text = "Déconnexion"

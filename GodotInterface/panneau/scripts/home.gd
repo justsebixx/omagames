@@ -9,10 +9,12 @@ const AMIS = "res://scenes/amis.tscn"
 const PANIER = "res://scenes/panier.tscn"
 const ACTUALITE = "res://scenes/actualite.tscn"
 const PROFIL_JOUEUR_SCENE := "res://scenes/ProfilJoueur.tscn"
+const CONNEXION := "res://scenes/connexion.tscn"
 
 # Chemins relatifs des jeux
 const SNAKE_PROJECT_PATH := "../snake"
 const PLATFORM_PROJECT_PATH := "../jeux-platform"
+@onready var btn_deconnexion: Button = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonDeconnexion") as Button
 
 @onready var btn_panier: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier
 @onready var btn_accueil: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAccueil
@@ -52,7 +54,8 @@ func _ready() -> void:
 	btn_parametres.pressed.connect(_on_parametres_pressed)
 	btn_accueil.pressed.connect(_on_accueil_pressed)
 	btn_actualite.pressed.connect(_on_actualite_pressed)
-	
+	if btn_deconnexion:
+		btn_deconnexion.pressed.connect(_on_deconnexion_pressed)
 	_creer_cartes_jeux()
 
 	btn_panier.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -144,6 +147,11 @@ func _on_amis_pressed() -> void:
 	if err != OK:
 		push_error("Erreur lors du changement de scène: %s" % err)
 
+func _on_deconnexion_pressed() -> void:
+	Global.logout()
+	var err = get_tree().change_scene_to_file(CONNEXION)
+	if err != OK:
+		push_error("Erreur lors du changement de scène: %s" % err)
 
 func _on_profiljoueur_pressed() -> void:
 	var err = get_tree().change_scene_to_file(PROFIL_JOUEUR_SCENE)

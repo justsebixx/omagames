@@ -511,6 +511,17 @@ text = "Paramètres"
 position = Vector2(21, 606)
 texture = ExtResource("8_5y6cv")
 
+[node name="ButtonDeconnexion" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_top = 531.0
+offset_right = 156.0
+offset_bottom = 566.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_7etww")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_i6y6j")
+theme_override_styles/hover = SubResource("StyleBoxFlat_dvwpr")
+theme_override_styles/focus = SubResource("StyleBoxFlat_l1ke0")
+text = "Déconnexion"
+
 [node name="TextureButtonProfil" type="TextureButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
 offset_left = 977.0001

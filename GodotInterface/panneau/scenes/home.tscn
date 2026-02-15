@@ -380,7 +380,7 @@ layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = 414.0
+offset_bottom = 0.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_rpgsi")
 follow_focus = true
 draw_focus_border = true
@@ -411,6 +411,15 @@ offset_bottom = 203.0
 theme_override_font_sizes/font_size = 23
 text = "Accueil"
 
+[node name="LabelBienvenue" type="Label" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+text = ""
+
 [node name="Line1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(178.99997, 592.0324)
 rotation = 3.1415927
@@ -426,6 +435,64 @@ offset_bottom = 113.0
 theme_override_colors/font_outline_color = Color(0.017732391, 0.017732391, 0.01773239, 1)
 theme_override_font_sizes/font_size = 19
 placeholder_text = "Rechercher en boutique"
+
+[node name="ZoneContenu" type="Control" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="CarteActualite" type="Control" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/CarteActualite"]
+layout_mode = 0
+
+[node name="TexteActu" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/CarteActualite/VBoxContainer"]
+layout_mode = 0
+text = ""
+
+[node name="ListeJeux" type="Control" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+
+[node name="Jeu1" type="Control" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1"]
+layout_mode = 0
+
+[node name="NomJeu1" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu1/VBoxContainer"]
+layout_mode = 0
+text = ""
+
+[node name="Jeu2" type="Control" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu2"]
+layout_mode = 0
+
+[node name="NomJeu2" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/ZoneContenu/ListeJeux/Jeu2/VBoxContainer"]
+layout_mode = 0
+text = ""
 
 [node name="ButtonAccueil" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
@@ -522,6 +589,17 @@ text = "Paramètres"
 [node name="LogoParamètres" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 position = Vector2(21, 606)
 texture = ExtResource("12_jdxxw")
+
+[node name="ButtonDeconnexion" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+layout_mode = 0
+offset_top = 531.0
+offset_right = 156.0
+offset_bottom = 566.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_ucx8p")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_34np2")
+theme_override_styles/hover = SubResource("StyleBoxFlat_0ltf8")
+theme_override_styles/focus = SubResource("StyleBoxFlat_g8n7j")
+text = "Déconnexion"
 
 [node name="TextureButtonProfil" type="TextureButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
 layout_mode = 0
