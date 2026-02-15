@@ -14,21 +14,62 @@ const JUMP_VELOCITY = -300.0
 
 
 func _ready():
+	# Appliquer le skin sélectionné
+	_apply_selected_skin()
+	
 	$AnimatedSprite2D.play("idle")
 	
 	# Sauvegarder la position de spawn
 	spawn_position = global_position
 	
-	# Afficher le pseudo du joueur
-	if is_local_player and Lobby.is_ws_connected():
+	# Afficher le pseudo du joueur uniquement en partie multijoueur (room join)
+	var should_start_multiplayer := is_local_player and Lobby.is_ws_connected() and Lobby.current_room != ""
+	if should_start_multiplayer:
 		var player_name = Lobby.player_info.get("name", "")
 		if player_name != "":
 			name_label.text = player_name
+		name_label.visible = true
 		MultiplayerManager.start_multiplayer(self)
 	else:
-		# Cacher le label si pas en multijoueur
+		# Solo / didacticiel : ne pas activer le multijoueur, éviter RPC + états persistants
 		if name_label:
 			name_label.visible = false
+
+
+func _apply_selected_skin():
+	"""Applique le skin sélectionné au joueur"""
+	var skin_path = SkinManager.get_skin_sprite_path()
+	print("[Player] Application du skin: ", skin_path)
+	
+	# Charger la texture du skin
+	var skin_texture = load(skin_path)
+	if not skin_texture:
+		push_error("[Player] Impossible de charger le skin: " + skin_path)
+		return
+	
+	# Mettre à jour toutes les frames avec la nouvelle texture
+	_update_animated_sprite_texture(skin_texture)
+
+
+func _update_animated_sprite_texture(new_texture: Texture2D):
+	"""Met à jour la texture de tous les frames de l'AnimatedSprite2D"""
+	if not animated_sprite or not animated_sprite.sprite_frames:
+		return
+	
+	var sprite_frames = animated_sprite.sprite_frames
+	
+	for anim_name in sprite_frames.get_animation_names():
+		var frame_count = sprite_frames.get_frame_count(anim_name)
+		for i in range(frame_count):
+			var frame_texture = sprite_frames.get_frame_texture(anim_name, i)
+			if frame_texture is AtlasTexture:
+				# Créer un nouveau AtlasTexture avec la même région mais la nouvelle texture
+				var new_atlas = AtlasTexture.new()
+				new_atlas.atlas = new_texture
+				new_atlas.region = frame_texture.region
+				sprite_frames.set_frame(anim_name, i, new_atlas)
+
+
 
 
 func _physics_process(delta: float) -> void:
@@ -76,13 +117,25 @@ func die():
 	animated_sprite.play("died")
 	velocity = Vector2.ZERO
 	
+	# En mode solo/didacticiel, recharger très vite la scène (comme relancer la partie)
+	if not MultiplayerManager.is_multiplayer_active:
+		# Sécurité : si un killzone a ralenti le temps, on le remet normal avant reload
+		Engine.time_scale = 1.0
+		# Nettoyer d'éventuels états multi (pièces déjà collectées, etc.)
+		MultiplayerManager.stop_multiplayer()
+		# Petit délai non affecté par time_scale pour laisser voir l'anim
+		await get_tree().create_timer(0.15, false, false, true).timeout
+		get_tree().reload_current_scene()
+		return
+	
+	# En multijoueur, gérer différemment
+	set_physics_process(false)
+	
 	# Notifier le serveur de la mort
 	if is_local_player and Lobby.is_ws_connected():
 		MultiplayerManager.notify_player_died()
 
 	await get_tree().create_timer(1.0).timeout
-	
-	# Respawn au lieu de recharger la scène
 	_respawn()
 
 	
@@ -132,6 +185,7 @@ func _respawn():
 	# Réinitialiser l'état
 	is_dead = false
 	invincible = true
+	set_physics_process(true)  # Réactiver la physique
 	
 	# Animation
 	animated_sprite.play("idle")

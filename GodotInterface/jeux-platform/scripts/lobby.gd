@@ -50,6 +50,9 @@ func _ready():
 	Lobby.game_starting.connect(_on_game_starting)
 
 	
+	# Connecter le signal de chargement des skins
+	SkinManager.skins_loaded.connect(_on_skins_loaded)
+	
 	# Afficher le menu principal au démarrage
 	_show_main_menu()
 	
@@ -58,6 +61,9 @@ func _ready():
 	
 	# Initialiser la sélection de skin
 	_init_skin_selection()
+	
+	# Synchroniser le skin dans le Lobby avec celui de SkinManager
+	Lobby.set_player_skin(SkinManager.selected_skin_id)
 
 # ==================== NAVIGATION ENTRE LES MENUS ====================
 
@@ -157,13 +163,24 @@ func _on_sfx_slider_changed(value: float):
 
 # ==================== SÉLECTION DE SKIN ====================
 
+func _on_skins_loaded():
+	"""Appelé quand les skins sont chargés depuis la BD"""
+	print("[Lobby] Skins chargés depuis la BD, rafraîchissement de la sélection")
+	_refresh_skin_selection()
+	# Synchroniser le skin avec le Lobby
+	Lobby.set_player_skin(SkinManager.selected_skin_id)
+
+
 func _init_skin_selection():
 	"""Initialise les boutons de sélection de skin"""
 	if not skin_buttons_container:
 		return
 	
-	# Créer un bouton pour chaque skin disponible
-	for skin in SkinManager.available_skins:
+	# Obtenir seulement les skins que le joueur possède
+	var accessible_skins = SkinManager.get_available_skins_for_player()
+	
+	# Créer un bouton pour chaque skin possédé
+	for skin in accessible_skins:
 		var button = Button.new()
 		button.text = skin["name"]
 		button.custom_minimum_size = Vector2(120, 40)
@@ -175,13 +192,36 @@ func _init_skin_selection():
 		button.pressed.connect(_on_skin_button_pressed.bind(skin["id"]))
 		skin_buttons_container.add_child(button)
 	
+	# Message si pas de skins disponibles
+	if accessible_skins.size() == 0:
+		var label = Label.new()
+		label.text = "Achetez des skins dans la boutique!"
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		skin_buttons_container.add_child(label)
+	
 	# Mettre à jour l'aperçu
 	_update_skin_preview()
+
+
+func _refresh_skin_selection():
+	"""Rafraîchit la sélection de skin (nettoie et recrée)"""
+	if not skin_buttons_container:
+		return
+	
+	# Nettoyer les boutons existants
+	for child in skin_buttons_container.get_children():
+		child.queue_free()
+	
+	# Réinitialiser
+	_init_skin_selection()
 
 
 func _on_skin_button_pressed(skin_id: String):
 	"""Appelé quand on clique sur un bouton de skin"""
 	SkinManager.set_selected_skin(skin_id)
+	
+	# Mettre à jour le skin dans le lobby (pour le multijoueur)
+	Lobby.set_player_skin(skin_id)
 	
 	# Mettre à jour les couleurs des boutons
 	_update_skin_buttons()
@@ -196,9 +236,9 @@ func _update_skin_buttons():
 		return
 	
 	var buttons = skin_buttons_container.get_children()
-	var skins = SkinManager.available_skins
+	var accessible_skins = SkinManager.get_available_skins_for_player()
 	
-	for i in range(min(buttons.size(), skins.size())):
+	for i in range(min(buttons.size(), accessible_skins.size())):
 		var button = buttons[i]
 		if skins[i]["id"] == SkinManager.selected_skin_id:
 			button.modulate = Color(1.0, 1.0, 0.7) # Jaune pâle pour le sélectionné
