@@ -64,6 +64,7 @@ const userRoutes = require('./routes/userRoutes');
 const productRoutes = require('./routes/productRoutes');
 const playerRoutes = require('./routes/playerRoutes');
 const statsRoutes = require('./routes/statsRoutes');
+const messageRoutes = require('./routes/messageRoutes');
 
 // Utilisation des routes
 app.use('/api/auth', authRoutes);
@@ -71,6 +72,7 @@ app.use('/api/utilisateurs', userRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/players', playerRoutes);
 app.use('/api/stats', statsRoutes);
+app.use('/api/messages', messageRoutes);
 
 // Proxy pour Spring Boot Actuator
 const SPRING_BOOT_URL = process.env.SPRING_API_URL || 'http://87.106.90.220:8080';
