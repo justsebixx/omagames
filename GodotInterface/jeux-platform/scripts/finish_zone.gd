@@ -14,15 +14,15 @@ func _show_finish_screen():
 	var local_score = game_manager.score
 	var player_name = "Joueur"
 	
-	if WebSocketClientPlatform.is_ws_connected():
-		player_name = WebSocketClientPlatform.player_name
+	if Lobby.is_ws_connected():
+		player_name = Lobby.player_info.get("name", "Joueur")
 	
 	# Vérifier si on est en multijoueur
-	var is_multiplayer = WebSocketClientPlatform.is_ws_connected() and MultiplayerManager.is_multiplayer_active
+	var is_multiplayer = Lobby.is_ws_connected() and MultiplayerManager.is_multiplayer_active
 	
 	if is_multiplayer:
 		# Envoyer notre score final au serveur
-		WebSocketClientPlatform.send_game_finish(local_score)
+		MultiplayerManager.notify_game_finish(player_name, local_score)
 		
 		# Afficher l'écran de classement
 		_show_multiplayer_results(player_name, local_score)
@@ -64,7 +64,7 @@ func _show_multiplayer_results(player_name: String, local_score: int):
 	var all_scores = MultiplayerManager.get_all_player_scores()
 	
 	# Ajouter notre propre score
-	all_scores[WebSocketClientPlatform.get_player_id()] = {
+	all_scores[Lobby.get_my_id()] = {
 		"name": player_name,
 		"score": local_score
 	}
@@ -219,9 +219,9 @@ func _on_quit_pressed():
 	get_tree().paused = false
 	
 	# Déconnecter du serveur si en multijoueur
-	if WebSocketClientPlatform.is_ws_connected():
-		WebSocketClientPlatform.leave_room()
-		WebSocketClientPlatform.disconnect_from_server()
+	if Lobby.is_ws_connected():
+		Lobby.leave_room()
+		Lobby.disconnect_from_server()
 		MultiplayerManager.stop_multiplayer()
 	
 	get_tree().quit()

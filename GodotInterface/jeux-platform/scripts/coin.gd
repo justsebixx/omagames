@@ -19,7 +19,7 @@ func _on_body_entered(body: Node2D) -> void:
 	game_manager.add_point()
 	
 	# Notifier le serveur de la collecte via le MultiplayerManager
-	if WebSocketClientPlatform.is_ws_connected():
+	if MultiplayerManager.is_multiplayer_active:
 		MultiplayerManager.notify_coin_collected(coin_id)
 	
 	animation_player.play("pickup")

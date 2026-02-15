@@ -30,7 +30,7 @@ func _on_body_entered(body: Node2D) -> void:
 	game_manager.add_life()
 	
 	# Notifier le serveur de la collecte
-	if WebSocketClientPlatform.is_ws_connected():
+	if MultiplayerManager.is_multiplayer_active:
 		MultiplayerManager.notify_fruit_collected(fruit_id)
 	
 	# Jouer l'animation et supprimer après

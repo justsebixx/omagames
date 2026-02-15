@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://bn7lrxfohivvi"]
+[gd_scene format=3 uid="uid://bn7lrxfohivvi"]
 
 [ext_resource type="Script" uid="uid://c2kx6rkr6s7d3" path="res://scripts/FriendCard.gd" id="1_64dvj"]
 [ext_resource type="Texture2D" uid="uid://b3r3rgrrwevu0" path="res://assets/points.png" id="1_yohry"]

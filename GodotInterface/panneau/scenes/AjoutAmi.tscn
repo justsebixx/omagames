@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://dyitggfe671g6"]
+[gd_scene format=3 uid="uid://dyitggfe671g6"]
 
 [ext_resource type="Script" uid="uid://bdpjbnhhdjv6n" path="res://scripts/AjoutAmi.gd" id="1_03dx0"]
 

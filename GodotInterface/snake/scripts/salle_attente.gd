@@ -239,7 +239,7 @@ func verifier_tous_ready():
 		return
 	
 	var tous_ready = true
-	var nb_joueurs = 1 + joueurs_dans_room.size()  # Nous + les autres joueurs
+	var nb_joueurs = 1 + joueurs_dans_room.size() # Nous + les autres joueurs
 	
 	for joueur in joueurs_dans_room:
 		if joueur is Dictionary:
@@ -301,15 +301,67 @@ func _on_ready_pressed():
 	verifier_tous_ready()
 
 func _on_quitter_pressed():
+	# Quitter la room ENet si connecté
+	if has_node("/root/Lobby"):
+		Lobby.leave_enet_room()
+		Lobby.disconnect_from_game()
+	
 	redis_client.quitter_room(Global.current_room_id, func(_s, _d):
 		# Remettre le statut à "online" quand on quitte la room
-		redis_client.changer_statut_session("online", func(_s2, _d2): pass)
+		redis_client.changer_statut_session("online", func(_s2, _d2): pass )
 		Global.current_room_id = ""
 		Global.is_host = false
 		get_tree().change_scene_to_file("res://scenes/lobby_en_ligne.tscn")
 	)
 
+func afficher_message(msg: String):
+	var label_statut = null
+	for child in get_children():
+		if child is Panel:
+			for subchild in child.get_children():
+				if subchild.name == "LabelStatut":
+					label_statut = subchild
+					break
+	if label_statut:
+		label_statut.text = msg
+
 func lancer_partie():
-	Global.mode_jeu = "en_ligne"
-	Global.game_mode = "en_ligne"
-	get_tree().change_scene_to_file("res://scenes/game.tscn")
+	# Configurer le nom du joueur pour ENet
+	if has_node("/root/Lobby"):
+		Lobby.set_player_name(Global.username if Global.username != "" else "Joueur")
+		
+		afficher_message("Connexion au serveur...")
+		
+		# Se connecter au serveur ENet
+		var result = Lobby.join_game()
+		
+		if result == OK:
+			# Attendre la confirmation de connexion
+			await Lobby.connection_succeeded
+			afficher_message("Connecté! Rejoindre la room...")
+			
+			# Enregistrer le joueur sur le serveur
+			Lobby.register_on_server(Global.username)
+			
+			# Créer ou rejoindre la room ENet basée sur Global.current_room_id
+			await get_tree().create_timer(0.3).timeout
+			
+			if Global.is_host:
+				Lobby.create_enet_room(Global.current_room_id, "snake")
+			else:
+				Lobby.join_enet_room(Global.current_room_id)
+			
+			await get_tree().create_timer(0.5).timeout
+			afficher_message("Lancement de la partie...")
+			
+			Global.mode_jeu = "en_ligne"
+			Global.game_mode = "en_ligne"
+			get_tree().change_scene_to_file("res://scenes/game.tscn")
+		else:
+			afficher_message("Erreur: Impossible de se connecter au serveur")
+			print("[SalleAttente] Erreur connexion ENet: ", result)
+	else:
+		# Fallback si Lobby n'existe pas (ne devrait pas arriver)
+		Global.mode_jeu = "en_ligne"
+		Global.game_mode = "en_ligne"
+		get_tree().change_scene_to_file("res://scenes/game.tscn")
