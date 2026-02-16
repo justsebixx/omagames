@@ -3,6 +3,9 @@ extends Node
 # Gestionnaire multijoueur Platform - Version ENet avec Relay via Lobby
 # Communication via /root/Lobby (autoload) avec le serveur ENet
 
+# Signal émis quand un nouveau joueur finit le niveau
+signal player_finished(peer_id: int, player_name: String, score: int)
+
 var REMOTE_PLAYER_SCENE: PackedScene = null
 const SYNC_INTERVAL = 0.05  # 20 fois par seconde
 
@@ -138,6 +141,11 @@ func start_multiplayer(player: CharacterBody2D):
 	local_player = player
 	is_multiplayer_active = true
 	
+	# Nettoyer les scores des parties précédentes
+	finished_players.clear()
+	player_scores.clear()
+	print("[Multiplayer] Scores des parties précédentes nettoyés")
+	
 	# Définir le temps de début de partie si pas encore fait
 	if game_start_time == 0.0:
 		game_start_time = Time.get_unix_time_from_system()
@@ -166,6 +174,8 @@ func stop_multiplayer():
 	all_collected_fruits.clear()
 	all_destroyed_blocks.clear()
 	remote_players_data.clear()
+	finished_players.clear()
+	player_scores.clear()
 	
 	# Supprimer tous les joueurs distants
 	for player_id in remote_players.keys():
@@ -441,6 +451,9 @@ func _handle_player_finish(data: Dictionary):
 	
 	player_scores[peer_id] = {"name": player_name, "score": score}
 	print("[MultiplayerManager] ", player_name, " a fini avec ", score, " points")
+	
+	# Émettre le signal pour que les écrans de finish puissent se mettre à jour
+	player_finished.emit(peer_id, player_name, score)
 
 # ==================== ANCIENS HANDLERS WEBSOCKET (À SUPPRIMER) ====================
 
