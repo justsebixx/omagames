@@ -94,10 +94,6 @@ public class FriendshipService {
         return friendshipRepository.findSentPendingRequests(userId);
     }
 
-    public List<Friendship> getBlockedUsers(UUID userId) {
-        return friendshipRepository.findBlockedFriendships(userId);
-    }
-
     @Transactional
     public void deleteFriendship(Integer idFriendship) {
         if (!friendshipRepository.existsById(idFriendship)) {
