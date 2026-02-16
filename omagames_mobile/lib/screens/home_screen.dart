@@ -4,7 +4,6 @@ import 'qr_scanner_screen.dart';
 import 'friends_screen.dart';
 import 'chat_screen.dart';
 import 'settings_screen.dart';
-import 'game_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -233,21 +232,13 @@ class _HomeContent extends StatelessWidget {
                 title: 'Ajouter un ami',
                 color: AppTheme.secondaryColor,
                 onTap: () {
-                  // Navigate to friends screen or show add friend dialog
-                },
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _QuickActionCard(
-                icon: Icons.history_rounded,
-                title: 'Historique',
-                color: AppTheme.accentColor,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const GameHistoryScreen()),
-                  );
+                  // Naviguer vers l'onglet Amis (index 1) de la BottomNavigationBar
+                  final homeState = context.findAncestorStateOfType<_HomeScreenState>();
+                  if (homeState != null) {
+                    homeState.setState(() {
+                      homeState._currentIndex = 1;
+                    });
+                  }
                 },
               ),
             ),

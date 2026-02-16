@@ -329,7 +329,8 @@ func faire_requete(methode: String, endpoint: String, data = null, callback: Cal
 				reponse = {}
 			callback.call(succes, reponse)
 		
-		requete.queue_free()
+		if is_instance_valid(requete):
+			requete.queue_free()
 	)
 	
 	requete.request(url, headers, method_int, body)
