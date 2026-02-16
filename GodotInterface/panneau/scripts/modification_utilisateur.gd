@@ -50,6 +50,7 @@ var _orig_focus:  Dictionary = {}
 @onready var btn_profiljoueur: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonProfilJoueur
 @onready var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonParamètres
 @onready var btn_deconnexion: Button = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonDeconnexion") as Button
+@onready var btn_supprimer_compte: Button = get_node_or_null("ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonSupprimerCompte") as Button
 @onready var label_alerte: Label = get_node_or_null(BASE + "LabelAlerte") as Label
 @onready var option_pays: OptionButton = get_node_or_null(BASE + "OptionButtonPays") as OptionButton
 
@@ -104,6 +105,8 @@ func _ready() -> void:
 	btn_accueil.pressed.connect(_on_accueil_pressed)
 	if btn_deconnexion:
 		btn_deconnexion.pressed.connect(_on_deconnexion_pressed)
+	if btn_supprimer_compte:
+		btn_supprimer_compte.pressed.connect(_on_supprimer_compte_pressed)
 	
 	btn_profils.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_jeux.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -159,8 +162,19 @@ var _save_errors: Array[String] = []
 
 func _sauvegarder_donnees_profil() -> void:
 	var user = ApiClient.utilisateur_actuel
-	var user_id = str(user.get("userId"))
+	# Utiliser Global.user_id qui est fiable (défini à la connexion)
+	var user_id = Global.user_id
+	if user_id == "" or user_id == "null":
+		user_id = str(user.get("userId", ""))
 	var joueur = ApiClient.joueur_actuel
+	
+	print("[Save] user_id: ", user_id, " joueur: ", joueur)
+	
+	if user_id == "" or user_id == "null":
+		label_alerte.visible = true
+		label_alerte.add_theme_color_override("font_color", Color(1.0, 0.2, 0.2))
+		label_alerte.text = "❌ Erreur: session invalide, veuillez vous reconnecter."
+		return
 	
 	# Récupérer les valeurs des champs
 	var email = get_node(BASE + "LineEditMail").text.strip_edges()
@@ -479,42 +493,123 @@ func _charger_donnees_profil() -> void:
 	
 	var user_id = str(user.get("userId"))
 	
-	print("Chargement du profil pour : ", user_id)
-
+	print("📥 Chargement initial du profil pour : ", user_id)
+	
+	# ÉTAPE 1 : Charger immédiatement les données depuis le cache (affichage instantané)
 	if user.has("email"):
 		get_node(BASE + "LineEditMail").text = user["email"]
 	if user.has("firstName"):
 		get_node(BASE + "LineEditPrénom").text = user["firstName"]
 	if user.has("lastName"):
 		get_node(BASE + "LineEditNom").text = user["lastName"]
-
-	ApiClient.recuperer_utilisateur(user_id, func(succes, data):
-		if succes and data:
-			if data.get("phone"):
-				get_node(BASE + "LineEditTelephone").text = data["phone"]
-	)
-
-	ApiClient.recuperer_joueur_par_userid(user_id, func(succes, data):
-		if succes and data:
-			if data.get("username"):
-				get_node(BASE + "LineEditPseudo").text = data["username"]
+	if user.has("phone"):
+		get_node(BASE + "LineEditTelephone").text = user["phone"]
+	
+	# Si le joueur est en cache, charger le pseudo
+	var joueur = ApiClient.joueur_actuel
+	if joueur != null and joueur.has("username"):
+		get_node(BASE + "LineEditPseudo").text = joueur["username"]
+	
+	# Si l'adresse est en cache, la charger
+	var adresse = ApiClient.adresse_actuelle
+	if adresse != null:
+		if adresse.get("path"):
+			get_node(BASE + "LineEditAdresse").text = adresse["path"]
+		elif adresse.get("street"):
+			get_node(BASE + "LineEditAdresse").text = adresse["street"]
+		
+		if adresse.get("zipCode"):
+			get_node(BASE + "LineCodePostal").text = adresse["zipCode"]
+		elif adresse.get("postalCode"):
+			get_node(BASE + "LineCodePostal").text = adresse["postalCode"]
 			
-			ApiClient.joueur_actuel = data
+		if adresse.get("city"):
+			get_node(BASE + "LineEditVille").text = adresse["city"]
+		
+		if adresse.get("country") and option_pays != null:
+			var country_code = adresse["country"]
+			var country_name = _get_country_name_from_code(country_code)
+			for i in range(PAYS_LIST.size()):
+				if PAYS_LIST[i] == country_name:
+					option_pays.select(i)
+					break
+	
+	print("✅ Données initiales affichées depuis le cache")
+	
+	# ÉTAPE 2 : Rafraîchir depuis l'API pour avoir les données les plus récentes
+	print("🔄 Rafraîchissement depuis la base de données...")
+	
+	# 1. Rafraîchir les données utilisateur depuis l'API
+	ApiClient.recuperer_utilisateur(user_id, func(succes, data):
+		if succes and data is Dictionary:
+			print("✅ Données utilisateur rafraîchies depuis l'API")
+			print("[API] Réponse utilisateur: ", data)
+			
+			# Vérifier si la réponse est wrappée dans un champ "data"
+			var user_data = data
+			if data.has("data") and data["data"] is Dictionary:
+				user_data = data["data"]
+			
+			# Mettre à jour le cache sans perdre le userId
+			if user_data.has("userId"):
+				ApiClient.utilisateur_actuel = user_data
+			else:
+				# Fusionner avec le cache existant
+				for key in user_data.keys():
+					ApiClient.utilisateur_actuel[key] = user_data[key]
+			
+			# Mettre à jour les champs
+			if user_data.get("email"):
+				get_node(BASE + "LineEditMail").text = user_data["email"]
+			if user_data.get("firstName"):
+				get_node(BASE + "LineEditPrénom").text = user_data["firstName"]
+			if user_data.get("lastName"):
+				get_node(BASE + "LineEditNom").text = user_data["lastName"]
+			if user_data.get("phone"):
+				get_node(BASE + "LineEditTelephone").text = user_data["phone"]
+		else:
+			print("⚠️ Impossible de rafraîchir les données utilisateur (cache utilisé)")
 	)
 
+	# 2. Rafraîchir les données du joueur (pseudo) depuis l'API
+	ApiClient.recuperer_joueur_par_userid(user_id, func(succes, data):
+		if succes and data is Dictionary:
+			print("✅ Données joueur rafraîchies depuis l'API")
+			print("[API] Réponse joueur: ", data)
+			
+			# Vérifier si la réponse est wrappée
+			var player_data = data
+			if data.has("data") and data["data"] is Dictionary:
+				player_data = data["data"]
+			
+			# Mettre à jour le cache
+			ApiClient.joueur_actuel = player_data
+			
+			# Mettre à jour le champ pseudo
+			if player_data.get("username"):
+				get_node(BASE + "LineEditPseudo").text = player_data["username"]
+				print("📝 Pseudo rafraîchi : ", player_data["username"])
+		else:
+			print("⚠️ Aucun profil joueur trouvé (sera créé à la sauvegarde)")
+			ApiClient.joueur_actuel = null
+	)
+
+	# 3. Rafraîchir l'adresse depuis l'API
 	ApiClient.recuperer_adresse(user_id, func(succes, data):
 		if succes and data:
-			# Stocker l'adresse pour savoir qu'elle existe
+			print("✅ Adresse rafraîchie depuis l'API")
+			# Stocker l'adresse
 			ApiClient.adresse_actuelle = data
 			
+			# Mettre à jour les champs d'adresse
 			if data.get("path"):
 				get_node(BASE + "LineEditAdresse").text = data["path"]
-			if data.get("street"):
+			elif data.get("street"):
 				get_node(BASE + "LineEditAdresse").text = data["street"]
 			
 			if data.get("zipCode"):
 				get_node(BASE + "LineCodePostal").text = data["zipCode"]
-			if data.get("postalCode"):
+			elif data.get("postalCode"):
 				get_node(BASE + "LineCodePostal").text = data["postalCode"]
 				
 			if data.get("city"):
@@ -529,6 +624,7 @@ func _charger_donnees_profil() -> void:
 						option_pays.select(i)
 						break
 		else:
+			print("⚠️ Aucune adresse trouvée (sera créée à la sauvegarde)")
 			# Pas d'adresse existante
 			ApiClient.adresse_actuelle = null
 	)
@@ -563,6 +659,91 @@ func _on_deconnexion_pressed() -> void:
 	var err = get_tree().change_scene_to_file(CONNEXION)
 	if err != OK:
 		push_error("Erreur lors du changement de scène: %s" % err)
+
+func _on_supprimer_compte_pressed() -> void:
+	# Créer une boîte de dialogue de confirmation
+	var dialog = ConfirmationDialog.new()
+	dialog.dialog_text = "⚠️ ATTENTION !\n\nVoulez-vous vraiment supprimer votre compte ?\n\nCette action est IRRÉVERSIBLE et supprimera :\n• Toutes vos données personnelles\n• Votre profil joueur\n• Vos statistiques et scores\n• Votre inventaire\n\nÊtes-vous absolument sûr(e) ?"
+	dialog.title = "Confirmation de suppression"
+	dialog.ok_button_text = "OUI, SUPPRIMER MON COMPTE"
+	dialog.cancel_button_text = "Annuler"
+	dialog.dialog_autowrap = true
+	
+	# Connecter le signal de confirmation
+	dialog.confirmed.connect(func():
+		_executer_suppression_compte()
+		dialog.queue_free()
+	)
+	
+	# Connecter le signal d'annulation
+	dialog.canceled.connect(func():
+		print("Suppression de compte annulée")
+		dialog.queue_free()
+	)
+	
+	add_child(dialog)
+	dialog.popup_centered(Vector2(500, 300))
+
+func _executer_suppression_compte() -> void:
+	var user = ApiClient.utilisateur_actuel
+	if user == null:
+		push_warning("Utilisateur non connecté")
+		return
+	
+	var user_id = str(user.get("userId"))
+	
+	# Désactiver les boutons pendant la suppression
+	if btn_supprimer_compte:
+		btn_supprimer_compte.disabled = true
+		btn_supprimer_compte.text = "Suppression en cours..."
+	
+	if button_sauvegarde:
+		button_sauvegarde.disabled = true
+	
+	print("🗑️ Suppression du compte utilisateur : ", user_id)
+	
+	# Appeler l'API pour supprimer l'utilisateur
+	ApiClient.supprimer_utilisateur(user_id, func(succes, data):
+		if succes:
+			print("✅ Compte supprimé avec succès")
+			
+			# Afficher un message de confirmation
+			var confirmation = AcceptDialog.new()
+			confirmation.dialog_text = "✅ Votre compte a été supprimé avec succès.\n\nVous allez être redirigé vers la page de connexion."
+			confirmation.title = "Compte supprimé"
+			confirmation.ok_button_text = "OK"
+			
+			confirmation.confirmed.connect(func():
+				# Déconnecter et rediriger vers la page de connexion
+				Global.logout()
+				get_tree().change_scene_to_file(CONNEXION)
+				confirmation.queue_free()
+			)
+			
+			add_child(confirmation)
+			confirmation.popup_centered()
+		else:
+			print("❌ Erreur lors de la suppression du compte")
+			
+			# Afficher un message d'erreur
+			var erreur = AcceptDialog.new()
+			erreur.dialog_text = "❌ Une erreur est survenue lors de la suppression de votre compte.\n\nVeuillez réessayer plus tard ou contacter le support."
+			erreur.title = "Erreur"
+			erreur.ok_button_text = "OK"
+			
+			erreur.confirmed.connect(func():
+				# Réactiver les boutons
+				if btn_supprimer_compte:
+					btn_supprimer_compte.disabled = false
+					btn_supprimer_compte.text = "Supprimer le compte"
+				if button_sauvegarde:
+					button_sauvegarde.disabled = false
+				erreur.queue_free()
+			)
+			
+			add_child(erreur)
+			erreur.popup_centered()
+	)
 
 func _on_boutique_pressed() -> void:
 	var err = get_tree().change_scene_to_file(BOUTIQUE)

@@ -34,9 +34,9 @@ var skins_container: VBoxContainer = null
 
 # Skins disponibles à l'achat (correspondant à item.i_name dans la BDD)
 var available_skins = [
-	{"name": "Knight Rose", "item_name": "knightrose", "item_id": 1, "price": 200},
-	{"name": "Knight Bleu", "item_name": "knightbleu", "item_id": 2, "price": 500},
-	{"name": "Knight Vert", "item_name": "knightvert", "item_id": 3, "price": 1000}
+	{"name": "Knight Rose", "item_name": "knightrose", "item_id": 1, "price": 30},
+	{"name": "Knight Bleu", "item_name": "knightbleu", "item_id": 2, "price": 50},
+	{"name": "Knight Vert", "item_name": "knightvert", "item_id": 3, "price": 100}
 ]
 
 var player_inventory: Array = []

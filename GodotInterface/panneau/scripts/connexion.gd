@@ -113,6 +113,26 @@ func _on_connexion_reponse(succes: bool, data: Variant) -> void:
 			ApiClient.utilisateur_actuel = payload
 			ApiClient.set_auth_token(Global.auth_token)
 
+			# Charger le joueur et l'adresse pour le cache
+			var user_id = Global.user_id
+			ApiClient.recuperer_joueur_par_userid(user_id, func(_succes_joueur, data_joueur):
+				if _succes_joueur and data_joueur:
+					ApiClient.joueur_actuel = data_joueur
+					print("✅ Profil joueur chargé dans le cache")
+				else:
+					print("⚠️ Pas de profil joueur")
+					ApiClient.joueur_actuel = null
+			)
+			
+			ApiClient.recuperer_adresse(user_id, func(_succes_adresse, data_adresse):
+				if _succes_adresse and data_adresse:
+					ApiClient.adresse_actuelle = data_adresse
+					print("✅ Adresse chargée dans le cache")
+				else:
+					print("⚠️ Pas d'adresse")
+					ApiClient.adresse_actuelle = null
+			)
+
 			afficher_succes("Connecté ! Bienvenue " + Global.username)
 			await get_tree().create_timer(1.0).timeout
 			get_tree().change_scene_to_file(HOME_SCENE)
