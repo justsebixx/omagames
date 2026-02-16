@@ -3,6 +3,7 @@ extends Area2D
 # Zone de fin de niveau
 
 @onready var game_manager = %GameManager
+var active_finish_screen: CanvasLayer = null
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.name == "Player":
@@ -23,6 +24,10 @@ func _show_finish_screen():
 	if is_multiplayer:
 		# Envoyer notre score final au serveur
 		MultiplayerManager.notify_game_finish(player_name, local_score)
+		
+		# Connecter au signal pour mettre à jour quand d'autres joueurs finissent
+		if not MultiplayerManager.player_finished.is_connected(_on_other_player_finished):
+			MultiplayerManager.player_finished.connect(_on_other_player_finished)
 		
 		# Afficher l'écran de classement
 		_show_multiplayer_results(player_name, local_score)
@@ -75,6 +80,9 @@ func _show_multiplayer_results(player_name: String, local_score: int):
 	
 	# Ajouter à la scène
 	get_tree().current_scene.add_child(finish_screen)
+	
+	# Sauvegarder la référence à l'écran de fin actif
+	active_finish_screen = finish_screen
 	
 	# En multijoueur, on ne met PAS en pause pour continuer à envoyer les positions des plateformes
 	# Le joueur local est juste bloqué visuellement par l'écran de fin
@@ -406,8 +414,43 @@ func _update_ranking_display(ranking_container: VBoxContainer, scores: Dictionar
 		rank += 1
 
 
+func _on_other_player_finished(peer_id: int, player_name: String, score: int):
+	"""Appelé quand un autre joueur finit - met à jour l'affichage"""
+	if not active_finish_screen or not is_instance_valid(active_finish_screen):
+		return
+	
+	print("[Finish] Mise à jour du classement: ", player_name, " a fini avec ", score, " points")
+	
+	# Récupérer tous les scores mis à jour
+	var all_scores = MultiplayerManager.get_all_player_scores()
+	
+	# Ajouter notre propre score
+	all_scores[Lobby.get_my_id()] = {
+		"name": Lobby.player_info.get("name", "Joueur"),
+		"score": game_manager.score
+	}
+	
+	# Mettre à jour le classement
+	var ranking_container = active_finish_screen.get_node_or_null("Panel/CenterPanel/MarginContainer/VBoxContainer/RankingContainer")
+	if ranking_container:
+		_update_ranking_display(ranking_container, all_scores)
+		
+		# Mettre à jour le message de contenu
+		var content = active_finish_screen.get_node_or_null("Panel/CenterPanel/MarginContainer/VBoxContainer/Content")
+		if content:
+			var nb_finished = all_scores.size()
+			var nb_total = Lobby.players.size() + 1  # +1 pour nous
+			if nb_finished >= nb_total:
+				content.text = "Tous les joueurs ont terminé!"
+			else:
+				content.text = "En attente des autres joueurs... (" + str(nb_finished) + "/" + str(nb_total) + ")"
+
 func _on_quit_pressed():
 	get_tree().paused = false
+	
+	# Déconnecter du signal si connecté
+	if MultiplayerManager.player_finished.is_connected(_on_other_player_finished):
+		MultiplayerManager.player_finished.disconnect(_on_other_player_finished)
 	
 	# Déconnecter du serveur si en multijoueur
 	if Lobby.is_ws_connected():
