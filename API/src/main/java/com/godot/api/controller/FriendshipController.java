@@ -65,6 +65,14 @@ public class FriendshipController {
         return ResponseEntity.ok(ApiResponse.success(friendships));
     }
 
+    @GetMapping("/is-blocked")
+    public ResponseEntity<ApiResponse<Boolean>> isBlocked(
+            @RequestParam UUID userId1,
+            @RequestParam UUID userId2) {
+        boolean blocked = friendshipService.isBlockedBetween(userId1, userId2);
+        return ResponseEntity.ok(ApiResponse.success(blocked));
+    }
+
     @GetMapping("/sent/{userId}")
     public ResponseEntity<ApiResponse<List<Friendship>>> getFriendshipsSent(@PathVariable UUID userId) {
         List<Friendship> friendships = friendshipService.getFriendshipsSent(userId);

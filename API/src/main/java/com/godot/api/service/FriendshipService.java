@@ -23,6 +23,13 @@ public class FriendshipService {
         if (userIdRequester.equals(userIdReceiver)) {
             throw new IllegalArgumentException("Un utilisateur ne peut pas s'ajouter lui-même comme ami");
         }
+
+        // Vérifier si un blocage existe entre les deux utilisateurs
+        List<Friendship> blocked = friendshipRepository.findBlockedBetweenUsers(userIdRequester, userIdReceiver);
+        if (!blocked.isEmpty()) {
+            throw new IllegalArgumentException("Impossible d'envoyer une demande d'amitié : un blocage existe entre ces utilisateurs");
+        }
+
         if (friendshipRepository.existsByUserIdRequesterAndUserIdReceiver(userIdRequester, userIdReceiver) ||
             friendshipRepository.existsByUserIdRequesterAndUserIdReceiver(userIdReceiver, userIdRequester)) {
             throw new DuplicateResourceException("Une demande d'amitié existe déjà entre ces utilisateurs");
@@ -61,6 +68,10 @@ public class FriendshipService {
 
     public List<Friendship> getBlockedUsers(UUID userId) {
         return friendshipRepository.findBlockedByUser(userId);
+    }
+
+    public boolean isBlockedBetween(UUID userId1, UUID userId2) {
+        return !friendshipRepository.findBlockedBetweenUsers(userId1, userId2).isEmpty();
     }
 
     public List<Friendship> getFriendshipsSent(UUID userId) {
