@@ -39,11 +39,13 @@ class FriendProvider extends ChangeNotifier {
         _apiService!.getAcceptedFriendships(_currentUserId!),
         _apiService!.getPendingRequests(_currentUserId!),
         _apiService!.getFriendshipsSent(_currentUserId!),
+        _apiService!.getBlockedFriendships(_currentUserId!),
       ]);
 
       final acceptedResponse = results[0];
       final pendingResponse = results[1];
       final sentResponse = results[2];
+      final blockedResponse = results[3];
 
       if (acceptedResponse.success && acceptedResponse.data != null) {
         final List<dynamic> acceptedData = acceptedResponse.data is List
@@ -82,6 +84,18 @@ class FriendProvider extends ChangeNotifier {
       }
 
       _pendingFriends = allPending;
+
+      // 3. Utilisateurs bloqués
+      if (blockedResponse.success && blockedResponse.data != null) {
+        final List<dynamic> blockedData = blockedResponse.data is List
+            ? blockedResponse.data
+            : [blockedResponse.data];
+
+        _blockedUsers.clear();
+        _blockedUsers.addAll(await _parseFriendships(blockedData));
+      } else {
+        _blockedUsers.clear();
+      }
 
       _isInitialized = true;
       _isLoading = false;
@@ -260,12 +274,20 @@ class FriendProvider extends ChangeNotifier {
         return false;
       }
 
-      // Vérifier si déjà ami
+      // Vérifier si déjà ami ou bloqué
       final alreadyFriend =
           _friends.any((f) => f.id == receiverUserId) ||
           _pendingFriends.any((f) => f.id == receiverUserId);
       if (alreadyFriend) {
         _error = 'Cet utilisateur est déjà dans votre liste';
+        _isLoading = false;
+        notifyListeners();
+        return false;
+      }
+
+      final isBlocked = _blockedUsers.any((f) => f.id == receiverUserId);
+      if (isBlocked) {
+        _error = 'Cet utilisateur est bloqué. Débloquez-le d\'abord.';
         _isLoading = false;
         notifyListeners();
         return false;
@@ -361,7 +383,7 @@ class FriendProvider extends ChangeNotifier {
 
   /// Bloquer un utilisateur
   Future<void> blockUser(String friendId) async {
-    if (_apiService == null) return;
+    if (_apiService == null || _currentUserId == null) return;
 
     Friend? friend;
     try {
@@ -377,7 +399,7 @@ class FriendProvider extends ChangeNotifier {
     if (friend.friendshipId == 0) return;
 
     try {
-      final response = await _apiService!.blockFriendship(friend.friendshipId);
+      final response = await _apiService!.blockFriendship(friend.friendshipId, _currentUserId!);
       if (response.success) {
         await loadFriends();
       } else {
@@ -420,5 +442,27 @@ class FriendProvider extends ChangeNotifier {
   void clearError() {
     _error = null;
     notifyListeners();
+  }
+
+  /// Vérifie si un utilisateur est bloqué (par moi)
+  bool isUserBlocked(String userId) {
+    return _blockedUsers.any((f) => f.id == userId);
+  }
+
+  /// Vérifie si un blocage existe entre moi et l'autre utilisateur (dans les 2 sens)
+  Future<bool> isBlockedBetween(String otherUserId) async {
+    if (_currentUserId == null || _apiService == null) return false;
+
+    // Vérification locale d'abord (si je l'ai bloqué)
+    if (_blockedUsers.any((f) => f.id == otherUserId)) return true;
+
+    // Vérification API (si lui m'a bloqué)
+    try {
+      final response = await _apiService!.isBlockedBetween(_currentUserId!, otherUserId);
+      if (response.success && response.data != null) {
+        return response.data == true;
+      }
+    } catch (_) {}
+    return false;
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/chat_provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/friend_provider.dart';
 import '../models/message.dart';
 import '../theme/app_theme.dart';
 
@@ -24,6 +25,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   Timer? _pollingTimer;
+  bool _isBlocked = false;
 
   @override
   void initState() {
@@ -39,12 +41,25 @@ class _ConversationScreenState extends State<ConversationScreen> {
       
       chatProvider.loadConversation(widget.friendId);
       chatProvider.markAsRead(widget.friendId);
+
+      // Vérifier si un blocage existe entre les deux utilisateurs
+      _checkBlocked();
       
       // Démarrer le polling pour recharger la conversation toutes les 2 secondes
       _pollingTimer = Timer.periodic(const Duration(seconds: 2), (_) {
         chatProvider.loadConversation(widget.friendId);
       });
     });
+  }
+
+  Future<void> _checkBlocked() async {
+    final friendProvider = context.read<FriendProvider>();
+    final blocked = await friendProvider.isBlockedBetween(widget.friendId);
+    if (mounted && blocked != _isBlocked) {
+      setState(() {
+        _isBlocked = blocked;
+      });
+    }
   }
 
   @override
@@ -57,6 +72,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   void _sendMessage() async {
     if (_messageController.text.trim().isEmpty) return;
+    if (_isBlocked) return;
     
     final message = _messageController.text;
     _messageController.clear();
@@ -141,6 +157,38 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   Widget _buildMessageInput() {
+    if (_isBlocked) {
+      return Container(
+        padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 16,
+          bottom: MediaQuery.of(context).padding.bottom + 16,
+        ),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardTheme.color,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, -5),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.block_rounded, color: Colors.grey[500], size: 20),
+            const SizedBox(width: 8),
+            Text(
+              'Utilisateur bloqué',
+              style: TextStyle(color: Colors.grey[500], fontStyle: FontStyle.italic),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
       padding: EdgeInsets.only(
         left: 16,
