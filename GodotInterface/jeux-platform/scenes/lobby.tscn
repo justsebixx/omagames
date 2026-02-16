@@ -146,11 +146,6 @@ visible = false
 layout_mode = 2
 text = "Prêt"
 
-[node name="LeaveRoomButton" type="Button" parent="MultiplayerMenu"]
-visible = false
-layout_mode = 2
-text = "Quitter la room"
-
 [node name="StartButton" type="Button" parent="MultiplayerMenu"]
 visible = false
 layout_mode = 2
@@ -269,7 +264,6 @@ visible = false
 [connection signal="pressed" from="MultiplayerMenu/ButtonsContainer/CreateButton" to="." method="_on_create_button_pressed"]
 [connection signal="pressed" from="MultiplayerMenu/ButtonsContainer/JoinButton" to="." method="_on_join_button_pressed"]
 [connection signal="pressed" from="MultiplayerMenu/ReadyButton" to="." method="_on_ready_button_pressed"]
-[connection signal="pressed" from="MultiplayerMenu/LeaveRoomButton" to="." method="_on_leave_room_button_pressed"]
 [connection signal="pressed" from="MultiplayerMenu/StartButton" to="." method="_on_start_button_pressed"]
 [connection signal="pressed" from="MultiplayerMenu/BackButton" to="." method="_on_back_to_main_pressed"]
 [connection signal="value_changed" from="SettingsMenu/MasterContainer/MasterSlider" to="." method="_on_master_slider_changed"]

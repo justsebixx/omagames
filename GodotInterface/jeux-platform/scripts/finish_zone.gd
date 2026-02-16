@@ -2,8 +2,9 @@ extends Area2D
 
 # Zone de fin de niveau
 
+const GAME_ID = "platform_game_2025"  # ID du jeu de plateforme dans la base de données
+
 @onready var game_manager = %GameManager
-var active_finish_screen: CanvasLayer = null
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.name == "Player":
@@ -18,16 +19,66 @@ func _show_finish_screen():
 	if Lobby.is_ws_connected():
 		player_name = Lobby.player_info.get("name", "Joueur")
 	
+	# Enregistrer le score dans la base de données si connecté depuis le panneau
+	if Global.player_id != "" and Global.auth_token != "":
+		var won = true  # Le joueur a fini le niveau
+		print("[Finish] Enregistrement du score: ", local_score, " pour le joueur: ", Global.player_id)
+		
+		# 1. Récupérer les données actuelles du joueur
+		ApiClient.recuperer_joueur(Global.player_id, func(succes_get: bool, player_data: Variant):
+			if not succes_get or player_data == null:
+				print("[Finish] ✗ Impossible de récupérer les données du joueur")
+				return
+			
+			# 2. Calculer les nouveaux totaux
+			var current_total_points = player_data.get("pTotalPoints", 0)
+			if current_total_points == null or current_total_points == 0:
+				current_total_points = player_data.get("totalPoints", 0)
+			var current_total_score = player_data.get("totalScore", 0)
+			
+			var new_total_points = current_total_points + local_score
+			var new_total_score = current_total_score + local_score
+			
+			print("[Finish] Totaux actuels - Points: ", current_total_points, " Score: ", current_total_score)
+			print("[Finish] Nouveaux totaux - Points: ", new_total_points, " Score: ", new_total_score)
+			
+			# 3. Mettre à jour le joueur avec les nouveaux totaux
+			var update_data = {
+				"totalPoints": new_total_points,
+				"totalScore": new_total_score
+			}
+			
+			ApiClient.mettre_a_jour_joueur(Global.player_id, update_data, func(succes_update: bool, data_update: Variant):
+				if succes_update:
+					print("[Finish] ✓ Totaux mis à jour avec succès!")
+					print("[Finish] TotalPoints: ", new_total_points, " | TotalScore: ", new_total_score)
+					
+					# 4. Optionnel: enregistrer aussi dans les stats
+					ApiClient.enregistrer_partie(Global.player_id, GAME_ID, local_score, won, func(succes_stats: bool, _data_stats: Variant):
+						if succes_stats:
+							print("[Finish] ✓ Stats de la partie enregistrées")
+						else:
+							print("[Finish] ⚠ Erreur lors de l'enregistrement des stats (totaux déjà mis à jour)")
+					)
+				else:
+					print("[Finish] ✗ Erreur lors de la mise à jour des totaux")
+					if data_update != null:
+						print("[Finish] Erreur: ", data_update)
+			)
+		)
+	elif Global.auth_token != "":
+		print("[Finish] ⚠ Player ID non disponible, impossible d'enregistrer le score")
+		print("[Finish] User ID: ", Global.user_id)
+		print("[Finish] Token présent: ", Global.auth_token != "")
+	else:
+		print("[Finish] Mode hors ligne, score non enregistré")
+	
 	# Vérifier si on est en multijoueur
 	var is_multiplayer = Lobby.is_ws_connected() and MultiplayerManager.is_multiplayer_active
 	
 	if is_multiplayer:
 		# Envoyer notre score final au serveur
 		MultiplayerManager.notify_game_finish(player_name, local_score)
-		
-		# Connecter au signal pour mettre à jour quand d'autres joueurs finissent
-		if not MultiplayerManager.player_finished.is_connected(_on_other_player_finished):
-			MultiplayerManager.player_finished.connect(_on_other_player_finished)
 		
 		# Afficher l'écran de classement
 		_show_multiplayer_results(player_name, local_score)
@@ -80,9 +131,6 @@ func _show_multiplayer_results(player_name: String, local_score: int):
 	
 	# Ajouter à la scène
 	get_tree().current_scene.add_child(finish_screen)
-	
-	# Sauvegarder la référence à l'écran de fin actif
-	active_finish_screen = finish_screen
 	
 	# En multijoueur, on ne met PAS en pause pour continuer à envoyer les positions des plateformes
 	# Le joueur local est juste bloqué visuellement par l'écran de fin
@@ -414,43 +462,8 @@ func _update_ranking_display(ranking_container: VBoxContainer, scores: Dictionar
 		rank += 1
 
 
-func _on_other_player_finished(peer_id: int, player_name: String, score: int):
-	"""Appelé quand un autre joueur finit - met à jour l'affichage"""
-	if not active_finish_screen or not is_instance_valid(active_finish_screen):
-		return
-	
-	print("[Finish] Mise à jour du classement: ", player_name, " a fini avec ", score, " points")
-	
-	# Récupérer tous les scores mis à jour
-	var all_scores = MultiplayerManager.get_all_player_scores()
-	
-	# Ajouter notre propre score
-	all_scores[Lobby.get_my_id()] = {
-		"name": Lobby.player_info.get("name", "Joueur"),
-		"score": game_manager.score
-	}
-	
-	# Mettre à jour le classement
-	var ranking_container = active_finish_screen.get_node_or_null("Panel/CenterPanel/MarginContainer/VBoxContainer/RankingContainer")
-	if ranking_container:
-		_update_ranking_display(ranking_container, all_scores)
-		
-		# Mettre à jour le message de contenu
-		var content = active_finish_screen.get_node_or_null("Panel/CenterPanel/MarginContainer/VBoxContainer/Content")
-		if content:
-			var nb_finished = all_scores.size()
-			var nb_total = Lobby.players.size() + 1  # +1 pour nous
-			if nb_finished >= nb_total:
-				content.text = "Tous les joueurs ont terminé!"
-			else:
-				content.text = "En attente des autres joueurs... (" + str(nb_finished) + "/" + str(nb_total) + ")"
-
 func _on_quit_pressed():
 	get_tree().paused = false
-	
-	# Déconnecter du signal si connecté
-	if MultiplayerManager.player_finished.is_connected(_on_other_player_finished):
-		MultiplayerManager.player_finished.disconnect(_on_other_player_finished)
 	
 	# Déconnecter du serveur si en multijoueur
 	if Lobby.is_ws_connected():

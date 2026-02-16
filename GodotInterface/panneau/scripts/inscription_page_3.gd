@@ -211,9 +211,15 @@ func _fields() -> Array[LineEdit]:
 	return [mail, confmail, MDP, confMDP]
 
 func _on_text_changed(_t: String, le: LineEdit) -> void:
+	# Toujours valider le mot de passe quand on tape dedans pour afficher les exigences
+	if le == MDP or le == confMDP:
+		_validate_passwords(true)
+	
 	if not _show_errors:
 		_restore_border(le)
-		if lbl_err: lbl_err.visible = false
+		# Ne pas cacher l'erreur si on tape dans le mot de passe (pour voir les exigences)
+		if lbl_err and le != MDP and le != confMDP:
+			lbl_err.visible = false
 		return
 	var empty := le.text.strip_edges().is_empty()
 	_set_red_border(le, empty)
@@ -244,26 +250,58 @@ func _validate_passwords(show_ui: bool) -> bool:
 	var p1 := MDP.text
 	var p2 := confMDP.text
 
-	var ok_len1 := p1.length() >= MIN_PWD_LEN
+	# Validation complète du mot de passe
+	var has_length := p1.length() >= MIN_PWD_LEN
+	var has_upper := _has_uppercase(p1)
+	var has_digit := _has_digit(p1)
+	var has_special := _has_special_char(p1)
+	
+	var ok_pwd1 := has_length and has_upper and has_digit and has_special
 	var ok_len2 := p2.length() >= MIN_PWD_LEN
 	var same := p1 == p2
-	var all_ok := ok_len1 and ok_len2 and same
+	var all_ok := ok_pwd1 and ok_len2 and same
 
 	if show_ui:
-		_set_red_border(MDP, not ok_len1)
-		_set_red_border(confMDP, not ok_len2 or (ok_len1 and ok_len2 and not same))
+		_set_red_border(MDP, not ok_pwd1)
+		_set_red_border(confMDP, not ok_len2 or (ok_pwd1 and ok_len2 and not same))
 
 		if lbl_err and not all_ok:
-			if not ok_len1 and not ok_len2:
-				lbl_err.text = "Les deux mots de passe sont trop courts (min %d caractères)." % MIN_PWD_LEN
-			elif not ok_len1:
-				lbl_err.text = "Mot de passe trop court (min %d caractères)." % MIN_PWD_LEN
+			# Afficher le premier critère manquant dans l'ordre de priorité
+			if not has_length:
+				lbl_err.text = "Il manque au moins %d caractères" % MIN_PWD_LEN
+			elif not has_upper:
+				lbl_err.text = "Il manque une majuscule"
+			elif not has_digit:
+				lbl_err.text = "Il manque un chiffre"
+			elif not has_special:
+				lbl_err.text = "Il manque un caractère spécial (!@#$%...)"
 			elif not ok_len2:
 				lbl_err.text = "Confirmation du mot de passe trop courte (min %d caractères)." % MIN_PWD_LEN
 			elif not same:
 				lbl_err.text = "Les deux mots de passe ne correspondent pas."
 			lbl_err.visible = true
 	return all_ok
+
+func _has_uppercase(text: String) -> bool:
+	for i in range(text.length()):
+		var c = text[i]
+		if c >= 'A' and c <= 'Z':
+			return true
+	return false
+
+func _has_digit(text: String) -> bool:
+	for i in range(text.length()):
+		var c = text[i]
+		if c >= '0' and c <= '9':
+			return true
+	return false
+
+func _has_special_char(text: String) -> bool:
+	var special_chars = "!@#$%^&*()_+-=[]{}|;:',.<>?/~`"
+	for i in range(text.length()):
+		if special_chars.contains(text[i]):
+			return true
+	return false
 
 func _restore_all_borders() -> void:
 	for f in _fields():

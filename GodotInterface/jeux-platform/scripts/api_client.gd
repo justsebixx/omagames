@@ -17,6 +17,19 @@ func recuperer_joueur_par_userid(user_id: String, callback: Callable):
 	"""Récupère le joueur par son ID utilisateur"""
 	faire_requete("GET", "/players/user/" + user_id, null, callback)
 
+func enregistrer_partie(player_id_param: String, game_id: String, score: int, won: bool, callback: Callable):
+	"""Enregistre le score d'une partie dans les stats"""
+	var endpoint = "/stats/record?playerId=" + player_id_param + "&gameId=" + game_id + "&score=" + str(score) + "&won=" + str(won).to_lower()
+	faire_requete("POST", endpoint, null, callback)
+
+func mettre_a_jour_joueur(player_id_param: String, data: Dictionary, callback: Callable):
+	"""Met à jour les données du joueur"""
+	faire_requete("PUT", "/players/" + player_id_param, data, callback)
+
+func recuperer_joueur(player_id_param: String, callback: Callable):
+	"""Récupère les informations d'un joueur par son ID"""
+	faire_requete("GET", "/players/" + player_id_param, null, callback)
+
 func faire_requete(methode: String, endpoint: String, body_data, callback: Callable):
 	var url = URL_BASE + endpoint
 	var headers = ["Content-Type: application/json"]

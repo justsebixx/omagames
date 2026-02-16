@@ -49,6 +49,23 @@ func _parse_command_line_args():
 		print("[Platform] Username: ", username)
 		print("[Platform] User ID: ", user_id)
 		print("[Platform] Token présent: ", auth_token != "")
+		
+		# Récupérer le player_id dès le démarrage
+		_fetch_player_id()
+
+func _fetch_player_id():
+	"""Récupère le player_id depuis l'API en utilisant le user_id"""
+	if user_id == "":
+		return
+	
+	ApiClient.recuperer_joueur_par_userid(user_id, func(succes: bool, data: Variant):
+		if succes and data is Dictionary:
+			var player_data: Dictionary = data
+			player_id = str(player_data.get("playerId", ""))
+			print("[Platform] Player ID récupéré: ", player_id)
+		else:
+			print("[Platform] Erreur lors de la récupération du player_id")
+	)
 
 func is_logged_in() -> bool:
 	return auth_token != "" and user_id != ""

@@ -18,7 +18,6 @@ extends Control
 @onready var join_button: Button = $MultiplayerMenu/ButtonsContainer/JoinButton
 @onready var create_button: Button = $MultiplayerMenu/ButtonsContainer/CreateButton
 @onready var ready_button: Button = $MultiplayerMenu/ReadyButton
-@onready var leave_room_button: Button = $MultiplayerMenu/LeaveRoomButton
 @onready var start_button: Button = $MultiplayerMenu/StartButton
 @onready var status_label: Label = $MultiplayerMenu/StatusLabel
 @onready var players_list: VBoxContainer = $MultiplayerMenu/PlayersList
@@ -86,7 +85,6 @@ func _show_multiplayer_menu():
 	chat_overlay.visible = true
 
 	ready_button.visible = false
-	leave_room_button.visible = false
 	start_button.visible = false
 	status_label.text = "Entrez un nom et un ID de room"
 
@@ -115,51 +113,10 @@ func _on_quit_button_pressed():
 	get_tree().quit()
 
 func _on_back_to_main_pressed():
-	# Nettoyer le multijoueur si actif
-	if MultiplayerManager.is_multiplayer_active:
-		MultiplayerManager.stop_multiplayer()
-	
 	if Lobby.is_ws_connected():
 		Lobby.leave_room()
 		Lobby.disconnect_from_server()
 	_show_main_menu()
-
-func _on_leave_room_button_pressed():
-	"""Quitte la room actuelle et reset l'interface pour en rejoindre une autre"""
-	print("[Lobby] Quitter la room...")
-	
-	# Nettoyer le multijoueur si actif
-	if MultiplayerManager.is_multiplayer_active:
-		MultiplayerManager.stop_multiplayer()
-	
-	# Déconnecter du serveur complètement
-	if Lobby.is_ws_connected():
-		Lobby.leave_room()
-		Lobby.disconnect_from_server()
-	
-	# Reset les variables d'état
-	is_ready = false
-	is_host = false
-	ready_count = 0
-	players_in_room.clear()
-	game_starting = false
-	
-	# Réinitialiser l'interface multijoueur
-	ready_button.visible = false
-	leave_room_button.visible = false
-	start_button.visible = false
-	join_button.disabled = false
-	create_button.disabled = false
-	
-	# Vider la liste des joueurs
-	for child in players_list.get_children():
-		child.queue_free()
-	
-	# Reset le message de statut
-	status_label.text = "Entrez un nom et un ID de room"
-	
-	print("[Lobby] Interface réinitialisée, prêt à rejoindre/créer une room")
-
 
 # ==================== PARAMÈTRES AUDIO ====================
 
@@ -353,7 +310,6 @@ func _on_create_button_pressed():
 	is_host = true
 	status_label.text = "Room créée! Vous êtes l'hôte. En attente des joueurs..."
 	ready_button.visible = true
-	leave_room_button.visible = true
 	_update_players_display()
 
 func _on_join_button_pressed():
@@ -397,7 +353,6 @@ func _on_join_button_pressed():
 	is_host = false
 	status_label.text = "Connecté! En attente que l'hôte lance la partie..."
 	ready_button.visible = true
-	leave_room_button.visible = true
 	_update_players_display()
 
 func _on_ready_button_pressed():
