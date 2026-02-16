@@ -55,16 +55,15 @@ public class AuthService {
         utilisateur.setBirthDate(request.getBirthDate() != null ? request.getBirthDate() : LocalDate.of(2000, 1, 1));
         utilisateur.setPhone(request.getPhone());
         utilisateur.setLocation(request.getLocation() != null ? request.getLocation() : "FR");
-        utilisateur.setAvatar(request.getAvatar());
         utilisateur.setIsVerified(false);
         utilisateur.setVerificationMailSent(false);
         utilisateur.setCreationDate(LocalDate.now());
         utilisateur.setModificationDate(LocalDate.now());
 
         Utilisateur saved = utilisateurRepository.save(utilisateur);
-        
+
         String token = jwtUtil.generateToken(saved);
-        
+
         return AuthResponse.fromUtilisateur(saved, token);
     }
 
@@ -77,7 +76,7 @@ public class AuthService {
         }
 
         String token = jwtUtil.generateToken(utilisateur);
-        
+
         return AuthResponse.fromUtilisateur(utilisateur, token);
     }
 
@@ -116,7 +115,7 @@ public class AuthService {
         adminRepository.save(admin);
 
         String token = jwtUtil.generateAdminToken(admin);
-        
+
         return AuthResponse.fromAdmin(admin, token);
     }
 }

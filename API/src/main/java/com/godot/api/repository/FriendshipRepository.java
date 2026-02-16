@@ -20,10 +20,10 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Integer>
 
     @Query("SELECT f FROM Friendship f WHERE (f.userIdRequester = :userId OR f.userIdReceiver = :userId) AND f.status = 1")
     List<Friendship> findAcceptedFriendshipsByUserId(@Param("userId") UUID userId);
-    
+
     @Query("SELECT f FROM Friendship f WHERE f.userIdReceiver = :userId AND f.status = 0")
     List<Friendship> findPendingFriendshipRequests(@Param("userId") UUID userId);
-    
+
     @Query("SELECT f FROM Friendship f WHERE f.userIdRequester = :userId AND f.status = 0")
     List<Friendship> findSentPendingRequests(@Param("userId") UUID userId);
 

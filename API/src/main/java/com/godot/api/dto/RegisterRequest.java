@@ -20,5 +20,4 @@ public class RegisterRequest {
     private LocalDate birthDate;
     private String phone;
     private String location;
-    private String avatar;
 }

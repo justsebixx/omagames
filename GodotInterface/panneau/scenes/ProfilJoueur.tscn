@@ -1,12 +1,10 @@
-[gd_scene load_steps=52 format=3 uid="uid://cvf862swwgy7q"]
+[gd_scene format=3 uid="uid://dpr0q3qckkdxs"]
 
-[ext_resource type="Script" uid="uid://c12a0v7icqkwc" path="res://scripts/profil_joueur.gd" id="1_7uouu"]
 [ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="2_a6wq1"]
 [ext_resource type="Texture2D" uid="uid://cn0aapmrda12e" path="res://assets/Line 1.png" id="3_m2ybl"]
 [ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="4_inshp"]
 [ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="5_ywnwk"]
 [ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="6_gnejo"]
-[ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="7_7uouu"]
 [ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="8_7oet2"]
 [ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="9_ish0o"]
 [ext_resource type="Texture2D" uid="uid://c2j6glhhalpsq" path="res://assets/Inscription.png" id="10_m2ybl"]
@@ -16,6 +14,291 @@
 [ext_resource type="Texture2D" uid="uid://bcq6bqcix02u0" path="res://assets/Rocket.png" id="12_ywnwk"]
 [ext_resource type="Texture2D" uid="uid://bgap02r2dqkfo" path="res://assets/shoppingcart.png" id="14_gnejo"]
 [ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="15_7uouu"]
+
+[sub_resource type="GDScript" id="GDScript_gnejo"]
+script/source = "extends Control
+
+# Constante pour le chemin de la scène
+const PROFIL_UTILISATEUR_SCENE := \"res://scenes/ModificationUtilisateur.tscn\"
+const PARAMETRES := \"res://scenes/parametres.tscn\"
+const HOME := \"res://scenes/home.tscn\"
+const JEUX := \"res://scenes/liste_jeux.tscn\"
+const BOUTIQUE = \"res://scenes/boutique.tscn\"
+const AMIS = \"res://scenes/amis.tscn\"
+const PANIER = \"res://scenes/panier.tscn\"
+const ACTUALITE = \"res://scenes/actualite.tscn\"
+const PROFIL_JOUEUR_SCENE := \"res://scenes/ProfilJoueur.tscn\"
+const CONNEXION := \"res://scenes/connexion.tscn\"
+
+# Boutons normaux
+@onready var btn_panier: Button = get_node_or_null(\"ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonPanier\") as Button
+@onready var btn_accueil: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAccueil
+@onready
+var btn_actualite: Button = get_node_or_null(\"ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonActualites\") as Button
+@onready
+var btn_profils: TextureButton = $ScrollContainer/MarginContainer/VBoxContainer/Panel/TextureButtonProfil
+@onready var btn_jeux: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonJeux
+@onready
+var btn_boutique: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonBoutique
+@onready var btn_amis: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonAmis
+@onready
+var btn_profiljoueur: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonProfilJoueur
+@onready
+var btn_parametres: Button = $ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonParamètres
+@onready var btn_deconnexion: Button = get_node_or_null(\"ScrollContainer/MarginContainer/VBoxContainer/Panel/ButtonDeconnexion\") as Button
+
+# Label pour le pseudo du joueur
+@onready
+var label_pseudo: Label = $ScrollContainer/MarginContainer/VBoxContainer/Panel/LabelPseudoJoueur
+
+@onready var photo_joueur: Sprite2D = get_node_or_null(\"ScrollContainer/MarginContainer/VBoxContainer/Panel/PhotoJoueur\") as Sprite2D
+
+var _center_avatar_target: TextureRect = null
+
+
+func _setup_center_avatar() -> void:
+	# Le Sprite2D PhotoJoueur sert de repère (position/scale) dans la scène.
+	var panel: Control = get_node_or_null(\"ScrollContainer/MarginContainer/VBoxContainer/Panel\") as Control
+	if panel == null or photo_joueur == null:
+		return
+	if photo_joueur.texture == null:
+		return
+
+	# Empêcher double création si _ready() est rappelé.
+	var existing: Node = (panel as Node).get_node_or_null(\"AvatarFrame\")
+	if existing != null:
+		_center_avatar_target = (existing as Node).get_node_or_null(\"AvatarImage\") as TextureRect
+		if _center_avatar_target:
+			photo_joueur.visible = false
+		return
+
+	var tex_size: Vector2 = (photo_joueur.texture as Texture2D).get_size()
+	var size: Vector2 = Vector2(tex_size.x * photo_joueur.scale.x, tex_size.y * photo_joueur.scale.y)
+	# Assurer un carré (nécessaire pour un masque circulaire propre)
+	var side: float = max(size.x, size.y)
+	size = Vector2(side, side)
+
+	# Le Sprite2D est centré; le Control utilise top-left
+	var top_left: Vector2 = photo_joueur.position - (size * 0.5)
+
+	# Cadre rond (bordure) via Panel + StyleBoxFlat
+	var frame: Panel = Panel.new()
+	frame.name = \"AvatarFrame\"
+	frame.position = top_left
+	frame.size = size
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = Color(0, 0, 0, 0)
+	sb.border_color = Color(1, 1, 1, 0.25)
+	sb.set_border_width_all(3)
+	var r: int = int(side * 0.5)
+	sb.corner_radius_top_left = r
+	sb.corner_radius_top_right = r
+	sb.corner_radius_bottom_left = r
+	sb.corner_radius_bottom_right = r
+	frame.add_theme_stylebox_override(\"panel\", sb)
+	panel.add_child(frame)
+
+	# Image avatar (recadrée en cercle via shader)
+	var avatar: TextureRect = TextureRect.new()
+	avatar.name = \"AvatarImage\"
+	avatar.position = Vector2.ZERO
+	avatar.size = size
+	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var shader: Shader = Shader.new()
+	shader.code = \"\"\"
+shader_type canvas_item;
+
+uniform float radius = 0.5;
+uniform float feather = 0.01;
+
+void fragment() {
+	vec2 p = UV - vec2(0.5);
+	float d = length(p);
+	float mask = 1.0 - smoothstep(radius - feather, radius, d);
+	vec4 col = texture(TEXTURE, UV);
+	COLOR = vec4(col.rgb, col.a * mask);
+}
+\"\"\"
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = shader
+	avatar.material = mat
+	frame.add_child(avatar)
+
+	_center_avatar_target = avatar
+	photo_joueur.visible = false
+
+# Label pour le score total (optionnel - peut ne pas exister dans la scène)
+var label_total_score: Label = null
+
+
+func _hide_panier_actualite_search() -> void:
+	var panel: Node = get_node_or_null(\"ScrollContainer/MarginContainer/VBoxContainer/Panel\")
+	if panel == null:
+		return
+
+	for node_name: String in [\"ButtonPanier\", \"Shoppingcart\", \"ButtonActualites\", \"LogoActualités\", \"LineEditRechercher\"]:
+		var n: Node = (panel as Node).get_node_or_null(node_name)
+		if n == null:
+			continue
+		if n is CanvasItem:
+			(n as CanvasItem).visible = false
+		if n is Control:
+			(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+# Liste de tous les boutons normaux
+
+
+func _ready() -> void:
+	# Connexion du bouton profil à sa fonction dédiée
+	_hide_panier_actualite_search()
+	_setup_center_avatar()
+	ApiClient.afficher_mon_avatar(btn_profils)
+	if _center_avatar_target:
+		ApiClient.afficher_mon_avatar(_center_avatar_target)
+
+	btn_profils.pressed.connect(_on_profils_pressed)
+	btn_jeux.pressed.connect(_on_jeux_pressed)
+	btn_boutique.pressed.connect(_on_boutique_pressed)
+	btn_amis.pressed.connect(_on_amis_pressed)
+	btn_profiljoueur.pressed.connect(_on_profiljoueur_pressed)
+	btn_parametres.pressed.connect(_on_parametres_pressed)
+	btn_accueil.pressed.connect(_on_accueil_pressed)
+	if btn_deconnexion:
+		btn_deconnexion.pressed.connect(_on_deconnexion_pressed)
+
+	btn_profils.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn_jeux.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn_boutique.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn_amis.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn_profiljoueur.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn_parametres.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn_accueil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if btn_deconnexion:
+		btn_deconnexion.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+	# Chercher le label de score (optionnel)
+	label_total_score = get_node_or_null(\"ScrollContainer/MarginContainer/VBoxContainer/Panel/LabelTotalScore\")
+	if not label_total_score:
+		print(\"[ProfilJoueur] Label score total non trouvé - implémentation dans la scène requise\")
+
+	# Afficher le pseudo du joueur connecté
+	_afficher_pseudo_joueur()
+	
+	# Afficher le score total
+	_afficher_score_total()
+
+
+func _afficher_pseudo_joueur() -> void:
+	if label_pseudo:
+		if Global.is_logged_in():
+			# Afficher le username ou le prénom si disponible
+			var pseudo = Global.username
+			if pseudo == \"\":
+				pseudo = Global.first_name
+			if pseudo == \"\":
+				pseudo = Global.user_email.split(\"@\")[0] if Global.user_email != \"\" else \"Joueur\"
+			label_pseudo.text = pseudo
+		else:
+			label_pseudo.text = \"Non connecté\"
+
+
+func _afficher_score_total() -> void:
+	\"\"\"Affiche le score total intégral du joueur (p_total_score)\"\"\"
+	if not Global.is_logged_in():
+		if label_total_score:
+			label_total_score.text = \"Score total: 0\"
+		return
+	
+	# Récupérer les données du joueur
+	ApiClient.recuperer_joueur(Global.player_id, func(succes, data):
+		if succes and data is Dictionary and data.has(\"data\"):
+			var player_data = (data as Dictionary)[\"data\"]
+			var total_score = player_data.get(\"pTotalScore\", 0)
+			
+			if label_total_score:
+				label_total_score.text = \"Score total: \" + str(total_score)
+		else:
+			if label_total_score:
+				label_total_score.text = \"Score total: Erreur\"
+	)
+
+
+# Fonction appelée quand on clique sur le bouton profil
+func _on_actualite_pressed() -> void:
+	var err = get_tree().change_scene_to_file(ACTUALITE)
+	if err != OK:
+		push_error(\"Erreur lors du changement de scène: %s\" % err)
+
+
+func _on_profils_pressed() -> void:
+	var err = get_tree().change_scene_to_file(PROFIL_UTILISATEUR_SCENE)
+	if err != OK:
+		push_error(\"Erreur lors du changement de scène: %s\" % err)
+
+
+func _on_accueil_pressed() -> void:
+	var err = get_tree().change_scene_to_file(HOME)
+	if err != OK:
+		push_error(\"Erreur lors du changement de scène: %s\" % err)
+
+
+func _on_jeux_pressed() -> void:
+	var err = get_tree().change_scene_to_file(JEUX)
+	if err != OK:
+		push_error(\"Erreur lors du changement de scène: %s\" % err)
+
+
+func _on_parametres_pressed() -> void:
+	var err = get_tree().change_scene_to_file(PARAMETRES)
+	if err != OK:
+		push_error(\"Erreur lors du changement de scène: %s\" % err)
+
+
+func _on_deconnexion_pressed() -> void:
+	Global.logout()
+	var err = get_tree().change_scene_to_file(CONNEXION)
+	if err != OK:
+		push_error(\"Erreur lors du changement de scène: %s\" % err)
+
+
+func _on_boutique_pressed() -> void:
+	var err = get_tree().change_scene_to_file(BOUTIQUE)
+	if err != OK:
+		push_error(\"Erreur lors du changement de scène: %s\" % err)
+
+
+func _on_panier_pressed() -> void:
+	var err = get_tree().change_scene_to_file(PANIER)
+	if err != OK:
+		push_error(\"Erreur lors du changement de scène: %s\" % err)
+
+
+func _on_amis_pressed() -> void:
+	var err = get_tree().change_scene_to_file(AMIS)
+	if err != OK:
+		push_error(\"Erreur lors du changement de scène: %s\" % err)
+
+
+func _on_profiljoueur_pressed() -> void:
+	var err = get_tree().change_scene_to_file(PROFIL_JOUEUR_SCENE)
+	if err != OK:
+		push_error(\"Erreur lors du changement de scène: %s\" % err)
+
+
+# Fonctions pour les effets visuels des boutons
+func _on_any_button_pressed(button: Button) -> void:
+	button.modulate = Color(0.8, 0.8, 0.8)
+	print(\"Bouton pressé :\", button.name)
+
+
+func _on_any_button_up(button: Button) -> void:
+	button.modulate = Color(1, 1, 1)
+"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vc333"]
 bg_color = Color(0, 0, 0, 1)
@@ -130,48 +413,6 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5i2po"]
-bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yo2hd"]
-content_margin_left = 40.0
-bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mmrp8"]
-content_margin_left = 40.0
-bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3apyi"]
-content_margin_left = 40.0
-bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sy011"]
-content_margin_left = 40.0
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
 border_width_top = 2
@@ -357,7 +598,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[node name="Control" type="Control"]
+[node name="Control" type="Control" unique_id=195332020]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -366,9 +607,9 @@ offset_right = -448.0
 offset_bottom = -512.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_7uouu")
+script = SubResource("GDScript_gnejo")
 
-[node name="ScrollContainer" type="ScrollContainer" parent="."]
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=218720936]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -379,19 +620,19 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_vc333")
 follow_focus = true
 draw_focus_border = true
 
-[node name="MarginContainer" type="MarginContainer" parent="ScrollContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="ScrollContainer" unique_id=347004799]
 layout_mode = 2
 theme_override_constants/margin_left = 24
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer" unique_id=1198493016]
 custom_minimum_size = Vector2(0, 1500)
 layout_mode = 2
 
-[node name="Panel" type="Panel" parent="ScrollContainer/MarginContainer/VBoxContainer"]
+[node name="Panel" type="Panel" parent="ScrollContainer/MarginContainer/VBoxContainer" unique_id=1319372834]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_hhep5")
 
-[node name="ProgressBarNiveau" type="ProgressBar" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ProgressBarNiveau" type="ProgressBar" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=699827833]
 layout_mode = 0
 offset_left = 246.0
 offset_top = 438.0
@@ -399,7 +640,7 @@ offset_right = 768.0
 offset_bottom = 465.0
 value = 30.0
 
-[node name="LabelPseudoJoueur" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelPseudoJoueur" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=2028931552]
 layout_mode = 0
 offset_left = 578.0
 offset_top = 313.0
@@ -407,7 +648,7 @@ offset_right = 635.0
 offset_bottom = 336.0
 text = "Pseudo"
 
-[node name="LabelProgression" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelProgression" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1554962327]
 layout_mode = 0
 offset_left = 248.0
 offset_top = 402.0
@@ -415,7 +656,7 @@ offset_right = 340.0
 offset_bottom = 425.0
 text = "Progression"
 
-[node name="LabelNiveau" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelNiveau" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=313791527]
 layout_mode = 0
 offset_left = 247.0
 offset_top = 478.0
@@ -423,7 +664,7 @@ offset_right = 287.0
 offset_bottom = 501.0
 text = "Niveau 1"
 
-[node name="LabelRealisations" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelRealisations" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=539255043]
 layout_mode = 0
 offset_left = 247.0
 offset_top = 535.0
@@ -431,18 +672,18 @@ offset_right = 341.0
 offset_bottom = 558.0
 text = "Réalisations"
 
-[node name="Logo" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="Logo" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=572371547]
 position = Vector2(70, 110)
 scale = Vector2(0.19166993, 0.18458983)
 texture = ExtResource("2_a6wq1")
 
-[node name="Line1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="Line1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=166622197]
 position = Vector2(178.99997, 592.0324)
 rotation = 3.1415927
 scale = Vector2(0.5390646, -1.1389403)
 texture = ExtResource("3_m2ybl")
 
-[node name="LineEditRechercher" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LineEditRechercher" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=2056541052]
 layout_mode = 0
 offset_left = 230.0
 offset_top = 67.0
@@ -452,12 +693,12 @@ theme_override_colors/font_outline_color = Color(0.017732391, 0.017732391, 0.017
 theme_override_font_sizes/font_size = 19
 text = "Rechercher en boutique"
 
-[node name="PhotoJoueur" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="PhotoJoueur" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1209569344]
 position = Vector2(606, 250.99998)
 scale = Vector2(0.64000005, 0.64000005)
 texture = ExtResource("9_ish0o")
 
-[node name="LabelInscription" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelInscription" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1374134860]
 layout_mode = 0
 offset_left = 345.0
 offset_top = 775.0
@@ -465,7 +706,7 @@ offset_right = 428.0
 offset_bottom = 798.0
 text = "Inscription"
 
-[node name="LabelCible" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelCible" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1066069216]
 layout_mode = 0
 offset_left = 730.0
 offset_top = 775.0
@@ -473,7 +714,7 @@ offset_right = 891.0
 offset_bottom = 799.0
 text = "Atteindre un objectif"
 
-[node name="LabelRocket" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelRocket" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=240506529]
 layout_mode = 0
 offset_left = 316.0
 offset_top = 1012.0
@@ -481,22 +722,22 @@ offset_right = 472.0
 offset_bottom = 1035.0
 text = "Excellente maîtrise !"
 
-[node name="Inscription" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="Inscription" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1295755359]
 position = Vector2(396, 676.00006)
 scale = Vector2(0.73518527, 0.7850879)
 texture = ExtResource("10_m2ybl")
 
-[node name="Cible" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="Cible" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1912669122]
 position = Vector2(807.00006, 676.00006)
 scale = Vector2(0.785, 0.785)
 texture = ExtResource("11_inshp")
 
-[node name="Rocket" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="Rocket" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1160330973]
 position = Vector2(396, 914)
 scale = Vector2(0.735, 0.735)
 texture = ExtResource("12_ywnwk")
 
-[node name="ButtonAccueil" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonAccueil" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=194556505]
 layout_mode = 0
 offset_top = 259.0
 offset_right = 156.0
@@ -507,7 +748,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_ywnwk")
 theme_override_styles/focus = SubResource("StyleBoxFlat_gnejo")
 text = "Accueil"
 
-[node name="ButtonBoutique" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonBoutique" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1684742187]
 layout_mode = 0
 offset_top = 316.0
 offset_right = 156.0
@@ -518,7 +759,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_ish0o")
 theme_override_styles/focus = SubResource("StyleBoxFlat_wl2cv")
 text = "Boutique"
 
-[node name="ButtonJeux" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonJeux" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=162331354]
 layout_mode = 0
 offset_top = 373.0
 offset_right = 156.0
@@ -529,19 +770,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_d0ok2")
 theme_override_styles/focus = SubResource("StyleBoxFlat_5i2po")
 text = "Jeux"
 
-[node name="ButtonProfilJoueur" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-layout_mode = 0
-offset_top = 430.0
-offset_right = 156.0
-offset_bottom = 465.0
-theme_override_colors/font_outline_color = Color(0.80998206, 0.5476807, 0.93003476, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_yo2hd")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_mmrp8")
-theme_override_styles/hover = SubResource("StyleBoxFlat_3apyi")
-theme_override_styles/focus = SubResource("StyleBoxFlat_sy011")
-text = "Profil Joueur"
-
-[node name="ButtonActualites" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonActualites" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=217636426]
 layout_mode = 0
 offset_top = 486.0
 offset_right = 156.0
@@ -552,32 +781,27 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_kxku7")
 theme_override_styles/focus = SubResource("StyleBoxFlat_dbasy")
 text = "Actualités"
 
-[node name="LogoAccueil" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LogoAccueil" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=2037396137]
 position = Vector2(19.000002, 276)
 scale = Vector2(0.8, 0.807)
 texture = ExtResource("4_inshp")
 
-[node name="LogoBoutique" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LogoBoutique" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1804199092]
 position = Vector2(20.000004, 334)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("5_ywnwk")
 
-[node name="LogoJeux" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LogoJeux" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1726374814]
 position = Vector2(20.000002, 391.40002)
 scale = Vector2(0.7999999, 0.77036947)
 texture = ExtResource("6_gnejo")
 
-[node name="LogoOffresdujour" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-position = Vector2(18.6, 447.8)
-scale = Vector2(0.73333323, 0.74146223)
-texture = ExtResource("7_7uouu")
-
-[node name="LogoActualités" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LogoActualités" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1444584132]
 position = Vector2(21.000002, 504.00003)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("8_7oet2")
 
-[node name="TextureButtonProfil" type="TextureButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="TextureButtonProfil" type="TextureButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1953809604]
 layout_mode = 0
 offset_left = 977.0001
 offset_top = 32.000004
@@ -588,7 +812,7 @@ texture_normal = ExtResource("9_ish0o")
 texture_hover = ExtResource("12_inshp")
 script = SubResource("GDScript_ywnwk")
 
-[node name="ButtonAmis" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonAmis" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=194883196]
 layout_mode = 0
 offset_left = 841.0
 offset_top = 66.0
@@ -601,11 +825,11 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_8734k")
 theme_override_styles/focus = SubResource("StyleBoxFlat_lkr8o")
 text = "          Amis"
 
-[node name="LogoAmis" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LogoAmis" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=904087910]
 position = Vector2(872, 90)
 texture = ExtResource("10_wl2cv")
 
-[node name="ButtonPanier" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonPanier" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=370159740]
 layout_mode = 0
 offset_left = 704.0
 offset_top = 67.0
@@ -618,12 +842,12 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_opi3t")
 theme_override_styles/focus = SubResource("StyleBoxFlat_lfxwp")
 text = "          Panier"
 
-[node name="Shoppingcart" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="Shoppingcart" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=237925345]
 position = Vector2(732, 90.99999)
 scale = Vector2(0.079724476, 0.08685446)
 texture = ExtResource("14_gnejo")
 
-[node name="ButtonParamètres" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonParamètres" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1725472091]
 layout_mode = 0
 offset_top = 588.0
 offset_right = 156.0
@@ -634,6 +858,17 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_rdndc")
 theme_override_styles/focus = SubResource("StyleBoxFlat_mg6ev")
 text = "Paramètres"
 
-[node name="LogoParamètres" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LogoParamètres" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=917051673]
 position = Vector2(21, 606)
 texture = ExtResource("15_7uouu")
+
+[node name="ButtonDeconnexion" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1658111749]
+layout_mode = 0
+offset_top = 531.0
+offset_right = 156.0
+offset_bottom = 566.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_a78tj")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_dqrhx")
+theme_override_styles/hover = SubResource("StyleBoxFlat_rdndc")
+theme_override_styles/focus = SubResource("StyleBoxFlat_mg6ev")
+text = "Déconnexion"

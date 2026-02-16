@@ -1,5 +1,6 @@
 package com.godot.api.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -51,8 +52,12 @@ public class Utilisateur {
     @Column(name = "u_location", nullable = false, length = 2)
     private String location;
 
-    @Column(name = "u_avatar")
-    private String avatar;
+    @JsonIgnore
+    @Column(name = "u_avatar", columnDefinition = "bytea")
+    private byte[] avatar;
+
+    @Column(name = "u_avatar_content_type", length = 255)
+    private String avatarContentType;
 
     @Column(name = "u_isverified", nullable = false)
     private Boolean isVerified = false;

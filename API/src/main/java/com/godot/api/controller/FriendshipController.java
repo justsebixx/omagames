@@ -103,6 +103,12 @@ public class FriendshipController {
         return ResponseEntity.ok(ApiResponse.success(friendships));
     }
 
+    @GetMapping("/blocked/{userId}")
+    public ResponseEntity<ApiResponse<List<Friendship>>> getBlockedUsers(@PathVariable UUID userId) {
+        List<Friendship> friendships = friendshipService.getBlockedUsers(userId);
+        return ResponseEntity.ok(ApiResponse.success(friendships));
+    }
+
     @DeleteMapping("/{idFriendship}")
     public ResponseEntity<ApiResponse<Void>> deleteFriendship(@PathVariable Integer idFriendship) {
         try {

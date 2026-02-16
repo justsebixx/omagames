@@ -31,10 +31,10 @@ public class FriendshipService {
         }
 
         if (friendshipRepository.existsByUserIdRequesterAndUserIdReceiver(userIdRequester, userIdReceiver) ||
-            friendshipRepository.existsByUserIdRequesterAndUserIdReceiver(userIdReceiver, userIdRequester)) {
+                friendshipRepository.existsByUserIdRequesterAndUserIdReceiver(userIdReceiver, userIdRequester)) {
             throw new DuplicateResourceException("Une demande d'amitié existe déjà entre ces utilisateurs");
         }
-        
+
         Friendship friendship = new Friendship();
         friendship.setUserIdRequester(userIdRequester);
         friendship.setUserIdReceiver(userIdReceiver);
@@ -50,7 +50,7 @@ public class FriendshipService {
         if (friendship.getStatus() != 0) {
             throw new IllegalArgumentException("Cette demande d'amitié n'est pas en attente");
         }
-        
+
         friendship.setStatus(1);
         friendship.setAcceptedDate(LocalDate.now());
         return friendshipRepository.save(friendship);
@@ -92,6 +92,10 @@ public class FriendshipService {
 
     public List<Friendship> getSentPendingRequests(UUID userId) {
         return friendshipRepository.findSentPendingRequests(userId);
+    }
+
+    public List<Friendship> getBlockedUsers(UUID userId) {
+        return friendshipRepository.findBlockedFriendships(userId);
     }
 
     @Transactional

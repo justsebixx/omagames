@@ -48,7 +48,7 @@ public class UtilisateurService {
     @Transactional
     public Utilisateur updateUtilisateur(UUID userId, Utilisateur utilisateur) {
         Utilisateur existingUtilisateur = getUtilisateurById(userId);
-        
+
         if (utilisateur.getFirstName() != null) {
             existingUtilisateur.setFirstName(utilisateur.getFirstName());
         }
@@ -76,7 +76,7 @@ public class UtilisateurService {
         if (utilisateur.getBirthDate() != null) {
             existingUtilisateur.setBirthDate(utilisateur.getBirthDate());
         }
-        
+
         return utilisateurRepository.save(existingUtilisateur);
     }
 
@@ -113,5 +113,13 @@ public class UtilisateurService {
     public UserAddress getAddressByUserId(UUID userId) {
         return userAddressRepository.findByUserId(userId)
                 .orElse(null);
+    }
+
+    @Transactional
+    public void updateAvatar(UUID userId, byte[] bytes, String contentType) {
+        Utilisateur utilisateur = getUtilisateurById(userId);
+        utilisateur.setAvatar(bytes);
+        utilisateur.setAvatarContentType(contentType);
+        utilisateurRepository.save(utilisateur);
     }
 }

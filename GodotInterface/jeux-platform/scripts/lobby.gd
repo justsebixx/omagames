@@ -39,6 +39,10 @@ var players_in_room: Array = [] # Stocker les joueurs localement
 var game_starting: bool = false # Empêche le lancement multiple
 
 func _ready():
+	# Sécurité : si on revient d'une fin de niveau, le jeu peut être resté en pause/ralenti.
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+
 	# Connecter les signaux Lobby ENet
 	Lobby.ws_connected.connect(_on_ws_connected)
 	Lobby.ws_disconnected.connect(_on_ws_disconnected)
@@ -240,7 +244,7 @@ func _update_skin_buttons():
 	
 	for i in range(min(buttons.size(), accessible_skins.size())):
 		var button = buttons[i]
-		if skins[i]["id"] == SkinManager.selected_skin_id:
+		if accessible_skins[i]["id"] == SkinManager.selected_skin_id:
 			button.modulate = Color(1.0, 1.0, 0.7) # Jaune pâle pour le sélectionné
 		else:
 			button.modulate = Color(1.0, 1.0, 1.0) # Blanc pour les autres
