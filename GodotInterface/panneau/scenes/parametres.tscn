@@ -1,4 +1,4 @@
-[gd_scene load_steps=50 format=3 uid="uid://vcvjyqj6wa3k"]
+[gd_scene format=3 uid="uid://vcvjyqj6wa3k"]
 
 [ext_resource type="Texture2D" uid="uid://byjfed3t7fyks" path="res://assets/logo.png" id="1_x06sk"]
 [ext_resource type="Script" uid="uid://bpeqh7jirlr2o" path="res://scripts/parametres.gd" id="1_xbd7b"]
@@ -8,7 +8,6 @@
 [ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="5_hfqoh"]
 [ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="6_1uyvq"]
 [ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="7_5s3q6"]
-[ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="8_s60qu"]
 [ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="9_y1jaj"]
 [ext_resource type="Texture2D" uid="uid://dif8keh6rgh3u" path="res://assets/LogoAccueilHover.png" id="11_hfqoh"]
 [ext_resource type="Texture2D" uid="uid://vnw13l5u3y4" path="res://assets/Frame 2.png" id="11_l0kg0"]
@@ -127,48 +126,6 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7ka3m"]
-bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nx5wo"]
-content_margin_left = 40.0
-bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_48vix"]
-content_margin_left = 40.0
-bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iisa7"]
-content_margin_left = 40.0
-bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yxhh0"]
-content_margin_left = 40.0
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
 border_width_top = 2
@@ -357,7 +314,7 @@ corner_radius_top_right = 15
 corner_radius_bottom_right = 15
 corner_radius_bottom_left = 15
 
-[node name="Parametres" type="Control"]
+[node name="Parametres" type="Control" unique_id=559505205]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -366,7 +323,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_xbd7b")
 
-[node name="ScrollContainer" type="ScrollContainer" parent="."]
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1964523526]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -376,24 +333,24 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_gt8pt")
 follow_focus = true
 draw_focus_border = true
 
-[node name="MarginContainer" type="MarginContainer" parent="ScrollContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="ScrollContainer" unique_id=1614367580]
 layout_mode = 2
 theme_override_constants/margin_left = 24
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer" unique_id=1253597678]
 custom_minimum_size = Vector2(0, 1500)
 layout_mode = 2
 
-[node name="Panel" type="Panel" parent="ScrollContainer/MarginContainer/VBoxContainer"]
+[node name="Panel" type="Panel" parent="ScrollContainer/MarginContainer/VBoxContainer" unique_id=834343388]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_m3kmw")
 
-[node name="Logo" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="Logo" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=225609541]
 position = Vector2(70, 110)
 scale = Vector2(0.19166993, 0.18458983)
 texture = ExtResource("1_x06sk")
 
-[node name="LabelParametres" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelParametres" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1728371258]
 layout_mode = 0
 offset_left = 237.0
 offset_top = 152.0
@@ -403,7 +360,7 @@ theme_override_font_sizes/font_size = 23
 text = "Paramètres
 "
 
-[node name="LabelVolume" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelVolume" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1633110882]
 layout_mode = 0
 offset_left = 237.0
 offset_top = 196.0
@@ -411,7 +368,7 @@ offset_right = 277.0
 offset_bottom = 219.0
 text = "Volume"
 
-[node name="LabelThemeGeneral" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelThemeGeneral" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=574751480]
 layout_mode = 0
 offset_left = 277.0
 offset_top = 230.0
@@ -419,18 +376,18 @@ offset_right = 393.0
 offset_bottom = 253.0
 text = "Theme général"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1713787399]
 layout_mode = 0
 offset_left = 314.0
 offset_top = 262.0
 offset_right = 707.0
 offset_bottom = 289.0
 
-[node name="TextureRect" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer"]
+[node name="TextureRect" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer" unique_id=870022813]
 layout_mode = 2
 texture = ExtResource("7_5s3q6")
 
-[node name="HSlider" type="HSlider" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer"]
+[node name="HSlider" type="HSlider" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer" unique_id=736534261]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -438,7 +395,7 @@ min_value = -40.0
 max_value = 0.0
 step = 0.1
 
-[node name="LabelSonJeu" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelSonJeu" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=212543396]
 layout_mode = 0
 offset_left = 277.0
 offset_top = 304.0
@@ -446,18 +403,18 @@ offset_right = 393.0
 offset_bottom = 327.0
 text = "Son du jeu"
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1937557429]
 layout_mode = 0
 offset_left = 314.0
 offset_top = 336.0
 offset_right = 707.0
 offset_bottom = 363.0
 
-[node name="TextureRect" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer2"]
+[node name="TextureRect" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer2" unique_id=1311257130]
 layout_mode = 2
 texture = ExtResource("7_5s3q6")
 
-[node name="HSlider" type="HSlider" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer2"]
+[node name="HSlider" type="HSlider" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer2" unique_id=876396105]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -465,7 +422,7 @@ min_value = -40.0
 max_value = 0.0
 step = 0.1
 
-[node name="LabelRecoltables" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelRecoltables" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=255163953]
 layout_mode = 0
 offset_left = 277.0
 offset_top = 376.0
@@ -473,18 +430,18 @@ offset_right = 393.0
 offset_bottom = 399.0
 text = "Récoltables"
 
-[node name="HBoxContainer3" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="HBoxContainer3" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=2038803227]
 layout_mode = 0
 offset_left = 314.0
 offset_top = 408.0
 offset_right = 707.0
 offset_bottom = 437.0
 
-[node name="TextureRect" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer3"]
+[node name="TextureRect" type="TextureRect" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer3" unique_id=608295980]
 layout_mode = 2
 texture = ExtResource("7_5s3q6")
 
-[node name="HSlider" type="HSlider" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer3"]
+[node name="HSlider" type="HSlider" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel/HBoxContainer3" unique_id=1907957950]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -492,7 +449,7 @@ min_value = -40.0
 max_value = 0.0
 step = 0.1
 
-[node name="LabeAutresParametres" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabeAutresParametres" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=516767992]
 layout_mode = 0
 offset_left = 237.0
 offset_top = 477.0
@@ -500,7 +457,7 @@ offset_right = 383.0
 offset_bottom = 500.0
 text = "Autres paramètres"
 
-[node name="LabelModeSombre" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LabelModeSombre" type="Label" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=315815880]
 layout_mode = 0
 offset_left = 277.0
 offset_top = 509.0
@@ -508,13 +465,13 @@ offset_right = 393.0
 offset_bottom = 532.0
 text = "Mode sombre"
 
-[node name="Line1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="Line1" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=501155644]
 position = Vector2(178.99997, 592.0324)
 rotation = 3.1415927
 scale = Vector2(0.5390646, -1.1389403)
 texture = ExtResource("2_xbd7b")
 
-[node name="LineEditRechercher" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LineEditRechercher" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=60839586]
 layout_mode = 0
 offset_left = 230.0
 offset_top = 67.0
@@ -524,7 +481,7 @@ theme_override_colors/font_outline_color = Color(0.017732391, 0.017732391, 0.017
 theme_override_font_sizes/font_size = 19
 placeholder_text = "Rechercher un Jeu"
 
-[node name="ButtonAccueil" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonAccueil" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1522510176]
 layout_mode = 0
 offset_top = 259.0
 offset_right = 156.0
@@ -535,7 +492,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_1atod")
 theme_override_styles/focus = SubResource("StyleBoxFlat_dqjdn")
 text = "Accueil"
 
-[node name="ButtonBoutique" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonBoutique" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1771132458]
 layout_mode = 0
 offset_top = 316.0
 offset_right = 156.0
@@ -546,7 +503,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_isffh")
 theme_override_styles/focus = SubResource("StyleBoxFlat_8rxa8")
 text = "Boutique"
 
-[node name="ButtonJeux" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonJeux" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=2115943153]
 layout_mode = 0
 offset_top = 373.0
 offset_right = 156.0
@@ -557,20 +514,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_h5vxt")
 theme_override_styles/focus = SubResource("StyleBoxFlat_7ka3m")
 text = "Jeux"
 
-[node name="ButtonProfilJoueur" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-layout_mode = 0
-offset_top = 430.0
-offset_right = 156.0
-offset_bottom = 465.0
-theme_override_colors/font_outline_color = Color(0.80998206, 0.5476807, 0.93003476, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_nx5wo")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_48vix")
-theme_override_styles/hover = SubResource("StyleBoxFlat_iisa7")
-theme_override_styles/focus = SubResource("StyleBoxFlat_yxhh0")
-text = "Profil Joueur
-"
-
-[node name="ButtonActualites" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonActualites" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1748387618]
 layout_mode = 0
 offset_top = 486.0
 offset_right = 156.0
@@ -581,32 +525,27 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_26qpv")
 theme_override_styles/focus = SubResource("StyleBoxFlat_lep7l")
 text = "Actualités"
 
-[node name="LogoAccueil" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LogoAccueil" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1005724764]
 position = Vector2(19.000002, 276)
 scale = Vector2(0.8, 0.807)
 texture = ExtResource("5_hfqoh")
 
-[node name="LogoBoutique" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LogoBoutique" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1529759034]
 position = Vector2(20.000004, 334)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("6_1uyvq")
 
-[node name="LogoJeux" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LogoJeux" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1280204897]
 position = Vector2(20.000002, 391.40002)
 scale = Vector2(0.7999999, 0.77036947)
 texture = ExtResource("7_5s3q6")
 
-[node name="LogoOffresdujour" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
-position = Vector2(18.6, 447.8)
-scale = Vector2(0.73333323, 0.74146223)
-texture = ExtResource("8_s60qu")
-
-[node name="LogoActualités" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LogoActualités" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=2018229835]
 position = Vector2(21.000002, 504.00003)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("9_y1jaj")
 
-[node name="CheckButton" type="CheckButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="CheckButton" type="CheckButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=869646484]
 layout_mode = 0
 offset_left = 398.0
 offset_top = 507.0
@@ -615,7 +554,7 @@ offset_bottom = 538.0
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_xbd7b")
 
-[node name="ButtonParamètres" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonParamètres" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=440658671]
 layout_mode = 0
 offset_top = 588.0
 offset_right = 156.0
@@ -626,11 +565,11 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_1uyvq")
 theme_override_styles/focus = SubResource("StyleBoxFlat_5s3q6")
 text = "Paramètres"
 
-[node name="LogoParamètres" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LogoParamètres" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=409326281]
 position = Vector2(21, 606)
 texture = ExtResource("11_l0kg0")
 
-[node name="ButtonDeconnexion" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonDeconnexion" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1256990433]
 layout_mode = 0
 offset_top = 531.0
 offset_right = 156.0
@@ -641,7 +580,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_1uyvq")
 theme_override_styles/focus = SubResource("StyleBoxFlat_5s3q6")
 text = "Déconnexion"
 
-[node name="TextureButtonProfil" type="TextureButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="TextureButtonProfil" type="TextureButton" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1063788243]
 layout_mode = 0
 offset_left = 977.0001
 offset_top = 32.000004
@@ -652,7 +591,7 @@ texture_normal = ExtResource("3_l0kg0")
 texture_hover = ExtResource("11_hfqoh")
 script = SubResource("GDScript_5s3q6")
 
-[node name="ButtonAmis" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonAmis" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=287129421]
 layout_mode = 0
 offset_left = 841.0
 offset_top = 66.0
@@ -665,11 +604,11 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_s5jlk")
 theme_override_styles/focus = SubResource("StyleBoxFlat_w230g")
 text = "          Amis"
 
-[node name="LogoAmis" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="LogoAmis" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1589141241]
 position = Vector2(872, 90)
 texture = ExtResource("4_in5vo")
 
-[node name="ButtonPanier" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="ButtonPanier" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=934741495]
 layout_mode = 0
 offset_left = 704.0
 offset_top = 67.0
@@ -682,7 +621,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_ajw01")
 theme_override_styles/focus = SubResource("StyleBoxFlat_heplq")
 text = "          Panier"
 
-[node name="Shoppingcart" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel"]
+[node name="Shoppingcart" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1816249367]
 position = Vector2(732, 91)
 scale = Vector2(0.079724476, 0.08685446)
 texture = ExtResource("13_1uyvq")

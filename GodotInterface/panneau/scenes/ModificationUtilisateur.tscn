@@ -6,7 +6,6 @@
 [ext_resource type="Texture2D" uid="uid://b8sp1pu41u833" path="res://assets/Vector (1).png" id="4_rmpne"]
 [ext_resource type="Texture2D" uid="uid://dbbgl24pox4as" path="res://assets/Vector (2).png" id="5_q1c4w"]
 [ext_resource type="Texture2D" uid="uid://wys7yfjt3why" path="res://assets/Layer 1.png" id="6_rgpod"]
-[ext_resource type="Texture2D" uid="uid://bhl8ftg3cb7e6" path="res://assets/Group 1 (1).png" id="7_j78t8"]
 [ext_resource type="Texture2D" uid="uid://ocahlequlyqg" path="res://assets/Group (1).png" id="8_wclvf"]
 [ext_resource type="Texture2D" uid="uid://dcs8pbvypx3d4" path="res://assets/Frame 1.png" id="9_h8mr7"]
 [ext_resource type="Texture2D" uid="uid://da342rqqei0y8" path="res://assets/Layer 2.png" id="10_y4thu"]
@@ -145,48 +144,6 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jtnc4"]
-bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5clw4"]
-content_margin_left = 40.0
-bg_color = Color(0.10980392, 0.10980392, 0.10980392, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x3dxl"]
-content_margin_left = 40.0
-bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hfww4"]
-content_margin_left = 40.0
-bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tlugq"]
-content_margin_left = 40.0
 bg_color = Color(0.28627452, 0.28627452, 0.28627452, 1)
 border_width_left = 2
 border_width_top = 2
@@ -679,19 +636,6 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_63efm")
 theme_override_styles/focus = SubResource("StyleBoxFlat_jtnc4")
 text = "Jeux"
 
-[node name="ButtonProfilJoueur" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=619133198]
-layout_mode = 0
-offset_top = 430.0
-offset_right = 156.0
-offset_bottom = 465.0
-theme_override_colors/font_outline_color = Color(0.80998206, 0.5476807, 0.93003476, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_5clw4")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_x3dxl")
-theme_override_styles/hover = SubResource("StyleBoxFlat_hfww4")
-theme_override_styles/focus = SubResource("StyleBoxFlat_tlugq")
-text = "Profil Joueur
-"
-
 [node name="ButtonActualites" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=2037986335]
 layout_mode = 0
 offset_top = 486.0
@@ -717,11 +661,6 @@ texture = ExtResource("5_q1c4w")
 position = Vector2(20.000002, 391.40002)
 scale = Vector2(0.7999999, 0.77036947)
 texture = ExtResource("6_rgpod")
-
-[node name="LogoOffresdujour" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=938507037]
-position = Vector2(18.6, 447.8)
-scale = Vector2(0.73333323, 0.74146223)
-texture = ExtResource("7_j78t8")
 
 [node name="LogoActualités" type="Sprite2D" parent="ScrollContainer/MarginContainer/VBoxContainer/Panel" unique_id=1954577577]
 position = Vector2(21.000002, 504.00003)

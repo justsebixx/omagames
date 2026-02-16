@@ -177,7 +177,6 @@ func _setup_navigation() -> void:
 	btn_jeux.pressed.connect(func(): _nav(JEUX))
 	btn_boutique.pressed.connect(func(): _nav(BOUTIQUE))
 	btn_amis.pressed.connect(func(): _charger_liste_amis())
-	btn_profiljoueur.pressed.connect(func(): _nav(PROFIL_JOUEUR_SCENE))
 	btn_parametres.pressed.connect(func(): _nav(PARAMETRES))
 	btn_accueil.pressed.connect(func(): _nav(HOME))
 	if btn_actualite:

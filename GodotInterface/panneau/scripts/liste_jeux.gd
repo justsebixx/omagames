@@ -58,7 +58,6 @@ func _ready() -> void:
 	btn_jeux.pressed.connect(_on_jeux_pressed)
 	btn_boutique.pressed.connect(_on_boutique_pressed)
 	btn_amis.pressed.connect(_on_amis_pressed)
-	btn_profiljoueur.pressed.connect(_on_profiljoueur_pressed)
 	btn_parametres.pressed.connect(_on_parametres_pressed)
 	btn_accueil.pressed.connect(_on_accueil_pressed)
 	if btn_deconnexion:
@@ -68,7 +67,6 @@ func _ready() -> void:
 	btn_jeux.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_boutique.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_amis.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	btn_profiljoueur.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_parametres.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn_accueil.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if btn_deconnexion:
